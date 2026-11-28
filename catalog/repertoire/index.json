@@ -4411,6 +4411,33 @@
       ]
     },
     {
+      "id": "majstorskicocek",
+      "title": "Majstorski čoček",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Majstorski%20%C4%8Do%C4%8Dek",
+      "aliases": [
+        "Majstorski čoček"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:297a8e4d-75877869-589",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F",
+          "meter": "9/8",
+          "composer": "Trad., arr. Boban Marković",
+          "sourceTitle": "Majstorski čoček",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Majstorski%20%C4%8Do%C4%8Dek",
+          "originalURL": "https://forge.xn--mns-ula.dk/catalog/musescore/sources/938b6d6e8ac2b622f544d003ba0146817fdb5099ca847dbf84a10f19c96867e0.mscz",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/5192ec51224f4eb589007e5fb36cf6026131258132064f3784b92886406f8d34.json"
+        }
+      ]
+    },
+    {
       "id": "makinwhoopee",
       "title": "Makin' Whoopee",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Makin'%20Whoopee",
@@ -6845,7 +6872,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "930fd63740b9e8621615b278f2e5143229016636bd2ce017776f8bdfd4ddb4d4"
+      "sha256": "c3f0494fdcad506ff2e0ffb59548035363a625c7b09b23b8bbba8b4ebb2243ed"
     }
   ]
 }
