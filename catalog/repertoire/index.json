@@ -1524,7 +1524,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#%C4%8Cik%2C%20%C4%8Dik",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/9efac1033ce2134ac9b76d7f8e144be0591beb343e6927f7f213b51a1d11d433.json"
+          "abcPath": "abc/f643b06be4d54ffe9899badcf349f978ee26e34459382fbcf0328db4e065f0a0.json"
         }
       ]
     },
@@ -3651,6 +3651,33 @@
       ]
     },
     {
+      "id": "inmylife",
+      "title": "In my life",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#In%20my%20life",
+      "aliases": [
+        "In my life"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:19c5287a-2cf2670a-887",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "A",
+          "meter": "4/4",
+          "composer": "Lennon-McCartney 1965",
+          "sourceTitle": "In my life",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#In%20my%20life",
+          "originalURL": "https://forge.xn--mns-ula.dk/catalog/musescore/sources/fba9ec67c00e82dec1e7f2ae9ea73d5aee4d94a0133a72fc580589138a356fe3.mscz",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/1fc94a9a4f2d9957eb6352d4eaa6020d300a392bedd039f6de6206e2dd8a4fdf.json"
+        }
+      ]
+    },
+    {
       "id": "itcouldhappentoyou",
       "title": "It Could Happen to You",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#It%20Could%20Happen%20to%20You",
@@ -4325,7 +4352,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Maj%C4%8Din%20%C4%8Do%C4%8Dek%20%C2%B7%20B%E2%99%AD-sax",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/106864bd5dafbc6600f808976e9a11541b05c34ee1ae33582484c838112fdc68.json"
+          "abcPath": "abc/6f467aa370a34bb614fd99dcf14056bc908bbf05b31eb01791c4fb1e42fe2c40.json"
         }
       ]
     },
@@ -4352,7 +4379,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Maj%C4%8Din%20%C4%8Do%C4%8Dek%20%C2%B7%20Hm-greb%20%C2%B7%20capo%20I",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/3c0ff9a7fa931cbf88f09b9494905a83af0a38e1536c85c30c97a84a90ee018b.json"
+          "abcPath": "abc/755dcf65caf11a5b367da076fd88110a49231a6d56c4c1aa3ff6c84813b059e6.json"
         }
       ]
     },
@@ -6818,7 +6845,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "1d1ea284ed30118056d1ed6f414f47cff66ebbd2b125b87a43af09e5bbcfcac2"
+      "sha256": "930fd63740b9e8621615b278f2e5143229016636bd2ce017776f8bdfd4ddb4d4"
     }
   ]
 }

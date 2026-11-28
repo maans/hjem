@@ -8,6 +8,6 @@
   "text": "<$huwiki-abc/>",
   "abc-view": "full",
   "abc-bars-per-line": "4",
-  "abc-accompaniment": "{\"enabled\": false, \"metronome\": false, \"bassSource\": \"voice:1\", \"melodyInstrument\": \"source\"}",
+  "abc-accompaniment": "{\"reverb\":0,\"backingModes\":{\"bass\":\"normal\",\"chords\":\"normal\",\"drums\":\"normal\",\"metronome\":\"mute\",\"drone\":\"mute\"},\"droneEnabled\":false,\"droneVolume\":42,\"droneMode\":\"sa-pa\",\"droneTimbre\":\"shruti\",\"droneSa\":\"auto\",\"enabled\":true,\"metronome\":false,\"metronomeVolume\":60,\"metronomeSound\":\"wood\",\"metronomeAccent\":true,\"style\":\"auto\",\"bass\":\"alternate\",\"chords\":\"offbeat\",\"drums\":\"pop\",\"melodyInstrument\":\"source\",\"bassInstrument\":33,\"chordInstrument\":24,\"melodyVolume\":100,\"bassVolume\":72,\"chordVolume\":48,\"drumVolume\":48,\"variation\":35,\"seed\":1,\"form\":\"auto\",\"feel\":\"form\",\"bassSource\":\"voice:1\",\"voiceSettings\":{},\"repeatCounts\":{}}",
   "abc-parts-new-line": "no"
 }
