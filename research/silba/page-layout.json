@@ -307,5 +307,12 @@
       ],
       "agreementVariants": 1
     }
-  ]
+  ],
+  "validation": {
+    "workflowRun": "https://github.com/maans/hjem/actions/runs/46392187688",
+    "scoresChecked": 18,
+    "onePage": 11,
+    "twoPages": 7,
+    "playbackPreserved": true
+  }
 }
