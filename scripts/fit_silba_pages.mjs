@@ -12,7 +12,7 @@ let report;
 try{
  const page=await browser.newPage({viewport:{width:1180,height:1050}});
  await page.goto(pathToFileURL(process.cwd()+'/'+target).href);
- await page.waitForFunction(()=>window.$tw&&$tw.boot&&$tw.boot.booted);
+ await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.rootWidget);
  report=await page.evaluate(()=>{
   const module=n=>$tw.modules.execute('$:/plugins/huwiki/abc/'+n+'.js');
   const ABC=module('vendor/abcjs'),sheet=module('sheet-layout'),pager=module('page-view'),transposed=module('transposed-layout');
