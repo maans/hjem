@@ -1,0 +1,35 @@
+name: Fit Silba scores to one or two readable A4 pages
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/fit_silba_pages.mjs', '.github/workflows/fit-silba-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+      - run: node scripts/fit_silba_pages.mjs
+      - name: Publish verified Silba layout settings
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add wiki/silba/index.html research/silba/page-layout.json
+          if ! git diff --cached --quiet; then
+            git commit -m "fix(silba): fit all 18 scores to one or two readable A4 pages"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: silba-page-layout-report
+          path: silba-page-layout-report.json
