@@ -47,14 +47,15 @@ try{
     return variants;
    };
    const baseline=measure(fields),candidates=[];
-   for(const bars of [String(fields['abc-bars-per-line']||'4'),'balanced','6','8'].filter((v,i,a)=>a.indexOf(v)===i)){
+   for(const bars of [String(fields['abc-bars-per-line']||'4'),'balanced','3','6','8'].filter((v,i,a)=>a.indexOf(v)===i)){
     const changes={'abc-bars-per-line':bars,'abc-parts-new-line':'no','abc-lines-per-page':'0','abc-paper-size':'A4','abc-page-margin':'14'};
     const variants=measure({...fields,...changes});
     candidates.push({changes,variants,pages:Math.max(...variants.map(v=>v.pages)),maxWidth:Math.max(...variants.map(v=>v.maxWidth))});
    }
    // Prefer one page when notes retain at least ~90% of their normal size.
    // A readable two-page spread beats a heavily reduced one-page score.
-   const readable=candidates.filter(c=>c.pages<=2&&c.maxWidth<=835&&c.variants.every(v=>v.scales.every(s=>s>=.999)));
+   let readable=candidates.filter(c=>c.pages<=2&&c.maxWidth<=850&&c.variants.every(v=>v.scales.every(s=>s>=.999)));
+   if(!readable.length)readable=candidates.filter(c=>c.pages<=2&&c.maxWidth<=900&&c.variants.every(v=>v.scales.every(s=>s>=.999)));
    readable.sort((a,b)=>a.pages-b.pages||a.maxWidth-b.maxWidth||candidates.indexOf(a)-candidates.indexOf(b));
    const chosen=readable[0];
    if(!chosen)throw Error('No readable two-page layout: '+fields.title+' '+JSON.stringify(candidates));
