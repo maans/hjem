@@ -1,0 +1,311 @@
+{
+  "date": "2026-11-30",
+  "scores": [
+    {
+      "title": "Ålidhems höjder",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Arabsko Kolo (Dm)",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Brudmarch från Jämtland",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Brudmasj fra Nord-gudbrandsdal",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Cocek Srece",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "6",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Cupria Express (Fm)",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Englishman in New York",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Gadjo Cocek (Dm/Iberisk A)",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 2
+    },
+    {
+      "title": "Gucina Groove (Gm)",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Hotel Nora",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Låt från Dalarne",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Libertango (Am)",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "6",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Majstore (Dm/Iberisk A)",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "6",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 2
+    },
+    {
+      "title": "Mita, Barfly (Gm)",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Oh verden",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 2
+    },
+    {
+      "title": "Purim Niggun",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "balanced",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 2
+    },
+    {
+      "title": "Silbaätno (Fm/Gm)",
+      "pages": 1,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    },
+    {
+      "title": "Syv sind (Em)",
+      "pages": 2,
+      "fields": {
+        "abc-bars-per-line": "4",
+        "abc-parts-new-line": "no",
+        "abc-lines-per-page": "0",
+        "abc-paper-size": "A4",
+        "abc-page-margin": "14"
+      },
+      "verifiedViews": [
+        "C",
+        "Bb",
+        "Eb alto"
+      ],
+      "agreementVariants": 1
+    }
+  ]
+}
