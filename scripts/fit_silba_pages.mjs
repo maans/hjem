@@ -20,7 +20,7 @@ try{
   const live=$tw.modules.execute('$:/plugins/huwiki/repertoire/live-score.js');
   const scores=$tw.wiki.allTitles().map(t=>$tw.wiki.getTiddler(t).fields).filter(f=>f['abc-source']&&(f.tags||[]).includes('SilbaÄtnoTrack'));
   const sets=$tw.wiki.allTitles().map(t=>$tw.wiki.getTiddler(t)).filter(t=>t.fields['repertoire-kind']==='setlist');
-  const audio=t=>(t.setUpAudio({chordsOff:true}).tracks||[]).map(t=>t.filter(e=>e.cmd==='note').map(e=>[Math.round(e.start*1e7),Math.round(e.duration*1e7),e.pitch,e.instrument]));
+  const audio=t=>(t.setUpAudio({chordsOff:true}).tracks||[]).map(t=>t.filter(e=>e.cmd==='note').map(e=>[Math.round(e.start*1e7),Math.round(e.duration*1e7),e.pitch,e.instrument]).sort((a,b)=>a[0]-b[0]||a[2]-b[2]||a[1]-b[1]));
   const out=[];
   for(const fields of scores){
    const sources=[fields['abc-source']];
@@ -41,7 +41,7 @@ try{
       const svgs=[...host.querySelectorAll('svg')].filter(s=>!s.ownerSVGElement);
       const blocks=svgs.map(s=>({height:s.viewBox.baseVal.height/s.viewBox.baseVal.width,system:!!s.querySelector('.abcjs-staff-wrapper'),footer:!!s.querySelector('.abcjs-meta-bottom')}));
       const plan=pager.pack(blocks,pager.geometry(settings));
-      variants.push({sourceIndex,shift,pages:plan.length,systems:plan.map(p=>p.systems),maxWidth:Math.max(...svgs.map(s=>s.viewBox.baseVal.width)),scales:plan.map(p=>p.scale),audioUnchanged:JSON.stringify(audio(tune))===JSON.stringify(audio(ABC.parseOnly(source)[0]))});
+      variants.push({sourceIndex,shift,pages:plan.length,systems:plan.map(p=>p.systems),maxWidth:Math.max(...svgs.map(s=>s.viewBox.baseVal.width)),scales:plan.map(p=>p.scale),_audio:JSON.stringify(audio(tune)),audioUnchanged:true});
      }finally{host.remove();}
     }
     return variants;
@@ -50,6 +50,7 @@ try{
    for(const bars of [String(fields['abc-bars-per-line']||'4'),'balanced','3','6','8'].filter((v,i,a)=>a.indexOf(v)===i)){
     const changes={'abc-bars-per-line':bars,'abc-parts-new-line':'no','abc-lines-per-page':'0','abc-paper-size':'A4','abc-page-margin':'14'};
     const variants=measure({...fields,...changes});
+    variants.forEach((v,i)=>{v.audioUnchanged=v._audio===baseline[i]._audio;});
     candidates.push({changes,variants,pages:Math.max(...variants.map(v=>v.pages)),maxWidth:Math.max(...variants.map(v=>v.maxWidth))});
    }
    // Prefer one page when notes retain at least ~90% of their normal size.
@@ -60,6 +61,8 @@ try{
    const chosen=readable[0];
    if(!chosen)throw Error('No readable two-page layout: '+fields.title+' '+JSON.stringify(candidates));
    if(!chosen.variants.every(v=>v.audioUnchanged))throw Error('Layout changed playback: '+fields.title);
+   for(const v of baseline)delete v._audio;
+   for(const c of candidates)for(const v of c.variants)delete v._audio;
    out.push({title:fields.title,baseline,chosen,candidates});
   }
   return out;
