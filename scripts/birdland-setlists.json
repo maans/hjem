@@ -175,6 +175,35 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-03-oevelse",
+      "date": "2026-12-03",
+      "event": "Øvelse",
+      "date_status": "explicit_day_month_year_from_context",
+      "programme_status": "latest_announced_rehearsal",
+      "order_status": "mail_list_order",
+      "source_date": "2026-12-02",
+      "source_subject": "I morgen den 3/12",
+      "ready_time": "19:15",
+      "notes": "''Torsdag den 3. december 2026 · spilleklar kl. 19.15.''\n\nVi spiller lidt af det kendte repertoire uden så meget finpudsning og bruger mere tid på [[Stolen Moments]] og sangnumrene.\n\nBjarke har fundet alle stemmer til [[Santa Baby]]. Se efter den i nodemappen; han kan tage kopier med, hvis den mangler.\n\n//Bjarkes øveliste fra 2. december 2026, inklusive tilføjelsen med Get Out and Stay Out.//",
+      "sets": [
+        {
+          "id": "set-1",
+          "title": "Øveliste",
+          "items": [
+            "Fun Time",
+            "I Left My Heart in San Francisco",
+            "For Lena and Lenny",
+            "Stolen Moments",
+            "Get Out and Stay Out",
+            "Santa Baby",
+            "Do Nothin' Till You Hear from Me",
+            "Don't Know Why",
+            "Orange Coloured Sky"
+          ]
+        }
+      ]
     }
   ],
   "pending_events": [
