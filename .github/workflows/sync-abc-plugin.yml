@@ -32,10 +32,10 @@ jobs:
     timeout-minutes: 10
     env:
       FORGE_REF: 17ecc50f1b417a358becca48e4bc471409c535b2
-      ABC_REF: be1b5daa3245c103ebe696b51dbe5565f905679a
-      ABC_VERSION: '0.3.85'
-      REPERTOIRE_VERSION: '0.3.20'
-      PRINT_VERSION: '0.2.13-test.1'
+      ABC_REF: 60fc5c8e2bf0d3122d1c08a008e91ee50b4900de
+      ABC_VERSION: '0.3.86'
+      REPERTOIRE_VERSION: '0.3.21'
+      PRINT_VERSION: '0.2.14'
       MUSESCORE_VERSION: '0.1.12'
     steps:
       - uses: actions/checkout@v4
@@ -68,7 +68,7 @@ jobs:
           if not re.fullmatch(r'[0-9a-f]{40}', ref):
               raise SystemExit('The Forge release must be pinned to a full commit SHA')
           for name in ('abc', 'repertoire', 'musescore-import', 'print-article'):
-              if name in ('abc', 'repertoire'):
+              if name in ('abc', 'repertoire', 'print-article'):
                   abc_ref = os.environ['ABC_REF']
                   if not re.fullmatch(r'[0-9a-f]{40}', abc_ref):
                       raise SystemExit('ABC release must be pinned to a full commit SHA')
