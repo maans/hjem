@@ -32,8 +32,8 @@ jobs:
     timeout-minutes: 10
     env:
       FORGE_REF: 17ecc50f1b417a358becca48e4bc471409c535b2
-      ABC_REF: 3e96520b13e3938d4e5de05057ef27e893fbf12e
-      ABC_VERSION: '0.3.82'
+      ABC_REF: 2501fd1dd3179693c4039115e0c02e5a47244277
+      ABC_VERSION: '0.3.83'
       REPERTOIRE_VERSION: '0.3.19'
       PRINT_VERSION: '0.2.13-test.1'
       MUSESCORE_VERSION: '0.1.12'
