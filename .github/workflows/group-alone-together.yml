@@ -1,0 +1,54 @@
+name: Group Alone Together sections
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/scores/alone-together.abc'
+      - 'scripts/group_alone_together.py'
+      - 'scripts/test_group_alone_together.py'
+      - 'scripts/check_alone_together_sections.mjs'
+      - '.github/workflows/group-alone-together.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: group-alone-together-main
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Apply section grouping while preserving notes and settings
+        run: |
+          python -m unittest discover -s scripts -p 'test_group_alone_together.py' -v
+          python scripts/group_alone_together.py
+      - name: Check score, audio and generated PDF in browser
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node scripts/check_alone_together_sections.mjs
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+      - name: Publish the verified score grouping
+        run: |
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- 'wiki/**/index.html'
+          if ! git diff --cached --quiet; then
+            git commit -m 'fix(music): group Alone Together sections and join wind barlines'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: alone-together-diagnostics
+          path: test-results/alone-together/
