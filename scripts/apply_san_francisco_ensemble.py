@@ -48,6 +48,24 @@ def presentation(s,bjarke=False):
    text=home['text'].replace('Forge Repertoire er en testversion. Alle 104 takter er importeret. Blæsereksemplerne er kontrolleret mod MusicXML-filen. Instrumenterne følger stemmerne. Trommerne vises samlet på ét femlinjet system.','Alone Together har 104 takter. Trommerne vises samlet på ét femlinjet system.')
    s=put(s,{**home,'text':intro+text,'san-francisco-example':'1'})
  return s
+
+def repertoire_membership(s):
+ title='I Left My Heart in San Francisco'
+ found={t['title']:t for t,_,_ in entries(s)}
+ orchestras=[t for t in found.values() if t.get('repertoire-kind')=='orchestra' and t.get('name','').casefold()=='birdland']
+ for orchestra in orchestras:
+  orchestra_title=orchestra['title']
+  if any(t.get('repertoire-kind')=='orchestra-item' and t.get('orchestra-title')==orchestra_title and t.get('music-title')==title for t in found.values()):
+   continue
+  from urllib.parse import quote
+  encode_id=lambda value:quote(value,safe="-_.!~*'()")
+  item_title='Repertoire/Poster/'+encode_id(orchestra_title)+'/'+encode_id(title)
+  if item_title in found:raise ValueError('Repertoire item id belongs to another record: '+item_title)
+  s=put(s,{'title':item_title,'repertoire-kind':'orchestra-item','orchestra-title':orchestra_title,
+   'music-title':title,'repertoire-key':'','repertoire-tempo':'','repertoire-form':'',
+   'repertoire-instrumentation':'','repertoire-cues':'','text':''})
+ return s
+
 def install(s,data,score):
  found={t['title']:(t,a,b) for t,a,b in entries(s)};old=found.get(score['title'],({},0,0))[0]
  if old.get('abc-ensemble-data'):
@@ -68,7 +86,7 @@ if __name__=='__main__':
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true');args=parser.parse_args()
  data,score=json.loads((ROOT/'scripts/scores/san-francisco-ensemble.json').read_text());planned=[]
  for name in TARGETS:
-  path=ROOT/name;original=path.read_text();updated=presentation(install(original,data,score),bjarke=name=='wiki/bjarke/index.html')
+  path=ROOT/name;original=path.read_text();updated=repertoire_membership(presentation(install(original,data,score),bjarke=name=='wiki/bjarke/index.html'))
   if args.check and original!=updated:raise SystemExit(name+': ensemble score missing')
   if original!=updated:planned.append((path,updated.encode()))
  for path,content in planned:atomic_write(path,content)
