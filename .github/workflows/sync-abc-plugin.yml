@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      FORGE_REF: d9ee3d8b899152e5044f6d472d640777eb6ada07
-      ABC_REF: d9ee3d8b899152e5044f6d472d640777eb6ada07
-      ABC_VERSION: '0.3.90'
-      REPERTOIRE_VERSION: '0.3.22'
+      FORGE_REF: 1f9bc54e8be882f0a8926fdeb5300e5bf408c2bf
+      ABC_REF: 1f9bc54e8be882f0a8926fdeb5300e5bf408c2bf
+      ABC_VERSION: '0.3.91'
+      REPERTOIRE_VERSION: '0.3.23'
       PRINT_VERSION: '0.2.14'
       MUSESCORE_VERSION: '0.1.12'
     steps:
@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: maans/huwiki-forge
-          ref: d9ee3d8b899152e5044f6d472d640777eb6ada07
+          ref: 1f9bc54e8be882f0a8926fdeb5300e5bf408c2bf
           path: .forge-source
           persist-credentials: false
       - uses: actions/setup-node@v4
