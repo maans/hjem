@@ -538,7 +538,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:a3c04bf8-bfedf206-13717",
+          "id": "arrangement:32c9b12a-65760d00-13731",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -549,7 +549,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/bjarke/#Alone%20Together",
           "originalURL": "https://musescore.com/user/57665484/scores/13766173",
           "collection": "Bjarkes nodepult",
-          "abcPath": "abc/03d9886703b302a16c90a2fbb7ca48b7a6b0fec88e4cccf2ef6992ef3e029b8c.json"
+          "abcPath": "abc/32f72de2eaf4ebbeb2aff2128ca56f0ea45a37b7ddc5d0e5237c32dee598d52d.json"
         }
       ]
     },
@@ -6875,32 +6875,32 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "1a93b0fa165be4be5ca459c664b11fb6021aa475d5b912191742e105c4aac1fe"
+      "sha256": "664de82f718e2c402e9a68b4231d2d687cff0e2e5694264759122782624d638d"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "39cca9c7171f3c708b9009a64eb174033fa90bf86c224f67bc71b6f6c88b2eb6"
+      "sha256": "ffd32b14e57e1ffbf575fbaf0e665dd31d2128f126ec4540f88002308cdbbb23"
     },
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "a49983e97f9c886e4e0d05c5df6618a5735428d4e6c16fac96e8f1fe28316ab3"
+      "sha256": "72d26a8311c6e7188a6fa39d6a1ed060f5dcbf02449c76563f9e6e87358f98a8"
     },
     {
       "name": "Helles",
       "path": "wiki/helles/index.html",
-      "sha256": "d1ceb0aac78fc90b620e1f902a07edfdd355e81770dc19c0f7cc6642d6bfe749"
+      "sha256": "d920c24003b20734753c11babb2bdb9a9a11ba7eb1acdb4af134e6596ee02c5e"
     },
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "76cf2a7cc60f4bdb1f0102c6cb1a4651211b3518c04b8ca1c5a80bcf909ae01c"
+      "sha256": "0384430ae647a480edb72ea8f507558cfe2c5c48eafd04fd4d1249763090e635"
     },
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "49809041e026b7688b22f261edb031c834ebaa61bccf713054eea961a7d2a237"
+      "sha256": "40c970b3c30a1203bed2a78db6e93e9b26c9ed6da5664080fb2356d7e94dc2c1"
     }
   ]
 }
