@@ -6842,6 +6842,33 @@
           "abcPath": "abc/20dd8a2676c277042e1194de8c35386e3e567eda6393b4a8c3f58e58107aa7a1.json"
         }
       ]
+    },
+    {
+      "id": "alidhemshojder3stemmer",
+      "title": "Ålidhems höjder 3 stemmer",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#%C3%85lidhems%20h%C3%B6jder%203%20stemmer",
+      "aliases": [
+        "Ålidhems höjder 3 stemmer"
+      ],
+      "collections": [
+        "Silba Ätno"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:c26aabd1-7fe2248f-1194",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "Gm",
+          "meter": "4/4",
+          "composer": "Erik Peterzén, Umeå",
+          "sourceTitle": "Ålidhems höjder 3 stemmer",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#%C3%85lidhems%20h%C3%B6jder%203%20stemmer",
+          "originalURL": "",
+          "collection": "Silba Ätno",
+          "abcPath": "abc/e78af9a1a2960cb39a6076bc0e61ae0d9546e44516bfea06c32ea04099ea5cde.json"
+        }
+      ]
     }
   ],
   "sources": [
@@ -6868,7 +6895,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "07f4887e06b43f203b826c62414ad12c7593a84776c7a570566a380247acd442"
+      "sha256": "3e966dc261884167509b9bc18ae389354e91620935a4022cb24abe51b9af58a6"
     },
     {
       "name": "Akustisk Elektrisk",
