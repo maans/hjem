@@ -36,7 +36,7 @@ try{
  assert.equal(parsed.directive,'%%score [1 | 2] [3 | 4 | 5] [{6 | 7} 8 (9 10)]');assert.equal(parsed.audioUnchanged,true);
  await page.locator('#alone-section-test .huwabc-page svg').first().waitFor();
  async function checkGeometry(locator){
-  const rows=await locator.locator('svg').evaluateAll(svgs=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')).map(svg=>{
+  const rows=await locator.locator('svg').evaluateAll(svgs=>svgs.filter(svg=>svg.querySelector('.abcjs-staff')&&svg.getBoundingClientRect().width>0&&svg.getBoundingClientRect().height>0).map(svg=>{
    const staves=[...svg.querySelectorAll('.abcjs-staff')].map(staff=>staff.getBBox());
    const bars=[...svg.querySelectorAll('.abcjs-bar')].flatMap(group=>{
     const measure=Number(group.getAttribute('class').match(/abcjs-mm(\d+)/)[1]);
@@ -47,7 +47,8 @@ try{
     const part=i%9;if(part===8)continue;
     const y=(staves[i].y+staves[i].height+staves[i+1].y)/2;
     const last=Math.max(...bars.filter(b=>b.y<=staves[i+1].y+staves[i+1].height&&b.y+b.height>=staves[i].y).map(b=>b.measure));
-    joins.push({part,joined:bars.some(b=>b.measure<last&&b.y+.5<y&&b.y+b.height-.5>y)});
+    const joined=bars.some(b=>b.measure<last&&b.y+.5<y&&b.y+b.height-.5>y);
+    joins.push({part,joined,...(joined!==[0,2,3,5].includes(part)?{top:[staves[i].x,staves[i].y,staves[i].width,staves[i].height],bottom:[staves[i+1].x,staves[i+1].y,staves[i+1].width,staves[i+1].height],last,bars:bars.slice(0,5)}:{})});
    }
    return {systems:staves.length/9,brackets:svg.querySelectorAll('.abcjs-bracket').length,braces:svg.querySelectorAll('.abcjs-brace').length,joins};
   }));
