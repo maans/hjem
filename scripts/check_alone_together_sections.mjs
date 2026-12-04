@@ -23,10 +23,14 @@ try{
   const before=source.replace(/^%%score .*$/m,'%%score 1 2 3 4 5 {6 7} 8 (9 10)');
   const clean=value=>JSON.stringify(value,(key,value)=>['startChar','endChar'].includes(key)?undefined:value);
   const audioUnchanged=clean(ABC.parseOnly(source)[0].setUpAudio({chordsOff:true}))===clean(ABC.parseOnly(before)[0].setUpAudio({chordsOff:true}));
-  const Score=$tw.modules.execute('$:/plugins/huwiki/abc/score-widget.js')['huwiki-abc'];
+  const model=$tw.modules.execute('$:/plugins/huwiki/repertoire/model.js');
+  const views=model.availableViews($tw.wiki,'Alone Together');
+  const view=views.find(view=>view.abc&&(!view.sourceTitle||view.sourceTitle==='Alone Together'));
+  if(!view)throw Error('Missing Alone Together ABC view: '+JSON.stringify(views));
+  const Book=$tw.modules.execute('$:/plugins/huwiki/repertoire/book-widget.js')['huwiki-repertoire-book'];
   const host=document.createElement('section');host.id='alone-section-test';document.body.appendChild(host);
-  window.aloneScore=new Score({type:'huwiki-abc',attributes:{tiddler:{type:'string',value:'Alone Together'},view:{type:'string',value:'full'},audio:{type:'string',value:'no'}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});
-  aloneScore.render(host,null);
+  window.aloneBook=new Book({type:'huwiki-repertoire-book',attributes:{piece:{type:'string',value:'Alone Together'},role:{type:'string',value:view.role}}},{wiki:$tw.wiki,parentWidget:$tw.rootWidget,document});
+  aloneBook.render(host,null);host.scrollIntoView();window.aloneScore=aloneBook._score;
   return {directive:source.match(/^%%score .*$/m)[0],audioUnchanged};
  });
  assert.equal(parsed.directive,'%%score [1 | 2] [3 | 4 | 5] [{6 | 7} 8 (9 10)]');assert.equal(parsed.audioUnchanged,true);
@@ -83,5 +87,6 @@ try{
  });
  assert.ok(pixels.checked>0);assert.deepEqual(pixels.bad,[]);console.log('Alone Together sections verified',{live,pdfSystems,pdfBytes:data.length,...pixels});
 }catch(error){
+ if(page)console.error('Reader state',await page.locator('#alone-section-test').evaluate(el=>({text:el.textContent.slice(0,2000),svg:el.querySelectorAll('svg').length,pages:el.querySelectorAll('.huwabc-page').length})).catch(()=>null));
  await mkdir('test-results/alone-together',{recursive:true});if(page)await page.screenshot({path:'test-results/alone-together/failure.png',fullPage:true}).catch(()=>{});throw error;
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
