@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Prøv partituret – I Left My Heart in San Francisco",
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Musik Vejledning",
+    "text": "''[[Åbn partituret|I Left My Heart in San Francisco]]'' og brug det som nodepult, lytteeksempel eller øvemakker. Alle 17 stemmer og nummerets 68 takter er samlet samme sted. Du kan også vælge ''Partitur (PDF)'' under Visning for dette nummer på nummerets side.\n\n!! Se din stemme – hør de andre\nUnder ''Stemmer og øvning'' vælger du, hvad der skal stå på nodestativet, og hvad du vil høre. Kombinér saxer, trompeter, basuner og enkelte instrumenter. Rytmegruppen kan slås til eller fra uafhængigt af de viste stemmer.\n\nEn saxofonist kan læse sin egen transponerede stemme og øve med resten af saxsektionen eller hele orkestret: ''Music Minus One''. Begynd eventuelt med egen stemme og metronom, og lad derefter de andre overtage. Dirigenten kan vælge klingende C-partitur.\n\nHer er 1. altsax i skrevet notation, takt 8–10. Læg mærke til ''fp'' og crescendoet på den lange tone. I det fulde partitur følger lyden dynamikken, samtidig med at du selv bestemmer balancen i mixeren.\n\n<$importvariables filter=\"[[$:/plugins/huwiki/abc/ExampleMacros]]\">\n<<abc-example tiddler:\"$:/Bjarke/SanFrancisco/Eksempel/Altsax\" audio:\"no\">>\n</$importvariables>\n\n!! Slow swing og en levende rytmegruppe\nStilarten er slået til fra start. I dette arrangement kan du høre swing og akkompagnement til becifringerne, blandt andet guitarens Freddie Green-prægede spil. Sammenlign med stilarten slået fra, og justér stemmer og akkompagnement i minimixeren. Den skrevne basstemme er grundlaget for bassen.\n\nKlaverets begyndelse viser, hvorfor becifringerne i mixeren følger klaveret: pedalbas-anvisningen hører med, selv om guitaren holder pause.\n\n<$importvariables filter=\"[[$:/plugins/huwiki/abc/ExampleMacros]]\">\n<<abc-example tiddler:\"$:/Bjarke/SanFrancisco/Eksempel/Klaver\" audio:\"no\">>\n</$importvariables>\n\n!! Øv det sted, der trænger\nAfspilning starter med hele arrangementet. Vælg i stedet en sektion eller et interval fra takt til takt, når noget skal gentages. Spilleaftalen om C, takt 37–52, gælder hele orkestret: vælg antal gennemspilninger, så aftalen både vises over partituret og udføres i afspilningen.\n\nKlik på en becifring i minimixeren for at flytte både noder og lyd til stedet. ''Shift+mellemrum'' skifter mellem afspilning og pause, også når du har arbejdet med mixerens knapper.\n\n!! Plads til noderne\nÅbn ''Nodepult'' for en stor, enkel visning. En bred skærm starter med to sider; du kan vælge et andet sideantal eller én lang linje, der ruller vandret. Takter pr. linje og pr. side bestemmer, hvor meget du ser ad gangen. Cursoren og nodemarkeringen følger afspilningen, også videre til næste system på samme side. Betjeningen skjules efter lidt tid og hentes frem med ⋯.\n\n''Afspil'' åbner minimixeren. Den kan ligge frit eller i sidepanelet og rummer stemmer, akkompagnement, akkorder og YouTube. Du kan bladre i noderne, mens en video spiller.\n\nBjarke kan redigere de viste stemmer, se resultatet og fortryde en rettelse. De øvrige stemmer bliver stående. Brug ''Partitur (PDF)'' ved siden af nodevisningen, når en detalje skal sammenholdes med de trykte noder.\n\n[[Tilbage til Bjarkes nodepult|Bjarkes nodepult]]"
+  },
+  {
+    "title": "$:/Bjarke/SanFrancisco/Eksempel/Altsax",
+    "type": "text/vnd.tiddlywiki",
+    "abc-source": "X:1\n% PROOFREAD 2026-12-03: all 1156 part-measures visually compared with original PDF.\n% Same-assistant separate visual pass, not a second human review. See report for engraving/playback limits.\nM:4/4\nL:1/4\nQ:\"Slow swing\" 1/4=102\n%%score AS1\n%%MIDI gchordoff\nU:s=!style=rhythm!\nU:h=!style=harmonic!\n%%partsbox 1\n%%setbarnb 8\n%%annotationfont Times-Italic 12\nV:AS1 name=\"Alto Saxophone 1\" snm=\"AS1\" clef=treble transpose=-9\nK:C\nV:AS1\n[K:A]\n%%MIDI program 65\n\"^Takt 8\" z z/ B/4F/4 ^A/ !marcato!B \"_fp\"!accent!f/- | !<(! f4 !<)!y | z a/g/- g e/!accent!c/ |\n",
+    "abc-view": "minimal",
+    "music-template": "off",
+    "example-source": "I Left My Heart in San Francisco",
+    "example-bars": "8–10",
+    "text": ""
+  },
+  {
+    "title": "$:/Bjarke/SanFrancisco/Eksempel/Klaver",
+    "type": "text/vnd.tiddlywiki",
+    "abc-source": "X:1\n% PROOFREAD 2026-12-03: all 1156 part-measures visually compared with original PDF.\n% Same-assistant separate visual pass, not a second human review. See report for engraving/playback limits.\nM:4/4\nL:1/4\nQ:\"Slow swing\" 1/4=102\n%%score PNO\n%%MIDI gchordoff\nU:s=!style=rhythm!\nU:h=!style=harmonic!\n%%partsbox 1\n%%setbarnb 1\n%%annotationfont Times-Italic 12\nV:PNO name=\"Piano\" snm=\"PNO\" clef=treble\nK:C\nV:PNO\n[K:C]\n%%MIDI program 0\n\"^Takt 1\" \"^Piano solo — pedal G\" sB sB sB sB | sB sB sB sB | sB sB sB sB | [K:C clef=bass] G,,2 z2 ||\n",
+    "abc-view": "minimal",
+    "music-template": "off",
+    "example-source": "I Left My Heart in San Francisco",
+    "example-bars": "1–4",
+    "text": ""
+  }
+]
