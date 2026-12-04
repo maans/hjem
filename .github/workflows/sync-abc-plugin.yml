@@ -7,6 +7,9 @@ on:
       - 'research/silba/birthday-set.json'
       - '.github/workflows/sync-abc-plugin.yml'
       - 'scripts/update_abc_plugin.py'
+      - 'scripts/apply_san_francisco_ensemble.py'
+      - 'scripts/scores/san-francisco-ensemble.json'
+      - 'scripts/scores/bjarke-san-francisco-guide.json'
       - 'scripts/apply_repertoire_videos.py'
       - 'research/videos/recordings.json'
       - 'scripts/apply_leadsheet_additions.py'
@@ -29,8 +32,9 @@ jobs:
     timeout-minutes: 10
     env:
       FORGE_REF: 17ecc50f1b417a358becca48e4bc471409c535b2
-      ABC_VERSION: '0.3.77'
-      REPERTOIRE_VERSION: '0.3.18'
+      ABC_REF: 3e96520b13e3938d4e5de05057ef27e893fbf12e
+      ABC_VERSION: '0.3.82'
+      REPERTOIRE_VERSION: '0.3.19'
       PRINT_VERSION: '0.2.13-test.1'
       MUSESCORE_VERSION: '0.1.12'
     steps:
@@ -64,7 +68,14 @@ jobs:
           if not re.fullmatch(r'[0-9a-f]{40}', ref):
               raise SystemExit('The Forge release must be pinned to a full commit SHA')
           for name in ('abc', 'repertoire', 'musescore-import', 'print-article'):
-              data = pathlib.Path(f'.forge-source/plugins/{name}/dist/plugin.json').read_bytes()
+              if name in ('abc', 'repertoire'):
+                  abc_ref = os.environ['ABC_REF']
+                  if not re.fullmatch(r'[0-9a-f]{40}', abc_ref):
+                      raise SystemExit('ABC release must be pinned to a full commit SHA')
+                  with urllib.request.urlopen(f'https://raw.githubusercontent.com/maans/huwiki-forge/{abc_ref}/plugins/{name}/dist/plugin.json', timeout=60) as response:
+                      data = response.read()
+              else:
+                  data = pathlib.Path(f'.forge-source/plugins/{name}/dist/plugin.json').read_bytes()
               plugin = json.loads(data)
               if plugin.get('title') != f'$:/plugins/huwiki/{name}' or plugin.get('version') != os.environ[{'abc':'ABC_VERSION','repertoire':'REPERTOIRE_VERSION','musescore-import':'MUSESCORE_VERSION','print-article':'PRINT_VERSION'}[name]]:
                   raise SystemExit(f'The pinned {name} plugin does not match the requested release')
@@ -110,6 +121,8 @@ jobs:
           python scripts/apply_leadsheet_additions.py
           python scripts/apply_repertoire_videos.py
           python scripts/apply_silba_birthday.py
+          python scripts/apply_san_francisco_ensemble.py
+          python scripts/apply_san_francisco_ensemble.py --check
           FORGE_SOURCE=.forge-source node scripts/check_chordsheets.mjs
       - name: Verify existing notation in every set and full repertoire
         run: node scripts/check_repertoire_views.mjs
