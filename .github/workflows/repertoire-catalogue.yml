@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: maans/huwiki-forge
-          ref: 363d53def71818fdee10573d0262735f0131d5b0
+          ref: 2047ae09ff4f31ecc6255bfbbc0496e6c3192343
           path: .catalogue-source
           persist-credentials: false
       - uses: actions/setup-node@v4
