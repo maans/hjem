@@ -13,5 +13,9 @@
   "abc-bars-per-line": "4",
   "abc-parts-new-line": "no",
   "abc-swing": "66",
-  "abc-accompaniment": "{\"enabled\":true,\"style\":\"score-swing\",\"voiceSettings\":{\"0\":{\"volume\":68},\"1\":{\"volume\":68},\"2\":{\"volume\":68},\"3\":{\"volume\":68},\"4\":{\"volume\":54},\"5\":{\"volume\":54},\"6\":{\"volume\":54},\"7\":{\"volume\":54},\"8\":{\"volume\":54},\"9\":{\"volume\":86},\"10\":{\"volume\":56},\"11\":{\"volume\":70},\"12\":{\"volume\":70},\"13\":{\"volume\":78},\"14\":{\"volume\":52},\"15\":{\"volume\":52}}}"
+  "abc-accompaniment": "{\"enabled\":true,\"style\":\"score-swing\",\"voiceSettings\":{\"0\":{\"volume\":68},\"1\":{\"volume\":68},\"2\":{\"volume\":68},\"3\":{\"volume\":68},\"4\":{\"volume\":54},\"5\":{\"volume\":54},\"6\":{\"volume\":54},\"7\":{\"volume\":54},\"8\":{\"volume\":54},\"9\":{\"volume\":86},\"10\":{\"volume\":56},\"11\":{\"volume\":70},\"12\":{\"volume\":70},\"13\":{\"volume\":78},\"14\":{\"volume\":52},\"15\":{\"volume\":52}}}",
+  "repertoire-youtube": "https://www.youtube.com/watch?v=p5M2g12hnms",
+  "repertoire-youtube-title": "Count Basie · Easy Money",
+  "repertoire-youtube-note": "Lytteeksempel fra The Legend: From the Pen of Benny Carter. Partituret er arrangeret af Rory Mosher.",
+  "repertoire-youtube-match": "likely"
 }

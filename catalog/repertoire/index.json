@@ -2455,7 +2455,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Easy%20Money%20-%20Partitur",
           "originalURL": "",
           "collection": "Birdland",
-          "abcPath": "abc/059e36348f67a695c5a71e2f57baa9f7daf576e4050cd591075b5ba7a321b192.json"
+          "abcPath": "abc/7b61b9e2148d8e4a86a7a432369b6fa07e76a9e6ae673ec98a8ccd0790e878c8.json"
         },
         {
           "id": "leadsheet:f6276fcd-57cc9a9b-571",
@@ -6891,17 +6891,17 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "8fc15afbfd66d13c186a2c64e09aeb0b07dcb942a966822a4204a9055be236e7"
+      "sha256": "e8ae38d1b744f32520308e1ee922863ba0b6a9b689098cb15fee67f90fe48b2b"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "4104774f2916a33e33c5ad94a7c774abf2939c10daf5191f4776cbc9e1bd618b"
+      "sha256": "df7fba626a656d66bc9eb205ae20df8f8b77b5b940728e0888791ce0825720a1"
     },
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "54835d7cda1b3f28a1320ec41d91cfe765a3b11e5c3ff4868fb6f8b2c01581b0"
+      "sha256": "af6b896025ecd49ac29c6fc1c24e128b958c87ed66119a27fda89be5a3fab200"
     },
     {
       "name": "Helles",
