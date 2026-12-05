@@ -35,13 +35,52 @@ def add_home_card(body, title):
     return body.rstrip() + '\n\n' + card
 
 
+def merge_mixer(defaults, previous, current):
+    """Keep musician adjustments and apply revised levels wherever defaults were untouched."""
+    merged = dict(defaults)
+    for key, value in current.items():
+        if key in previous and value == previous[key]:
+            continue
+        if isinstance(value, dict) and isinstance(defaults.get(key, {}), dict):
+            base = previous.get(key, {})
+            merged[key] = merge_mixer(defaults.get(key, {}), base if isinstance(base, dict) else {}, value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def read_mixer(value):
+    try:
+        result = json.loads(value)
+    except (TypeError, ValueError):
+        return {}
+    return result if isinstance(result, dict) else {}
+
+
+def revised_score(source, old, revision):
+    score = {**old, **source, 'repertoire-score-revision': revision}
+    for key in ('text', 'tags', 'abc-bars-per-line', 'abc-parts-new-line', 'abc-swing'):
+        if key in old:
+            score[key] = old[key]
+    if 'abc-accompaniment' in source:
+        defaults = json.loads(source['abc-accompaniment'])
+        # Before per-part balance was published these were the two supplied defaults.
+        previous = read_mixer(old.get('repertoire-score-mix-defaults', '{"enabled":true,"style":"score-swing"}'))
+        current = read_mixer(old.get('abc-accompaniment'))
+        merged = merge_mixer(defaults, previous, current)
+        if merged != defaults:
+            score['abc-accompaniment'] = json.dumps(merged, ensure_ascii=False, separators=(',', ':'))
+        score['repertoire-score-mix-defaults'] = source['abc-accompaniment']
+    return score
+
+
 def update(html, source, revision, site):
     rows = read(html)
     title = source['title']
     old = rows.get(title, {})
     changes = {}
     if old.get('repertoire-score-revision') != revision:
-        score = {**old, **source, 'repertoire-score-revision': revision}
+        score = revised_score(source, old, revision)
         if site != WIKIS[0]:
             score['repertoire-work-title'] = 'Easy Money'
         changes[title] = score
