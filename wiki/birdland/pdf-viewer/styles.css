@@ -27,3 +27,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .book-embedded #status:not(.error) {position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip-path:inset(50%)}
 .book-embedded #pages {padding:4px;gap:8px}
 .book-embedded .sheet figcaption {display:none}
+
+#pages { touch-action: pan-y pinch-zoom; }
+#page-turns { position: fixed; inset: 50% 0 auto; z-index: 1; height: 0; pointer-events: none; }
+#page-turns button { position: absolute; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #74978a; border-radius: 50%; background: #f8fcf9ed; color: #214b3f; box-shadow: 0 1px 5px #163b2726; font: 26px/1 system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity .15s; }
+#turn-previous { inset-inline-start: max(4px, env(safe-area-inset-left)); }
+#turn-next { inset-inline-end: max(4px, env(safe-area-inset-right)); }
+#page-turns[data-visible] button, #page-turns button:focus-visible { opacity: 1; pointer-events: auto; }
+#page-turns button[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { #page-turns button { transition: none; } }
+@media print { #page-turns { display: none; } }
