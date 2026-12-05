@@ -2444,7 +2444,7 @@
       ],
       "variants": [
         {
-          "id": "full-score:84f5bb2d-e63e9dbd-29606",
+          "id": "full-score:fc1ed627-d8112bab-49598",
           "format": "abc",
           "role": "full-score",
           "label": "Partitur (ABC)",
@@ -2452,10 +2452,10 @@
           "meter": "4/4",
           "composer": "Benny Carter/arr. Rory Mosher",
           "sourceTitle": "Easy Money - Partitur",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/bjarke/#Easy%20Money%20-%20Partitur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Easy%20Money%20-%20Partitur",
           "originalURL": "",
-          "collection": "Bjarkes nodepult",
-          "abcPath": "abc/8ffc3488eadb7856f2cb2972f144e087b5e86a24a54ff58233e4acac7b9e9faa.json"
+          "collection": "Birdland",
+          "abcPath": "abc/e51aab504696c9f0a22316072975d7e4195ec4034419fad229a64afa4f42db23.json"
         },
         {
           "id": "leadsheet:f6276fcd-57cc9a9b-571",
@@ -6891,17 +6891,17 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "412770fa4fe29810a75f966473b68799d7516019f9afa6ed522ea8d251efacb0"
+      "sha256": "6a071d019a33d3303e00f36004690587d91e437dd55909704e936d5670f099e9"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "605965c2081508a4237a71cfee31aed1d726dbd591a7164ddfef7aef8184ff4c"
+      "sha256": "0124aef990e0a93b7887de5ee6087c7eccab78dd3c8d4847ae903c9c9bd7d1db"
     },
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "f648b6f8baa8436b52acce61788422ec98b96131d63def6e0ba9217b20f8b297"
+      "sha256": "47322c588ae89f1cf0dc9caadd7a7471fdd34ee21fa250b6754e82eb7990e4de"
     },
     {
       "name": "Helles",
