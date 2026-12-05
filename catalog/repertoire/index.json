@@ -2506,6 +2506,33 @@
       ]
     },
     {
+      "id": "easymoneypartitur",
+      "title": "Easy Money - Partitur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/bjarke/#Easy%20Money%20-%20Partitur",
+      "aliases": [
+        "Easy Money - Partitur"
+      ],
+      "collections": [
+        "Bjarkes nodepult"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:84f5bb2d-e63e9dbd-29606",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F",
+          "meter": "4/4",
+          "composer": "Benny Carter/arr. Rory Mosher",
+          "sourceTitle": "Easy Money - Partitur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/bjarke/#Easy%20Money%20-%20Partitur",
+          "originalURL": "",
+          "collection": "Bjarkes nodepult",
+          "abcPath": "abc/9e4bbd79e0a3f32fa55cf5eb36fb51c3e59d6d8c1bf141f02d48493a0e06a819.json"
+        }
+      ]
+    },
+    {
       "id": "englishmaninnewyork",
       "title": "Englishman in New York",
       "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Englishman%20in%20New%20York",
@@ -6885,7 +6912,7 @@
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "5b68d28b63a31126a1e2b1958aa180e266ce9cd59fc3780d57e2a11e878e1035"
+      "sha256": "18b07f92ade756739cd348e74ebc4c75f50071f7a07995b54cc2dd07b7953fde"
     },
     {
       "name": "Helles",
