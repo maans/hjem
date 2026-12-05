@@ -6891,32 +6891,32 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "d484e619517156e0727c169729172e589cfb0e37bcf4b5393e56b60cc2c37928"
+      "sha256": "82ca476f4475d2cd2aff72861f267c5ce705867e5eae21f6ed8d40d1d896a685"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "fe000bf9baa5577bb78819eab81faa52c636e26f9c0a5a4abceb2853195821f2"
+      "sha256": "24e08fa01a840bd23a9da8471eab581a78b6335fd09b0a10719176a10e558f55"
     },
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "e9a5964074a0aab2e835794eb0d2c824eeed0104b18cd56495ec039c2298b61b"
+      "sha256": "b6d6b443b32d145e6d31f9bab72f9a1e035db2abf578c61353302f05275b1cd8"
     },
     {
       "name": "Helles",
       "path": "wiki/helles/index.html",
-      "sha256": "c8b1130623c98c7659c0fc85b26bd92ee29f8fcb69cfba8a4fefa291607e7297"
+      "sha256": "e284e3c723594c3b781628ed24f75d3e0e5ee095206c73ac8eba36c43b945cce"
     },
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "0f6464ad636e6229816fe854f6ae3ad63a61619e4c624869b269abcae55bd6bd"
+      "sha256": "61d09060d036eab1782ce411f2c37ea40f989d8407ea862f1acda489bc518d10"
     },
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "3adf29060a9a3686922c5b6a98f83bb647e84d54a6b934e500f119f04f6191af"
+      "sha256": "b1d002617de886e79c511b6440712df293adb7f33ac4433b431a2250943705ad"
     }
   ]
 }
