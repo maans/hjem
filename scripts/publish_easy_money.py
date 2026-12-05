@@ -62,6 +62,10 @@ def revised_score(source, old, revision):
     for key in ('text', 'tags', 'abc-bars-per-line', 'abc-parts-new-line', 'abc-swing'):
         if key in old:
             score[key] = old[key]
+    previous_video = old.get('repertoire-youtube')
+    if previous_video and (previous_video != source.get('repertoire-youtube') or old.get('repertoire-youtube-match') == 'manual'):
+        score = {key: value for key, value in score.items() if not key.startswith('repertoire-youtube')}
+        score.update({key: value for key, value in old.items() if key.startswith('repertoire-youtube')})
     if 'abc-accompaniment' in source:
         defaults = json.loads(source['abc-accompaniment'])
         # Before per-part balance was published these were the two supplied defaults.
