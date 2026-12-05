@@ -8,6 +8,8 @@ on:
       - '.github/workflows/sync-abc-plugin.yml'
       - 'scripts/update_abc_plugin.py'
       - 'scripts/apply_san_francisco_ensemble.py'
+      - 'scripts/publish_easy_money.py'
+      - 'scripts/scores/easy-money.json'
       - 'scripts/scores/san-francisco-ensemble.json'
       - 'scripts/scores/bjarke-san-francisco-guide.json'
       - 'scripts/apply_repertoire_videos.py'
@@ -123,6 +125,7 @@ jobs:
           python scripts/apply_silba_birthday.py
           python scripts/apply_san_francisco_ensemble.py
           python scripts/apply_san_francisco_ensemble.py --check
+          python scripts/publish_easy_money.py
           FORGE_SOURCE=.forge-source node scripts/check_chordsheets.mjs
       - name: Verify existing notation in every set and full repertoire
         run: node scripts/check_repertoire_views.mjs
