@@ -2444,7 +2444,7 @@
       ],
       "variants": [
         {
-          "id": "full-score:fc1ed627-d8112bab-49598",
+          "id": "full-score:a382e691-4e94d70b-58703",
           "format": "abc",
           "role": "full-score",
           "label": "Partitur (ABC)",
@@ -2455,7 +2455,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Easy%20Money%20-%20Partitur",
           "originalURL": "",
           "collection": "Birdland",
-          "abcPath": "abc/e51aab504696c9f0a22316072975d7e4195ec4034419fad229a64afa4f42db23.json"
+          "abcPath": "abc/059e36348f67a695c5a71e2f57baa9f7daf576e4050cd591075b5ba7a321b192.json"
         },
         {
           "id": "leadsheet:f6276fcd-57cc9a9b-571",
@@ -6891,17 +6891,17 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "bd2a13026f94b06e2d94fe201bb3a205fa74f29956c1480b14c3535b9adf70ee"
+      "sha256": "1fbfa94109464a8b56b8fedd86507874c1e74b33c5eb9615df6dbe0fa4293ed4"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "a16a0b0cf5eb7413c879503d2bf32b67945b299e2af6423ab532bd61f71bd2cf"
+      "sha256": "9e783a374d86f66a7cc82c499eaa928f52aec8b330991feb137cc8ed0a9ced2e"
     },
     {
       "name": "Bjarkes nodepult",
       "path": "wiki/bjarke/index.html",
-      "sha256": "c7d8dc5f920d30e82f909ffc97460dae396471f11c3ae641b7d8211528388e17"
+      "sha256": "cc24a763544b4927c86bf5be8af15ddb848b642f4a73aa06ae3ba410a80a28a7"
     },
     {
       "name": "Helles",
