@@ -1,7 +1,7 @@
 import { advance, normalizeSpread, resolvePdfUrl, spreadStart, visiblePages } from "./viewer-core.mjs";
 
 const parameters = new URLSearchParams(location.search);
-const elements = Object.fromEntries(["title", "previous", "next", "page", "total", "spread", "fullscreen", "original", "status", "pages"].map(id => [id, document.getElementById(id)]));
+const elements = Object.fromEntries(["title", "previous", "next", "page", "total", "spread", "fullscreen", "original", "status", "pages", "page-turns", "turn-previous", "turn-next"].map(id => [id, document.getElementById(id)]));
 const embedded = window.parent !== window;
 const bookEmbedded = embedded && parameters.get("fullscreen-owner") === "book";
 if (bookEmbedded) document.documentElement.classList.add("book-embedded");
@@ -28,16 +28,21 @@ function status(text, error = false) {
 
 function updateControls() {
   const total = documentPdf?.numPages || 0;
-  elements.previous.disabled = !total || (!embedded && currentPage === 1);
-  elements.next.disabled = !total || (!embedded && currentPage + spread > total);
+  for (const [direction, action, edge] of [[-1, elements.previous, elements["turn-previous"]], [1, elements.next, elements["turn-next"]]]) {
+    const target = destination(direction);
+    action.disabled = !target;
+    edge.hidden = !target;
+    if (!target) continue;
+    for (const button of [action, edge]) {
+      button.title = target.label;
+      button.setAttribute("aria-label", target.label);
+    }
+    edge.textContent = target.boundary ? (direction < 0 ? "⇤" : "⇥") : (direction < 0 ? "‹" : "›");
+  }
   elements.page.disabled = !total;
   elements.page.value = String(currentPage);
   elements.page.max = String(total || 1);
   elements.total.textContent = `/ ${total || "…"}`;
-  const atStart = total && currentPage === 1;
-  const atEnd = total && currentPage + spread > total;
-  elements.previous.title = embedded && atStart ? "Forrige nummer" : "Forrige sider";
-  elements.next.title = embedded && atEnd ? "Næste nummer" : "Næste sider";
 }
 
 async function loadPdfApi() {
@@ -118,9 +123,21 @@ async function renderPages(resetScroll = false) {
   }
 }
 
-function move(delta) {
-  if (!documentPdf) return;
+function destination(delta) {
+  if (!documentPdf) return null;
   const target = advance(currentPage, documentPdf.numPages, spread, delta);
+  if (!target.boundary) return { ...target, label: delta < 0 ? "Forrige side" : "Næste side" };
+  // Older embedded books delegate all boundaries. Current books pass an empty
+  // title for a missing neighbour, including scores opened outside a set.
+  const title = parameters.get(delta < 0 ? "previous-song" : "next-song");
+  if (!embedded || title === "") return null;
+  const label = delta < 0 ? "Forrige nummer" : "Næste nummer";
+  return { ...target, label: title ? label + " · " + title : label };
+}
+
+function move(delta) {
+  const target = destination(delta);
+  if (!target) return;
   if (target.boundary) {
     tellParent("boundary", { direction: target.boundary, delta: delta < 0 ? -1 : 1 });
     return;
@@ -148,6 +165,36 @@ function setSpread(value) {
 
 elements.previous.addEventListener("click", () => move(-1));
 elements.next.addEventListener("click", () => move(1));
+elements["turn-previous"].addEventListener("click", () => move(-1));
+elements["turn-next"].addEventListener("click", () => move(1));
+let hideTurns, touch;
+function revealTurns() {
+  elements["page-turns"].setAttribute("data-visible", "");
+  clearTimeout(hideTurns);
+  hideTurns = setTimeout(() => elements["page-turns"].removeAttribute("data-visible"), 2300);
+}
+for (const surface of [elements.pages, elements["page-turns"]]) {
+  surface.addEventListener("pointermove", event => { if (event.pointerType !== "touch") revealTurns(); }, { passive: true });
+  surface.addEventListener("click", revealTurns);
+}
+elements["page-turns"].addEventListener("focusin", revealTurns);
+elements.pages.addEventListener("touchstart", event => {
+  const point = event.touches.length === 1 && event.touches[0];
+  touch = point ? { id: point.identifier, x: point.clientX, y: point.clientY } : null;
+}, { passive: true });
+elements.pages.addEventListener("touchcancel", () => { touch = null; });
+elements.pages.addEventListener("touchend", event => {
+  const start = touch;
+  touch = null;
+  if (!start || event.touches.length) return;
+  const point = Array.from(event.changedTouches).find(t => t.identifier === start.id);
+  if (!point) return;
+  const dx = point.clientX - start.x, dy = point.clientY - start.y;
+  const direction = dx < 0 ? 1 : -1;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 1.6 * Math.abs(dy) || !destination(direction)) return;
+  if (event.cancelable) event.preventDefault();
+  move(direction);
+}, { passive: false });
 elements.page.addEventListener("change", () => go(elements.page.value));
 elements.page.addEventListener("keydown", event => {
   if (event.key === "Enter") { event.preventDefault(); go(elements.page.value); }
@@ -166,6 +213,7 @@ document.addEventListener("fullscreenchange", () => { elements.fullscreen.textCo
 window.addEventListener("keydown", event => {
   if (event.key === "Escape" && parameters.get("fullscreen-owner") === "book") { tellParent("fullscreen", {exit:true}); return; }
   if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest("input,select,textarea,[contenteditable]")) return;
+  if (event.key === " " && event.target.closest("button,a")) return;
   if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); move(1); }
   else if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); move(-1); }
   else if (event.key === "Home") { event.preventDefault(); go(1); }

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="same-origin">
   <title>Noder · Birdland</title>
-  <link rel="stylesheet" href="styles.css?v=20261127-compact">
-  <script type="module" src="viewer.js?v=20261127-compact"></script>
+  <link rel="stylesheet" href="styles.css?v=20261205-page-turns">
+  <script type="module" src="viewer.js?v=20261205-page-turns"></script>
 </head>
 <body>
   <header class="toolbar">
@@ -22,6 +22,10 @@
   </header>
   <p id="status" role="status" aria-live="polite">Gør noder klar …</p>
   <main id="pages" class="spread-two" aria-label="Nodesider" aria-busy="true"></main>
+  <nav id="page-turns" aria-label="Bladring på nodesiden">
+    <button id="turn-previous" type="button" aria-label="Forrige side" hidden>‹</button>
+    <button id="turn-next" type="button" aria-label="Næste side" hidden>›</button>
+  </nav>
   <noscript>Nodeviseren kræver JavaScript. Åbn PDF-filen direkte for at læse noderne.</noscript>
 </body>
 </html>
