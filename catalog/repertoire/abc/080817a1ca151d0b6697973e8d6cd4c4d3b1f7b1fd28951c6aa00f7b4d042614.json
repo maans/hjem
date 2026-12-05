@@ -1,0 +1,18 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "X:1\nT:In my life\nC:Lennon-McCartney 1965\nM:4/4\nL:1/8\nQ:1/4=100\nK:A\n%%MIDI program 0\n\"A\"C2 A2 CDEG | \"E\"G8 |: \"A\"C2 A2 CDEG | \"E\"G6\"[Mel.]\" EF |\n\"A\"B2 A2\"E7\" B2 c2 | \"F#m7/A\"e c3 z2\"A7\" Bc | \"D\"B3 =c/B/\"Dm\" A3 =F | \"A\"E c2 c c2 EF |\n\"A\"B2 A2\"E\" B2 c2 | \"F#m7/A\"e c3 z2\"A7\" Bc | \"D\"B3 =c/B/\"Dm\" A3 =F | \"A\"E c2 c c2 AB |\n\"F#m7\"cBBA AFFA | \"D\"c B3 z2 z c | \"G\"dcBA A3 =F | \"A\"Eccc c2 AB |\n\"F#m7\"cBBA AFFA | \"B7\"c B3 z2 z A | \"Dm\"=c B2 A/B/ A3 =F | \"A\"E2 cc c4 ::\n\"A\"z A/B/cA\"E\"e B3 | \"F#m\"z F/G/Ac\"A7\" cde=g | \"D\"z/ f/e/f/ d/f/c/f/\"Dm\" B=fdB | \"A\"z/ e/d/e/ c/e/B/e/ AecB :|\n\"A\"z/ e/d/e/ c/e/B/e/ A2\"[Mel.]\" AB | \"F#m7\"cBBA AFFA | \"D\"c B3 z2 z c | \"G\"dcBA A3 =F |\n\"A\"Eccc c2 AB | \"F#m7\"cBBA AFFA | \"B7\"c B3 z2 z A | \"Dm\"=c B2 A/B/ A3 =F |\n\"A\"E2 cc c4 | \"A\"C2 A2 CDEG | \"E\"G6\"[Rit.]\" E2 | \"Dm\"=c B2 A/B/ A3 =F |\n[M:2/4]\"Tacet\"E2 c2 | [M:4/4]\"A\"c8 C2 A2 CDEG | z8\"E\" G4\"E7\" GF G2 | z8\"A\" A8 |\n",
+  "text": "<$huwiki-abc/>",
+  "huwiki-import-format": "mscx",
+  "huwiki-import-staves": "1:0",
+  "huwiki-import-original-instruments": "Piano",
+  "huwiki-import-range": "1-40",
+  "abc-bars-per-line": "4",
+  "abc-parts-new-line": "no",
+  "abc-origin-sha256": "fba9ec67c00e82dec1e7f2ae9ea73d5aee4d94a0133a72fc580589138a356fe3",
+  "abc-origin-url": "https://forge.xn--mns-ula.dk/catalog/musescore/sources/fba9ec67c00e82dec1e7f2ae9ea73d5aee4d94a0133a72fc580589138a356fe3.mscz",
+  "abc-collection": "Akustisk Elektrisk"
+}
