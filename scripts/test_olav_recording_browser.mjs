@@ -104,12 +104,13 @@ try {
   const realSource=raw['abc-source'];
   const ABC=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');
   const repeats=$tw.modules.execute('$:/plugins/huwiki/abc/repeat-plan.js');
-  let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null;
+  let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null,cursorVisual=null;
   try{
    const plan=repeats.build(ABC,realSource,{});
    scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),verseVisits:plan.order.filter(n=>n===4).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
-   const paper=document.createElement('div');document.body.appendChild(paper);
+   const scoreFrame=document.createElement('section');scoreFrame.className='huwrep-book';document.body.appendChild(scoreFrame);
+   const paper=document.createElement('div');scoreFrame.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
    const writtenBar23=assembled.model.rows.flatMap(row=>row.bars).find(bar=>bar.number===23);
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
@@ -119,8 +120,7 @@ try {
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
     voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,
     bar23:writtenBar23&&writtenBar23.chords.map(chord=>chord.name),parts};
-   assembled.destroy();paper.remove();
-   const live=document.createElement('div');document.body.appendChild(live);
+   const live=document.createElement('div');scoreFrame.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
    fullMixer.show();
    const align=fullMixer.element.querySelector('.huwabc-mini-recording-align');
@@ -130,12 +130,23 @@ try {
    const chordButton=fullMixer.element.querySelector('.huwabc-mini-mixer-chordbar[data-bar="2"] button.huwabc-mini-mixer-chord');
    if(!chordButton)throw Error('Missing clickable chord for second measure');
    const recordingAudio=fullMixer.element.querySelector('.huwabc-mini-recording audio');
-   Object.defineProperty(recordingAudio,'currentTime',{configurable:true,get(){return 12;},set(){}});
+   let checkTime=12;
+   Object.defineProperty(recordingAudio,'currentTime',{configurable:true,get(){return checkTime;},set(value){checkTime=Number(value);}});
    chordButton.click();
    const marked=fullMixer.element.querySelector('.huwabc-mini-recording-mark span');
    const markedText=marked&&marked.textContent||'';
    if(!markedText.includes('takt 2'))throw Error('Clicking the visible chord did not mark bar 2: '+markedText);
-   fullMixer.destroy();live.remove();
+   const cursor2=paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"] .huwabc-recording-beat-cursor');
+   const firstBeat=cursor2&&cursor2.textContent;
+   checkTime=12.5;
+   fullMixer.element.querySelector('.huwabc-mini-recording-beat').click();
+   const secondBeat=paper.querySelector('.huwabc-chord-overview-bar[data-bar="2"] .huwabc-recording-beat-cursor')?.textContent;
+   checkTime=14;
+   paper.querySelector('.huwabc-chord-overview-bar[data-bar="3"]').click();
+   const nextBar=paper.querySelector('.huwabc-chord-overview-bar[data-bar="3"] .huwabc-recording-beat-cursor')?.textContent;
+   const lastBarMarked=Array.from(fullMixer.element.querySelectorAll('.huwabc-mini-recording-mark span')).at(-1)?.textContent;
+   cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked};
+   fullMixer.destroy();assembled.destroy();scoreFrame.remove();
   }catch(e){scoreWalkError=e.message;}
 
   mixer.destroy();mixerHost.remove();
@@ -144,7 +155,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells-take2.mp3');
@@ -165,6 +176,10 @@ try {
  assert.ok(state.takeResult.firstCue>=0&&state.takeResult.lastCue<251,'lyrics re-based to the cut MP3 time axis');
  assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
  assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
+ assert.equal(state.cursorVisual.firstBeat,'1/4','score cursor after clicking chord bar shows beat 1');
+ assert.equal(state.cursorVisual.secondBeat,'2/4','Y updates score cursor within the same bar');
+ assert.equal(state.cursorVisual.nextBar,'1/4','clicking bar 3 places T and moves the cursor');
+ assert.ok(state.cursorVisual.lastBarMarked.includes('takt 3'),'clicking the score marks the intended bar');
  assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
  assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4))),'third and fourth endings must share the correct score passage');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
