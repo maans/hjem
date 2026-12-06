@@ -395,5 +395,44 @@ try {
 
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
- console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
+ // A new song opens its mixer IN a visible sidebar, even after a previously
+ // detached one. A hidden sidebar falls back to floating, and explicit
+ // detaching by the musician still works. This checks real DOM placement.
+ const sidebarTest=await page.evaluate(()=>{
+  const api=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js'),wiki=$tw.wiki;
+  const fixture=document.createElement('div');fixture.className='tc-sidebar-scrollable';
+  fixture.style.cssText='position:fixed;right:8px;top:15px;width:300px;height:520px;display:block;visibility:visible;z-index:5';
+  const inner=document.createElement('div');inner.style.cssText='width:100%;height:auto';
+  const header=document.createElement('div');header.className='tc-sidebar-header';
+  header.style.cssText='height:32px;width:290px;display:block';
+  inner.appendChild(header);fixture.appendChild(inner);document.body.prepend(fixture);
+  const title='Ring Them Bells',key='huwabc-mini-mixer-layout-v3-'+title;
+  const old=window.sessionStorage.getItem(key);
+  window.sessionStorage.setItem(key,JSON.stringify({floating:true,x:100,y:100,collapsed:false}));
+  const stub={getTiddler:wiki.getTiddler.bind(wiki),
+   getTiddlerText(name,fallback){return name==='$:/state/sidebar'?'yes':wiki.getTiddlerText(name,fallback);}};
+  const host=document.createElement('div');document.body.appendChild(host);
+  let result={};
+  try{
+   result.available=api.sidebarAvailable(document,stub);
+   const mini=api.mount({host,wiki:stub,title,videoOnly:true,initiallyVisible:false,sidebarMixer:true});
+   try{
+    mini.show();
+    result.docked=inner.contains(mini.element)&&!mini.isFloating()&&mini.isVisible();
+    fixture.style.display='none';mini.show();
+    result.hiddenFallback=mini.isFloating();
+    fixture.style.display='block';mini.show();
+    result.redocked=inner.contains(mini.element)&&!mini.isFloating();
+    mini.element.querySelector('.huwabc-mini-mixer-detach').click();
+    result.manualFloat=mini.isFloating();
+    mini.show();result.manualRespected=mini.isFloating();
+   }finally{mini.destroy();}
+  }finally{
+   fixture.remove();host.remove();
+   if(old===null)window.sessionStorage.removeItem(key);else window.sessionStorage.setItem(key,old);
+  }
+  return result;
+ });
+ assert.deepEqual(sidebarTest,{available:true,docked:true,hiddenFallback:true,redocked:true,manualFloat:true,manualRespected:true},'sidebar auto-docking and manual detach');
+ console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state,'sidebar:',sidebarTest);
 } finally {await browser.close();}
