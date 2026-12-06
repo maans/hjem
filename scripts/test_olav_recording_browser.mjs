@@ -94,7 +94,7 @@ try {
   let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null;
   try{
    const plan=repeats.build(ABC,realSource,{});
-   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1)};
+   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),verseVisits:plan.order.filter(n=>n===4).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
    const paper=document.createElement('div');document.body.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
@@ -146,6 +146,8 @@ try {
  assert.equal(state.actualRecordingAudio,true);
  assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
  assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
+ assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
+ assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4))),'third and fourth endings must share the correct score passage');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
  assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
  assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
