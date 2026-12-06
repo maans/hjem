@@ -22,13 +22,13 @@
   {
     "title": "Olavs repertoire – Start",
     "type": "text/vnd.tiddlywiki",
-    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du vores redigerbare becifringsark og de tilhørende lydoptagelser.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells – tekst, akkorder og lyd</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Den vedhæftede indspilning afspilles direkte her, uden YouTube.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells.mp3\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells.mp3\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringer, fire gennemspilninger og volterne er afskrevet fra håndskriften. C-dur står i den sjette takt i 3.–4. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
+    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du vores redigerbare becifringsark og de tilhørende lydoptagelser.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells – tekst, akkorder og lyd</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Her bruges den anden komplette gennemspilning (ca. 4:10), uden pausen eller første optagelse.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells-take2.mp3\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells-take2.mp3\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringer, fire gennemspilninger og volterne er afskrevet fra håndskriften. C-dur står i den sjette takt i 3.–4. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
     "tags": "Olav Repertoire"
   },
   {
     "title": "Ring Them Bells",
     "type": "text/vnd.tiddlywiki",
-    "text": "<div class=\"olav-song\">\n<p class=\"olav-note\">E-dur · danske H-akkorder skrives B i ABC. Slashakkorder bevarer basgangen.</p>\n<p class=\"olav-note\">MP3-filen indeholder to komplette indspilninger med en pause imellem. Vælg indspilning i minimixerens <strong>Optagelse</strong>-fane; hver indspilning får sine egne taktmarkeringer, men bruger samme nodeark.</p>\n<p class=\"olav-note\">Sangteksten og akkorderne står i samme nodeark. Før taktsynkroniseringen er teksten samlet som arbejdsudgave; synkroniserede tekstfraser vises ved de tilhørende akkorder.</p>\n<$huwiki-repertoire-piece tiddler=<<currentTiddler>>/>\n<details class=\"olav-source-note\"><summary>Om denne afskrift</summary>\nBecifringerne bygger på det håndskrevne ark. Akkorderne er E, A, B, C#m og F#m samt C-dur i 3.–4. volte; slashbas bevares. Fordelingen af enkelte taktdele og 1./2. slutning bør kontrolleres med Olav. Ingen melodi er rekonstrueret. Du kan <$link to=\"Ring Them Bells – Sangtekst (udkast)\">læse hele råtransskriptionen med tidsstempler</$link>.\n</details>\n</div>",
+    "text": "<div class=\"olav-song\">\n<p class=\"olav-note\">E-dur · danske H-akkorder skrives B i ABC. Slashakkorder bevarer basgangen.</p>\n<p class=\"olav-note\">Kun <strong>2. indspilning</strong> af Ring Them Bells bruges i denne wiki (ca. 4:10). Første gennemspilning og pausen er klippet væk fra afspilleren. Hele originaloptagelsen er bevaret i GitHub som backup.</p>\n<p class=\"olav-note\">Sangteksten og akkorderne står i samme nodeark. Før taktsynkroniseringen er teksten samlet som arbejdsudgave; synkroniserede tekstfraser vises ved de tilhørende akkorder.</p>\n<$huwiki-repertoire-piece tiddler=<<currentTiddler>>/>\n<details class=\"olav-source-note\"><summary>Om denne afskrift</summary>\nBecifringerne bygger på det håndskrevne ark. Akkorderne er E, A, B, C#m og F#m samt C-dur i 3.–4. volte; slashbas bevares. Fordelingen af enkelte taktdele og 1./2. slutning bør kontrolleres med Olav. Ingen melodi er rekonstrueret. Du kan <$link to=\"Ring Them Bells – Sangtekst (udkast)\">læse hele råtransskriptionen med tidsstempler</$link>.\n</details>\n</div>",
     "tags": "ABC Olav RepertoireMelodi",
     "abc-view": "chords",
     "abc-key": "E",
@@ -39,10 +39,10 @@
     "music-template": "off",
     "repertoire-key": "E",
     "repertoire-form": "Intro · hoveddel · 1., 2. og 3.–4. volte (foreløbig afskrift)",
-    "repertoire-audio": "./media/ring-them-bells.mp3",
-    "repertoire-audio-title": "Ring Them Bells · original MP3",
+    "repertoire-audio": "./media/ring-them-bells-take2.mp3",
+    "repertoire-audio-title": "Ring Them Bells · 2. indspilning",
     "repertoire-audio-sync": "[]",
-    "repertoire-audio-takes": "[{\"label\":\"1. indspilning\",\"start\":0,\"end\":220},{\"label\":\"2. indspilning\",\"start\":255,\"end\":508.29}]"
+    "repertoire-audio-takes": "[]"
   },
   {
     "title": "Repertoire/Orkestre/Start",
@@ -57,7 +57,7 @@
     "music-title": "Ring Them Bells",
     "repertoire-key": "E",
     "repertoire-form": "Intro · 4 gennemspilninger · 1., 2. og 3.–4. volte (foreløbig)",
-    "text": "Original lydoptagelse ved sangen."
+    "text": "2. komplette indspilning · den oprindelige MP3 med begge gennemspilninger er gemt som backup."
   },
   {
     "title": "Repertoire/Saetlister/Olav/Oeverepertoire",
