@@ -13,17 +13,23 @@ try {
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
- // The song presentation belongs to the standard tiddler ⋯ menu.
- // No extra view-selection toolbar should occupy the score.
+ // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
+ // The three choices must be built by the exact book-widget menu in the screenshot.
  const songViewMenu=await page.evaluate(()=>{
-  const t=$tw.wiki.getTiddler('$:/plugins/huwiki/abc/Buttons/song-view');
-  return {installed:!!t,tagged:!!t&&String(t.fields.tags||'').includes('$:/tags/ViewToolbar'),
-   lyrics:!!t&&t.fields.text.includes('Sangtekst + akkorder'),
-   chords:!!t&&t.fields.text.includes('Akkordoverblik'),
+  const module=$tw.wiki.getTiddler('$:/plugins/huwiki/repertoire/book-widget.js');
+  const code=module&&module.fields.text||'';
+  const selector=document.querySelector('.huwrep-book-song-view');
+  return {library:!!module,sourceMenu:code.includes('huwrep-session-settings'),
+   lyrics:code.includes('Sangtekst + akkorder'),
+   chords:code.includes('Akkordoverblik'),
+   selectedMenu:!!selector,options:selector?Array.from(selector.options,o=>o.textContent):[],
    extraButtons:document.querySelectorAll('.huwabc-song-view-button').length};
  });
- assert.deepEqual(songViewMenu,{installed:true,tagged:true,lyrics:true,chords:true,extraButtons:0},
-  'ABC view choices must come from the tiddler more menu: '+JSON.stringify(songViewMenu));
+ assert.ok(songViewMenu.library&&songViewMenu.sourceMenu&&songViewMenu.lyrics&&songViewMenu.chords,
+  'Repertoire player ⋯ menu must contain song views: '+JSON.stringify(songViewMenu));
+ assert.equal(songViewMenu.extraButtons,0,'no duplicate buttons inside the score');
+ if(songViewMenu.selectedMenu)assert.deepEqual(songViewMenu.options,
+  ['Noder · ABC','Akkordoverblik','Sangtekst + akkorder']);
  const dockStatus=await page.evaluate(()=>{
   // An isolated document gives a stable, actually visible responsive
   // sidebar without changing the open TiddlyWiki story's sidebar.
