@@ -53,39 +53,45 @@ try {
   const revised=sync.cues();
   const alignedRepeated=module.measureAtTime(revised,6.6,order);
   const playLater=module.timeAtMeasure(revised,2,7,order);
-  const beatMode=second.querySelector('.huwabc-mini-recording-mode');
-  beatMode.value='beat';beatMode.dispatchEvent(new Event('change',{bubbles:true}));
+  // T identifies beat 1, Y fills beats 2–4 without a mode switch.
   const visit=second.querySelector('.huwabc-mini-recording-bar');
+  const offbeat=second.querySelector('.huwabc-mini-recording-beat');
   visit.value='0';visit.dispatchEvent(new Event('change',{bubbles:true}));
-  for(const time of [20,20.5,21,21.5,22]){fakeTime=time;tap.click();}
+  for(const [time,which] of [[20,tap],[20.5,offbeat],[21,offbeat],[21.5,offbeat],[22,tap]]){
+   fakeTime=time;which.click();
+  }
   const beatMarks=sync.cues().filter(m=>m.time>=20);
-  // Real Space key path: when the alignment fold is open it must mark a bar.
-  beatMode.value='bar';beatMode.dispatchEvent(new Event('change',{bubbles:true}));
+  // Real keyboard capture: T = 1, Y = following pulse, no conflict with Space.
   visit.value='0';visit.dispatchEvent(new Event('change',{bubbles:true}));
   fakeTime=24;
-  document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',bubbles:true,cancelable:true}));
   const keyMark=sync.cues().find(m=>m.time===24);
-  const afterSpace=sync.cues().length;
-  // A modified Space is deliberately left to the existing ABC transport.
+  fakeTime=24.5;
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
+  const keyOffbeat=sync.cues().find(m=>m.time===24.5);
+  const afterY=sync.cues().length;
+  // Space and modified Space are still for the existing ABC transport.
   fakeTime=25;
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
   document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',shiftKey:true,bubbles:true,cancelable:true}));
-  const shiftSpaceSafe=sync.cues().length===afterSpace;
-  // Closed synchronization editor: ordinary Space must not add markers.
+  const shiftSpaceSafe=sync.cues().length===afterY;
+  // Closed synchronization editor: ordinary T/Y must not add markers.
   training.open=false;training.dispatchEvent(new Event('toggle'));
-  const normalSpace=new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true});
-  document.dispatchEvent(normalSpace);
-  // Outside TAP the ordinary ABC transport is allowed to consume Space,
-  // so defaultPrevented is not evidence of a synchronization conflict.
-  const closedSpaceSafe=sync.cues().length===afterSpace;
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',bubbles:true,cancelable:true}));
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
+  const closedSpaceSafe=sync.cues().length===afterY;
   // Text input and dropdown focus must not be hijacked even while armed.
   training.open=true;training.dispatchEvent(new Event('toggle'));
   const field=document.createElement('input');second.appendChild(field);field.focus();
-  field.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
-  const inputSpaceSafe=sync.cues().length===afterSpace;
+  field.dispatchEvent(new KeyboardEvent('keydown',{key:'t',bubbles:true,cancelable:true}));
+  field.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
+  const inputSpaceSafe=sync.cues().length===afterY;
   field.remove();
   const tapResult={played:revised.slice(0,6).map(m=>m.measure),
     visits:revised.slice(0,6).map(m=>m.visit),nextAfterSix,afterUndo,
-    alignedRepeated,playLater,keyMark:keyMark&&keyMark.measure,shiftSpaceSafe,closedSpaceSafe,inputSpaceSafe,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
+    alignedRepeated,playLater,keyMark:keyMark&&keyMark.measure,
+    keyOffbeat:keyOffbeat&&keyOffbeat.beat,shiftSpaceSafe,closedSpaceSafe,inputSpaceSafe,
+    beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
   sync.destroy();second.remove();
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
@@ -169,10 +175,11 @@ try {
  assert.equal(state.tapResult.playLater,8,'click a repeated bar seeks the closer occurrence');
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.measure),[1,1,1,1,2]);
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.beat),[1,2,3,4,1]);
- assert.equal(state.tapResult.keyMark,1,'Space keyboard marks first beat of chosen measure');
- assert.ok(state.tapResult.shiftSpaceSafe,'Shift+Space must not TAP');
- assert.ok(state.tapResult.closedSpaceSafe,'closed alignment panel cannot add TAP marks; ABC transport may still use Space');
- assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not TAP');
+ assert.equal(state.tapResult.keyMark,1,'T keyboard marks first beat of chosen measure');
+ assert.equal(state.tapResult.keyOffbeat,2,'Y keyboard marks the second beat in the same measure');
+ assert.ok(state.tapResult.shiftSpaceSafe,'Space and Shift+Space must not TAP');
+ assert.ok(state.tapResult.closedSpaceSafe,'closed alignment panel cannot add T/Y marks');
+ assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not accept T/Y');
  assert.ok(state.combinedScore?.hasText&&state.combinedScore?.hasChords,'lyrics and chord symbols belong to one score');
  assert.ok(state.combinedScore.lyrics>5,'unsynchronized lyrics from take two remain visible in the score');
  assert.ok(state.combinedScore.parts.includes('Intro'),'Intro part label present');
