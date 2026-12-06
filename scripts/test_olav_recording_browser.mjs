@@ -83,6 +83,14 @@ try {
    align.open=true;
    align.dispatchEvent(new Event('toggle'));
    actualBarChoices=fullMixer.element.querySelectorAll('.huwabc-mini-recording-bar option').length;
+   const chordButton=fullMixer.element.querySelector('.huwabc-mini-mixer-chordbar[data-bar="2"] button.huwabc-mini-mixer-chord');
+   if(!chordButton)throw Error('Missing clickable chord for second measure');
+   const recordingAudio=fullMixer.element.querySelector('.huwabc-mini-recording audio');
+   Object.defineProperty(recordingAudio,'currentTime',{configurable:true,get(){return 12;},set(){}});
+   chordButton.click();
+   const marked=fullMixer.element.querySelector('.huwabc-mini-recording-mark span');
+   const markedText=marked&&marked.textContent||'';
+   if(!markedText.includes('takt 2'))throw Error('Clicking the visible chord did not mark bar 2: '+markedText);
    fullMixer.destroy();live.remove();
   }catch(e){scoreWalkError=e.message;}
 
