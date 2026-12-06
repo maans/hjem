@@ -22,6 +22,26 @@ try {
   player.show();
   const audio=target.querySelector('audio'),lyricButtons=target.querySelectorAll('.huwabc-mini-recording-lyric');
   const names=Array.from(lyricButtons,b=>b.textContent);
+  // Each MP3 contains two full performances, separated by a long pause.
+  const takesTarget=document.createElement('div');document.body.appendChild(takesTarget);
+  const twoTakes=module.mount(takesTarget,{wiki,title,getMeasureCount:()=>29,onTime(){}});
+  twoTakes.show();
+  const takesAudio=takesTarget.querySelector('audio');let takesTime=15;
+  Object.defineProperty(takesAudio,'currentTime',{configurable:true,get(){return takesTime;},set(v){takesTime=Number(v);}});
+  const takesPanel=takesTarget.querySelector('.huwabc-mini-recording-align');
+  takesPanel.open=true;takesPanel.dispatchEvent(new Event('toggle'));
+  takesTarget.querySelector('.huwabc-mini-recording-tap').click();
+  twoTakes.selectTake(1,true);
+  takesTime=274;
+  takesTarget.querySelector('.huwabc-mini-recording-tap').click();
+  const takeMarks=twoTakes.cues().map(m=>({take:m.take,time:m.time,visit:m.visit}));
+  takesTime=235;takesAudio.dispatchEvent(new Event('timeupdate'));
+  const breakStatus=takesTarget.querySelector('.huwabc-mini-recording-current').textContent;
+  takesTarget.querySelector('.huwabc-mini-recording-tap').click();
+  const pauseDidNotMark=twoTakes.cues().length===2;
+  const takeResult={count:media.takes.length,starts:media.takes.map(t=>t.start),
+    takeMarks,breakStatus,pauseDidNotMark};
+  twoTakes.destroy();takesTarget.remove();
   // Simulate human taps on an audio clock with a score that revisits written bars.
   // Browser metadata/seeking is separate from the tap/score time-mapping contract.
   const second=document.createElement('div');document.body.appendChild(second);
@@ -129,7 +149,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells.mp3');
@@ -144,6 +164,11 @@ try {
  assert.ok(state.actualTabs.includes('Optagelse'),state.actualTabs.join(', '));
  assert.ok(!state.actualTabs.includes('YouTube'),'Recording must replace rather than duplicate YouTube');
  assert.equal(state.actualRecordingAudio,true);
+ assert.equal(state.takeResult.count,2,'two full recordings in the MP3');
+ assert.deepEqual(state.takeResult.starts,[0,255]);
+ assert.deepEqual(state.takeResult.takeMarks.map(m=>m.take),[1,2],'timings must be tagged by take');
+ assert.equal(state.takeResult.pauseDidNotMark,true,'a tap in the 220–255s break is ignored');
+ assert.ok(state.takeResult.breakStatus.includes('Pause'),'pause must never display a score bar');
  assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
  assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
  assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
