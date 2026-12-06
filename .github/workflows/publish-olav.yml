@@ -31,8 +31,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build current ABC player from Forge source
-        run: node .forge-source/scripts/build-abc-ui.mjs
+      - name: Build current ABC and Repertoire players from Forge source
+        run: |
+          node .forge-source/scripts/build-abc-ui.mjs
+          node .forge-source/scripts/build-repertoire-plugin.mjs
       - name: Install audio cutting tools
         run: |
           sudo apt-get update -qq
