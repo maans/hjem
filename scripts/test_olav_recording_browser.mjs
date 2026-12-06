@@ -162,7 +162,7 @@ try {
  assert.ok(state.combinedScore.lyrics>5,'unsynchronized first-verse lyrics remain visible in score');
  assert.ok(state.combinedScore.parts.includes('Intro'),'Intro part label present');
  assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
- assert.ok(state.combinedScore.parts.some(p=>p.startsWith('Mellemspil')),'Mellemspil part label present');
+ assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
  assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
