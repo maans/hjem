@@ -60,6 +60,16 @@ const localFetch=async url=>{
 };
 const loaded=await loadEdition('https://local.invalid/forge/editions/repertoire/manifest.json',localFetch);
 const custom=JSON.parse(fs.readFileSync(path.join(target,'source/tiddlers.json'),'utf8'));
+const repertoireSet=custom.find(t=>t.title==='Repertoire/Saetlister/Olav/Oeverepertoire');
+const titles=['Ring Them Bells','Buckets of Rain','Locked Away'];
+const repertoireList=String(repertoireSet&&repertoireSet.list||'');
+for(const title of titles){
+ if(!custom.some(t=>t.title===title)||
+    !custom.some(t=>t['repertoire-kind']==='orchestra-item'&&t['music-title']===title)||
+    !repertoireList.includes('[[Repertoire/Poster/Olav/'+title+']]'))
+  throw Error('Olav repertoire missing song or setlist item: '+title);
+}
+
 const abc=fs.readFileSync(path.join(target,'source/ring-them-bells.abc'),'utf8');
 if(!abc.includes('"E/G#"')||!abc.includes('"B/D#"')||!abc.includes('K:E')||!abc.includes('"C"'))throw Error('Slash bass or E major missing');
 const chordMatches=[...abc.matchAll(/"([^"]+)"(?=z)/g)].map(m=>m[1]);
