@@ -22,7 +22,7 @@
   {
     "title": "Olavs repertoire – Start",
     "type": "text/vnd.tiddlywiki",
-    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du vores redigerbare becifringsark og de tilhørende lydoptagelser.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells – tekst, akkorder og lyd</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n    <$link to=\"Buckets of Rain\" class=\"olav-link\">Buckets of Rain · kladde</$link>\n    <$link to=\"Locked Away\" class=\"olav-link\">Locked Away · kladde</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Her bruges den anden komplette gennemspilning (ca. 4:10), uden pausen eller første optagelse.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringerne er nu opdelt efter en fælles kortere takt på ca. 1,6 s; de 8 hurtige akkorder er stadig to takter. 4. gennemspilning er instrumental, 5. med sang. Efter sidste volte følger B → E som rubato-slutning. C-dur indgår i 3.–5. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
+    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du alle tre numre: Ring Them Bells, Buckets of Rain og Locked Away. Hvor lydoptagelser eller akkorder endnu mangler online, er de markeret som arbejdsudgaver.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n    <$link to=\"Buckets of Rain\" class=\"olav-link\">Buckets of Rain</$link>\n    <$link to=\"Locked Away\" class=\"olav-link\">Locked Away</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Her bruges den anden komplette gennemspilning (ca. 4:10), uden pausen eller første optagelse.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringerne er nu opdelt efter en fælles kortere takt på ca. 1,6 s; de 8 hurtige akkorder er stadig to takter. 4. gennemspilning er instrumental, 5. med sang. Efter sidste volte følger B → E som rubato-slutning. C-dur indgår i 3.–5. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
     "tags": "Olav Repertoire"
   },
   {
@@ -71,9 +71,9 @@
     "repertoire-kind": "setlist",
     "orchestra-title": "Repertoire/Orkestre/Start",
     "name": "Øverepertoire",
-    "list": "[[Repertoire/Poster/Olav/Ring Them Bells]]",
+    "list": "[[Repertoire/Poster/Olav/Ring Them Bells]] [[Repertoire/Poster/Olav/Buckets of Rain]] [[Repertoire/Poster/Olav/Locked Away]]",
     "repertoire-overrides": "{}",
-    "text": "Foreløbig nodebog med Ring Them Bells."
+    "text": "Olavs tre numre i én nodebog: Ring Them Bells, Buckets of Rain og Locked Away."
   },
   {
     "title": "$:/olav/home.css",
@@ -110,5 +110,23 @@
     "repertoire-audio-sync": "[]",
     "repertoire-audio-takes": "[]",
     "repertoire-audio-sync-status": "Afventer præcis transskription og akkordplacering"
+  },
+  {
+    "title": "Repertoire/Poster/Olav/Buckets of Rain",
+    "repertoire-kind": "orchestra-item",
+    "orchestra-title": "Repertoire/Orkestre/Start",
+    "music-title": "Buckets of Rain",
+    "repertoire-key": "G (foreløbig)",
+    "repertoire-form": "12-takters grundfigur · akkorder under kontrol",
+    "text": "Foreløbigt akkordark. Optagelse afventer publicering."
+  },
+  {
+    "title": "Repertoire/Poster/Olav/Locked Away",
+    "repertoire-kind": "orchestra-item",
+    "orchestra-title": "Repertoire/Orkestre/Start",
+    "music-title": "Locked Away",
+    "repertoire-key": "E (foreløbigt estimat)",
+    "repertoire-form": "Tekstkladde · akkorder og synkronisering afventer",
+    "text": "Tekstkladde uden verificerede becifringer eller online lydfil."
   }
 ]
