@@ -28,8 +28,23 @@ try {
  assert.ok(songViewMenu.library&&songViewMenu.sourceMenu&&songViewMenu.lyrics&&songViewMenu.chords,
   'Repertoire player ⋯ menu must contain song views: '+JSON.stringify(songViewMenu));
  assert.equal(songViewMenu.extraButtons,0,'no duplicate buttons inside the score');
- if(songViewMenu.selectedMenu)assert.deepEqual(songViewMenu.options,
+ assert.equal(songViewMenu.selectedMenu,true,'Ring Them Bells must offer the song-view selector in the visible ⋯ menu');
+ assert.deepEqual(songViewMenu.options,
   ['Noder · ABC','Akkordoverblik','Sangtekst + akkorder']);
+ // Test the actual lyric presentation, not just its menu labels.
+ await page.evaluate(()=>{
+  const menu=document.querySelector('.huwrep-book-song-view');
+  menu.value='lyrics';menu.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ await page.waitForFunction(()=>Array.from(document.querySelectorAll('.huwabc-song-lyrics-line'))
+  .some(line=>line.textContent.trim().length>0),{timeout:30000});
+ const lyricsVisible=await page.evaluate(()=>Array.from(document.querySelectorAll('.huwabc-song-lyrics-line'))
+  .filter(line=>getComputedStyle(line).display!=='none'&&getComputedStyle(line.closest('.huwabc-song-lyrics')).display!=='none').length);
+ assert.ok(lyricsVisible>5,'Sangtekst + akkorder must actually render the recorded lyrics');
+ await page.evaluate(()=>{
+  const menu=document.querySelector('.huwrep-book-song-view');
+  if(menu){menu.value='notes';menu.dispatchEvent(new Event('change',{bubbles:true}));}
+ });
  const dockStatus=await page.evaluate(()=>{
   // An isolated document gives a stable, actually visible responsive
   // sidebar without changing the open TiddlyWiki story's sidebar.
