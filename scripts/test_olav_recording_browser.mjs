@@ -24,7 +24,8 @@ try {
   }));}
   freshSandbox();
   const wiki=new Proxy(realWiki,{get(target,key){
-    if(key==='getTiddler')return name=>sandboxTiddlers.get(name)||target.getTiddler(name);
+    if(key==='getTiddler')return name=>sandboxTiddlers.get(name)||(
+      String(name).startsWith('$:/huwiki/abc/recording-sync/')?null:target.getTiddler(name));
     if(key==='addTiddler')return t=>sandboxTiddlers.set(t.fields.title,t);
     if(key==='addEventListener'||key==='removeEventListener')return ()=>{};
     const value=target[key];return typeof value==='function'?value.bind(target):value;
