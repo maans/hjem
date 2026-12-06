@@ -182,7 +182,27 @@ try {
    paper.querySelector('.huwabc-chord-overview-bar[data-bar="3"]').click();
    const nextBar=paper.querySelector('.huwabc-chord-overview-bar[data-bar="3"] .huwabc-recording-beat-cursor')?.textContent;
    const lastBarMarked=Array.from(fullMixer.element.querySelectorAll('.huwabc-mini-recording-mark span')).at(-1)?.textContent;
-   cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked};
+   // A folded minimixer must NOT disarm T/Y. The user needs to see the
+   // full chord sheet while tapping and each mark must enter the wiki.
+   const collapse=fullMixer.element.querySelector('.huwabc-mini-mixer-title');
+   if(!fullMixer.element.classList.contains('huwabc-mini-mixer--collapsed'))collapse.click();
+   const folded=fullMixer.element.classList.contains('huwabc-mini-mixer--collapsed');
+   const countBeforeFold=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
+   checkTime=16;
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',bubbles:true,cancelable:true}));
+   checkTime=16.5;
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
+   const marksWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
+   const foldedBadge=fullMixer.element.querySelector('.huwabc-mini-mixer-sync-badge');
+   checkTime=18;
+   paper.querySelector('.huwabc-chord-overview-bar[data-bar="4"]').click();
+   const directScoreWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
+   cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked,folded,
+     countBeforeFold,marksWhileFolded:marksWhileFolded.length,
+     foldedLastBeat:marksWhileFolded.at(-1)?.beat,
+     foldedBadge:foldedBadge?.textContent,
+     foldedBadgeVisible:!!foldedBadge&&!foldedBadge.hidden,
+     directScoreWhileFolded};
    fullMixer.destroy();assembled.destroy();scoreFrame.remove();
   }catch(e){scoreWalkError=e.message;}
 
@@ -224,6 +244,11 @@ try {
  assert.equal(state.cursorVisual.secondBeat,'2/4','Y updates score cursor within the same bar');
  assert.equal(state.cursorVisual.nextBar,'1/4','clicking bar 3 places T and moves the cursor');
  assert.ok(state.cursorVisual.lastBarMarked.includes('takt 3'),'clicking the score marks the intended bar');
+ assert.equal(state.cursorVisual.folded,true,'minimixer can be folded to expose chord sheet');
+ assert.equal(state.cursorVisual.marksWhileFolded,state.cursorVisual.countBeforeFold+2,'T and Y keys must still record while folded');
+ assert.equal(state.cursorVisual.foldedLastBeat,2,'Y remains beat 2 in folded mixer');
+ assert.ok(state.cursorVisual.foldedBadgeVisible&&state.cursorVisual.foldedBadge.includes('T/Y aktiv'),'folded mixer shows active capture status');
+ assert.equal(state.cursorVisual.directScoreWhileFolded,state.cursorVisual.marksWhileFolded+1,'clicking the written bar still records T while mixer is folded');
  assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
  assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4))),'third and fourth endings must share the correct score passage');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
