@@ -22,12 +22,20 @@ try {
   player.show();
   const audio=target.querySelector('audio'),lyricButtons=target.querySelectorAll('.huwabc-mini-recording-lyric');
   const names=Array.from(lyricButtons,b=>b.textContent);
+  // Exercise the real minimixer path, including the conditional Optagelse tab.
+  const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
+  const mixerHost=document.createElement('div');document.body.appendChild(mixerHost);
+  const mixer=mixerModule.mount({host:mixerHost,wiki,title,videoOnly:true,initiallyVisible:false,initialFloating:true});
+  mixer.show();
+  const actualTabs=Array.from(mixer.element.querySelectorAll('[role=tab]'),e=>e.getAttribute('aria-label'));
+  const actualRecordingAudio=!!mixer.element.querySelector('.huwabc-mini-recording audio');
+  mixer.destroy();mixerHost.remove();
   const output={src:media.src,lyrics:media.lyrics.length,actualButtons:lyricButtons.length,
    audioSrc:audio.src,barControls:target.querySelectorAll('.huwabc-mini-recording-bar option').length,
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording')};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells.mp3');
@@ -39,6 +47,9 @@ try {
  assert.equal(state.safeCueFollow,null);
  assert.equal(state.title,'Ring Them Bells');
  assert.equal(state.recordingPresent,true);
+ assert.ok(state.actualTabs.includes('Optagelse'),state.actualTabs.join(', '));
+ assert.ok(!state.actualTabs.includes('YouTube'),'Recording must replace rather than duplicate YouTube');
+ assert.equal(state.actualRecordingAudio,true);
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
 } finally {await browser.close();}
