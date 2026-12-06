@@ -11,7 +11,10 @@ const target=path.join(root,'wiki/olav');
 const media=path.join(target,'media');
 const mp3=path.join(media,'ring-them-bells.mp3');
 // Keep the full original as an archival source, but publish only take two as the score's recording.
-const take2Start=254.8,take2Duration=250.1;
+// The first strong musical attack was measured at ≈0.38s in the old take-2 file.
+// Remove that lead-in from the actual MP3; the first downbeat now belongs at t=0.
+// The original recording ends at the same timestamp as before.
+const take2Start=255.175,take2Duration=249.725;
 const take2File=path.join(media,'ring-them-bells-take2.mp3');
 const parts=path.join(media,'parts');
 const expectedSize=10169908;
@@ -27,14 +30,27 @@ if(!fs.existsSync(mp3))throw Error('Original MP3 missing');
 const sound=fs.readFileSync(mp3);
 if(sound.length!==expectedSize||createHash('sha256').update(sound).digest('hex')!==expectedSha)
  throw Error('Original MP3 checksum mismatch');
-// Stream-copy only the second performance (no lossy re-encoding). A short
-// preroll before the first sound and a natural tail prevent clipped attacks.
+// Stream-copy the actual second performance (no lossy re-encoding) with no
+// audible pre-roll; preserve the end of the old cut and the full source MP3.
 const cut=spawnSync('ffmpeg',['-hide_banner','-nostdin','-loglevel','error','-y',
  '-ss',String(take2Start),'-t',String(take2Duration),'-i',mp3,
  '-map','0:a:0','-c:a','copy',take2File],{encoding:'utf8'});
 if(cut.status!==0)throw Error('Could not extract take 2: '+(cut.stderr||cut.error||''));
 const take2Size=fs.statSync(take2File).size;
 if(take2Size<4000000||take2Size>6000000)throw Error('Unexpected length for extracted second take: '+take2Size);
+// Validate decoded audio at the VERY START, not only its duration.
+// Old copy had ~0.38s of near-silence. This clip must sound immediately.
+const head=spawnSync('ffmpeg',['-hide_banner','-nostdin','-v','error',
+ '-i',take2File,'-t','0.06','-ac','1','-ar','44100','-f','f32le','pipe:1'],{
+ encoding:'buffer',maxBuffer:1024*1024});
+if(head.status!==0)throw Error('Cannot inspect start of trimmed recording: '+String(head.stderr));
+const floats=new Float32Array(head.stdout.buffer,head.stdout.byteOffset,Math.floor(head.stdout.length/4));
+let headPower=0;
+for(var sample of floats)headPower+=sample*sample;
+const headRms=Math.sqrt(headPower/Math.max(1,floats.length));
+if(floats.length<1800||headRms<0.005)
+ throw Error('Second recording still starts with silence (first 60ms RMS: '+headRms+').');
+
 const localFetch=async url=>{
  const parsed=new URL(url);
  if(parsed.origin!=='https://local.invalid'||!parsed.pathname.startsWith('/forge/'))return {ok:false,status:403};
@@ -62,7 +78,7 @@ if(fs.existsSync(transcriptPath)){
  // The recording tab consumes machine-readable lyric timestamps (not as final lyrics).
  // Some ASR models hallucinate the transcription prompt during instrumental breaks.
  const useful=(transcript.segments||[]).filter(function(s){
-  if(!(Number(s.start)>=take2Start&&Number(s.start)<take2Start+take2Duration))return false;
+  if(!(Number(s.end)>take2Start&&Number(s.start)<take2Start+take2Duration))return false;
   const words=String(s.text||'').trim();
   return words&&!/^(?:Do not invent words|Transcribe the words you can hear)/i.test(words)&&
     !(words.split(/\s+/).length<=2&&(Number(s.no_speech_probability)>.6||Number(s.average_log_probability)<-.85));
@@ -94,4 +110,4 @@ if(!html.includes('Ring Them Bells')||!html.includes('ring-them-bells-take2.mp3'
  throw Error('Unexpected published wiki size or missing content');
 fs.writeFileSync(path.join(target,'index.html'),html);
 console.log('Olav editable Forge Repertoire wiki published:',Buffer.byteLength(html),
- 'bytes; full backup MP3:',sound.length,'bytes; active take 2:',take2Size,'bytes');
+ 'bytes; full backup MP3:',sound.length,'bytes; immediate-onset take 2:',take2Size,'bytes; head RMS:',headRms.toFixed(5));
