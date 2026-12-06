@@ -47,11 +47,19 @@ if(fs.existsSync(transcriptPath)){
  const transcript=JSON.parse(fs.readFileSync(transcriptPath,'utf8'));
  if(transcript.source_file!=='wiki/olav/media/ring-them-bells.mp3'||transcript.audio_sha256!==expectedSha)
   throw Error('Transcript does not match the original recording');
+ // The recording tab consumes machine-readable lyric timestamps (not as final lyrics).
+ // Some ASR models hallucinate the transcription prompt during instrumental breaks.
+ const useful=(transcript.segments||[]).filter(function(s){
+  const words=String(s.text||'').trim();
+  return words&&!/^(?:Do not invent words|Transcribe the words you can hear)/i.test(words)&&
+    !(words.split(/\s+/).length<=2&&(Number(s.no_speech_probability)>.6||Number(s.average_log_probability)<-.85));
+ }).map(function(s){return {start:Number(s.start),end:Number(s.end),text:String(s.text||'').trim()};});
+ song['repertoire-audio-lyrics']=JSON.stringify(useful);
  const safe=value=>String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const stamp=value=>{const secs=Math.round(Number(value)||0);return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');};
  const lines=['<div class="olav-lyrics"><p class="olav-note"><strong>Arbejdsudgave:</strong> Automatisk transskription af Olavs egen indspilning. Kontrollér ord og taktplacering mod MP3, inden teksten bruges som endelig nodeunderlægning.</p>'];
  let previous=-100;
- for(const seg of transcript.segments||[]){
+ for(const seg of useful){
   const start=Number(seg.start),end=Number(seg.end);
   const unsure=Number(seg.average_log_probability)<-0.75||Number(seg.no_speech_probability)>0.6;
   // Do not display low-confidence one-word speech hallucinations in instrumental gaps.
