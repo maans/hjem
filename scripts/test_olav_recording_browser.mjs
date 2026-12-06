@@ -118,12 +118,14 @@ try {
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
    const paper=document.createElement('div');document.body.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
+   const writtenBar23=assembled.model.rows.flatMap(row=>row.bars).find(bar=>bar.number===23);
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
    combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
     hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
     hasChords:paper.querySelectorAll('.huwabc-chord-overview-chord').length>0,
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
-    voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,parts};
+    voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,
+    bar23:writtenBar23&&writtenBar23.chords.map(chord=>chord.name),parts};
    assembled.destroy();paper.remove();
    const live=document.createElement('div');document.body.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
@@ -191,6 +193,7 @@ try {
  assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
  assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
  assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
+ assert.ok(state.combinedScore.bar23?.includes('C'),'bar 23 (sixth bar in 3rd/4th volta) must be C major');
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
