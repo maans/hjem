@@ -14,7 +14,17 @@ try {
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
  const state=await page.evaluate(()=>{
-  const title='Ring Them Bells',wiki=$tw.wiki,raw=wiki.getTiddler(title).fields;
+  const title='Ring Them Bells',realWiki=$tw.wiki;
+  // Isolate live TAP writes so the browser can exercise saving without
+  // changing the score under test or the actual page's rendered song widget.
+  const sandboxTiddlers=new Map();
+  const wiki=new Proxy(realWiki,{get(target,key){
+    if(key==='getTiddler')return name=>sandboxTiddlers.get(name)||target.getTiddler(name);
+    if(key==='addTiddler')return t=>sandboxTiddlers.set(t.fields.title,t);
+    if(key==='addEventListener'||key==='removeEventListener')return ()=>{};
+    const value=target[key];return typeof value==='function'?value.bind(target):value;
+  }});
+  const raw=wiki.getTiddler(title).fields;
   const module=$tw.modules.execute('$:/plugins/huwiki/abc/mini-recording.js');
   const media=module.recording(wiki,title);
   const target=document.createElement('div');document.body.appendChild(target);
@@ -72,6 +82,10 @@ try {
   const afterUndo=sync.cues().length;
   fakeTime=10;tap.click();
   const revised=sync.cues();
+  const storedAfterTaps=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
+  const persistedOrder=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-order']||'[]');
+  const autoSaveResult={storedAfterTaps:storedAfterTaps.length,persistedOrder:persistedOrder.length,
+    savedFirst:storedAfterTaps[0]?.measure};
   const alignedRepeated=module.measureAtTime(revised,6.6,order);
   const playLater=module.timeAtMeasure(revised,2,7,order);
   // T identifies beat 1, Y fills beats 2–4 without a mode switch.
@@ -176,7 +190,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,autoStartResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,autoStartResult,autoSaveResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells-take2.mp3?cut=20261206-01');
@@ -214,6 +228,9 @@ try {
  assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
  assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
  assert.equal(state.tapResult.afterUndo,5,'undo drops one tap');
+ assert.equal(state.autoSaveResult.storedAfterTaps,6,'every T tap is persisted in the wiki automatically');
+ assert.equal(state.autoSaveResult.persistedOrder,6,'the repeated performance order persists too');
+ assert.equal(state.autoSaveResult.savedFirst,1,'first bar is preserved during auto-saving');
  assert.equal(state.tapResult.alignedRepeated,1,'score follows repeated first bar');
  assert.equal(state.tapResult.playLater,8,'click a repeated bar seeks the closer occurrence');
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.measure),[1,1,1,1,2]);
