@@ -51,9 +51,15 @@ try {
   visit.value='0';visit.dispatchEvent(new Event('change',{bubbles:true}));
   for(const time of [20,20.5,21,21.5,22]){fakeTime=time;tap.click();}
   const beatMarks=sync.cues().filter(m=>m.time>=20);
+  // Real Space key path: when the alignment fold is open it must mark a bar.
+  beatMode.value='bar';beatMode.dispatchEvent(new Event('change',{bubbles:true}));
+  visit.value='0';visit.dispatchEvent(new Event('change',{bubbles:true}));
+  fakeTime=24;
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+  const keyMark=sync.cues().find(m=>m.time===24);
   const tapResult={played:revised.slice(0,6).map(m=>m.measure),
     visits:revised.slice(0,6).map(m=>m.visit),nextAfterSix,afterUndo,
-    alignedRepeated,playLater,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
+    alignedRepeated,playLater,keyMark:keyMark&&keyMark.measure,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
   sync.destroy();second.remove();
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
@@ -62,13 +68,31 @@ try {
   mixer.show();
   const actualTabs=Array.from(mixer.element.querySelectorAll('[role=tab]'),e=>e.getAttribute('aria-label'));
   const actualRecordingAudio=!!mixer.element.querySelector('.huwabc-mini-recording audio');
+  // Parse the real Olav ABC score and inspect its default performance walk.
+  const realSource=raw['abc-source'];
+  const ABC=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');
+  const repeats=$tw.modules.execute('$:/plugins/huwiki/abc/repeat-plan.js');
+  let scoreWalk=null,scoreWalkError=null,actualBarChoices=0;
+  try{
+   const plan=repeats.build(ABC,realSource,{});
+   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1)};
+   const live=document.createElement('div');document.body.appendChild(live);
+   const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
+   fullMixer.show();
+   const align=fullMixer.element.querySelector('.huwabc-mini-recording-align');
+   align.open=true;
+   align.dispatchEvent(new Event('toggle'));
+   actualBarChoices=fullMixer.element.querySelectorAll('.huwabc-mini-recording-bar option').length;
+   fullMixer.destroy();live.remove();
+  }catch(e){scoreWalkError=e.message;}
+
   mixer.destroy();mixerHost.remove();
   const output={src:media.src,lyrics:media.lyrics.length,actualButtons:lyricButtons.length,
    audioSrc:audio.src,barControls:target.querySelectorAll('.huwabc-mini-recording-bar option').length,
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,scoreWalk,scoreWalkError,actualBarChoices};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells.mp3');
@@ -83,6 +107,8 @@ try {
  assert.ok(state.actualTabs.includes('Optagelse'),state.actualTabs.join(', '));
  assert.ok(!state.actualTabs.includes('YouTube'),'Recording must replace rather than duplicate YouTube');
  assert.equal(state.actualRecordingAudio,true);
+ assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
+ assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
  assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
  assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
@@ -91,6 +117,7 @@ try {
  assert.equal(state.tapResult.playLater,8,'click a repeated bar seeks the closer occurrence');
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.measure),[1,1,1,1,2]);
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.beat),[1,2,3,4,1]);
+ assert.equal(state.tapResult.keyMark,1,'Space keyboard marks first beat of chosen measure');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
 } finally {await browser.close();}
