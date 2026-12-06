@@ -215,6 +215,34 @@ try {
    recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,autoStartResult,autoSaveResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
   player.destroy();target.remove();return output;
  });
+ // Test a real TiddlyWiki write (rather than the isolated demo wiki above).
+ // Only this test edits the loaded page and it restores the initial tiddler.
+ const liveSave=await page.evaluate(async()=>{
+  const wiki=$tw.wiki,title='Ring Them Bells',original=wiki.getTiddler(title);
+  const score=document.querySelector('.tc-story-river .huwrep-book')||
+    document.querySelector('.tc-story-river .huwabc-chord-overview');
+  const playerElement=document.querySelector('.tc-story-river .huwabc-mini-recording-audio');
+  const host=document.createElement('div');document.body.appendChild(host);
+  const recording=$tw.modules.execute('$:/plugins/huwiki/abc/mini-recording.js');
+  const player=recording.mount(host,{wiki,title,getMeasureCount:()=>29,onTime(){}});
+  player.show();
+  const align=host.querySelector('.huwabc-mini-recording-align');
+  align.open=true;align.dispatchEvent(new Event('toggle'));
+  const playerAudio=host.querySelector('audio');
+  let clock=12;
+  Object.defineProperty(playerAudio,'currentTime',{configurable:true,get(){return clock;},set(v){clock=Number(v);}});
+  host.querySelector('.huwabc-mini-recording-tap').click();
+  await new Promise(resolve=>setTimeout(resolve,350));
+  const saved=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
+  const currentScore=document.querySelector('.tc-story-river .huwrep-book')||
+    document.querySelector('.tc-story-river .huwabc-chord-overview');
+  const currentPlayer=document.querySelector('.tc-story-river .huwabc-mini-recording-audio');
+  const result={saved:saved.length,activePlayerAlive:playerAudio.isConnected,
+   scoreBefore:!!score,scoreStable:!score||score===currentScore,
+   liveAudioBefore:!!playerElement,liveAudioStable:!playerElement||playerElement===currentPlayer};
+  player.destroy();host.remove();wiki.addTiddler(original);
+  return result;
+ });
  assert.equal(state.src,'./media/ring-them-bells-take2.mp3?cut=20261206-01');
  assert.ok(state.audioSrc.includes('/wiki/olav/media/ring-them-bells-take2.mp3'),state.audioSrc);
  assert.ok(state.lyrics>=20,'timestamped transcript must be embedded');
@@ -255,6 +283,10 @@ try {
  assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
  assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
  assert.equal(state.tapResult.afterUndo,5,'undo drops one tap');
+ assert.equal(liveSave.saved,1,'real wiki stores T/Y marks while running');
+ assert.equal(liveSave.activePlayerAlive,true,'actual TiddlyWiki edit cannot detach the MP3 transport');
+ assert.equal(liveSave.scoreStable,true,'real song score does not rebuild during each TAP');
+ assert.equal(liveSave.liveAudioStable,true,'actual playing song audio must retain DOM identity');
  assert.equal(state.autoSaveResult.storedAfterTaps,6,'every T tap is persisted in the wiki automatically');
  assert.equal(state.autoSaveResult.persistedOrder,6,'the repeated performance order persists too');
  assert.equal(state.autoSaveResult.savedFirst,1,'first bar is preserved during auto-saving');
