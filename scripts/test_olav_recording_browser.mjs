@@ -13,6 +13,65 @@ try {
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
+ const dockStatus=await page.evaluate(()=>{
+  // An isolated document gives a stable, actually visible responsive
+  // sidebar without changing the open TiddlyWiki story's sidebar.
+  const frame=document.createElement('iframe');
+  frame.width='1024';frame.height='768';
+  frame.style.cssText='position:fixed;left:-2000px;top:0;width:1024px;height:768px';
+  document.body.appendChild(frame);
+  try{
+   const d=frame.contentDocument,w=frame.contentWindow;
+   const sidebar=d.createElement('div');sidebar.className='tc-sidebar-scrollable';
+   sidebar.style.cssText='position:absolute;left:650px;top:0;width:340px;height:720px';
+   const wrap=d.createElement('div');sidebar.appendChild(wrap);
+   const header=d.createElement('div');header.className='tc-sidebar-header';
+   header.style.cssText='height:48px;width:340px';wrap.appendChild(header);
+   d.body.appendChild(sidebar);
+   const box={left:650,right:990,top:10,bottom:58,width:340,height:48};
+   header.getBoundingClientRect=()=>box;
+   const fakeWiki=new Proxy($tw.wiki,{get(target,key){
+    if(key==='getTiddlerText')return (name,fallback)=>name==='$:/state/sidebar'?'yes':target.getTiddlerText(name,fallback);
+    const value=target[key];return typeof value==='function'?value.bind(target):value;
+   }});
+   const library=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
+   function mount(extra){
+    const host=d.createElement('div');d.body.appendChild(host);
+    const mixer=library.mount(Object.assign({wiki:fakeWiki,host,title:'Ring Them Bells',
+      videoOnly:true,initiallyVisible:true,sidebarMixer:true},extra||{}));
+    return {mixer,host};
+   }
+   const first=mount();
+   const dockedInitial=!first.mixer.isFloating()&&first.mixer.element.parentNode===wrap;
+   first.mixer.show();
+   const dockedOnShow=!first.mixer.isFloating();
+   first.mixer.element.querySelector('.huwabc-mini-mixer-detach').click();
+   const manualDetach=first.mixer.isFloating();
+   first.mixer.destroy();first.host.remove();
+   // An older floating preference must NOT float a newly opened tiddler.
+   const second=mount();
+   const dockedAfterPreviousDetach=!second.mixer.isFloating()&&second.mixer.element.parentNode===wrap;
+   second.mixer.destroy();second.host.remove();
+   // Without a visible sidebar, open floating. When the sidebar appears,
+   // show() must return the mixer to the sidebar unless detached manually.
+   const hidden=d.createElement('button');hidden.className='tc-show-sidebar-btn';d.body.appendChild(hidden);
+   const third=mount();
+   const fallbackFloating=third.mixer.isFloating();
+   hidden.remove();
+   third.mixer.show();
+   const autoReturn=!third.mixer.isFloating()&&third.mixer.element.parentNode===wrap;
+   third.mixer.destroy();third.host.remove();
+   const desk=mount({initialFloating:true});
+   const forcedFloating=desk.mixer.isFloating();
+   desk.mixer.destroy();desk.host.remove();
+   return {dockedInitial,dockedOnShow,manualDetach,dockedAfterPreviousDetach,
+     fallbackFloating,autoReturn,forcedFloating,frameWidth:w.innerWidth};
+  }finally{frame.remove();}
+ });
+ assert.deepEqual(Object.fromEntries(Object.entries(dockStatus).filter(([k])=>k!=='frameWidth')),
+  {dockedInitial:true,dockedOnShow:true,manualDetach:true,dockedAfterPreviousDetach:true,
+   fallbackFloating:true,autoReturn:true,forcedFloating:true},
+  'Visible sidebar must be the default for new mixers while manual detaching and hidden sidebar still work: '+JSON.stringify(dockStatus));
  const state=await page.evaluate(()=>{
   const title='Ring Them Bells',realWiki=$tw.wiki;
   // Isolate live TAP writes so the browser can exercise saving without
