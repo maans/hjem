@@ -1,0 +1,57 @@
+name: Transcribe Olav's original recording
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/transcribe_olav.py'
+      - '.github/workflows/transcribe-olav.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: olav-audio-transcription-main
+  cancel-in-progress: false
+jobs:
+  lyrics-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU-optimized Whisper transcription
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'faster-whisper>=1.1,<2'
+      - name: Recognize English lyrics directly from uploaded MP3
+        env:
+          OLAV_WHISPER_MODEL: small.en
+          WHISPER_THREADS: '4'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: python scripts/transcribe_olav.py
+      - name: Check that the source recording was used
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          mp3=Path('wiki/olav/media/ring-them-bells.mp3').read_bytes()
+          o=json.loads(Path('wiki/olav/source/ring-them-bells-lyrics-draft.json').read_text())
+          assert o['audio_sha256']==hashlib.sha256(mp3).hexdigest()
+          assert len(o['segments'])>=1, 'No words recognized'
+          print(f"Recognized {len(o['segments'])} draft segments")
+          PY
+      - name: Commit transcript for human review, never replace final ABC lyrics automatically
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add wiki/olav/source/ring-them-bells-lyrics-draft.json wiki/olav/source/ring-them-bells-lyrics-draft.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'data(olav): draft English lyric transcript from supplied audio'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
