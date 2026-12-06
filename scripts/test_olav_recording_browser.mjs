@@ -18,6 +18,11 @@ try {
   // Isolate live TAP writes so the browser can exercise saving without
   // changing the score under test or the actual page's rendered song widget.
   const sandboxTiddlers=new Map();
+  const originalSong=realWiki.getTiddler(title);
+  function freshSandbox(){sandboxTiddlers.clear();sandboxTiddlers.set(title,new $tw.Tiddler(originalSong,{
+    'repertoire-audio-sync':'[]','repertoire-audio-order':''
+  }));}
+  freshSandbox();
   const wiki=new Proxy(realWiki,{get(target,key){
     if(key==='getTiddler')return name=>sandboxTiddlers.get(name)||target.getTiddler(name);
     if(key==='addTiddler')return t=>sandboxTiddlers.set(t.fields.title,t);
@@ -52,7 +57,7 @@ try {
   autoHost.querySelector('.huwabc-mini-recording-first-adjust button').click();
   const adjustedFirst=auto.cues()[0]?.time;
   auto.destroy();autoHost.remove();
-  sandboxTiddlers.clear(); // A second independent take-through must start without prior demo anchors.
+  freshSandbox(); // A second independent take-through starts without prior demo anchors.
   const autoStartResult={unarmed,stillUnarmed,autoFirst,adjustedFirst,noDuplicate};
   // The chosen performance is now a physically separate MP3:
   // there is no take selector and no old 3:39–4:15 break.
@@ -83,8 +88,9 @@ try {
   const afterUndo=sync.cues().length;
   fakeTime=10;tap.click();
   const revised=sync.cues();
-  const storedAfterTaps=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
-  const persistedOrder=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-order']||'[]');
+  const syncFields=wiki.getTiddler(module.syncTitle(title)).fields;
+  const storedAfterTaps=JSON.parse(syncFields['repertoire-audio-sync']||'[]');
+  const persistedOrder=JSON.parse(syncFields['repertoire-audio-order']||'[]');
   const autoSaveResult={storedAfterTaps:storedAfterTaps.length,persistedOrder:persistedOrder.length,
     savedFirst:storedAfterTaps[0]?.measure};
   const alignedRepeated=module.measureAtTime(revised,6.6,order);
@@ -129,7 +135,7 @@ try {
     keyOffbeat:keyOffbeat&&keyOffbeat.beat,shiftSpaceSafe,closedSpaceSafe,inputSpaceSafe,
     beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
   sync.destroy();second.remove();
-  sandboxTiddlers.clear(); // The real 68-visit score is parsed from its own source.
+  freshSandbox(); // The real 168-visit score is parsed from its own source.
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
   const mixerHost=document.createElement('div');document.body.appendChild(mixerHost);
@@ -144,19 +150,19 @@ try {
   let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null,cursorVisual=null;
   try{
    const plan=repeats.build(ABC,realSource,{});
-   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),verseVisits:plan.order.filter(n=>n===4).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
+   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),verseVisits:plan.order.filter(n=>n===8).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
    const scoreFrame=document.createElement('section');scoreFrame.className='huwrep-book';document.body.appendChild(scoreFrame);
    const paper=document.createElement('div');scoreFrame.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
-   const writtenBar23=assembled.model.rows.flatMap(row=>row.bars).find(bar=>bar.number===23);
+   const writtenBar43=assembled.model.rows.flatMap(row=>row.bars).find(bar=>bar.number===43);
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
    combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
     hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
     hasChords:paper.querySelectorAll('.huwabc-chord-overview-chord').length>0,
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
     voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,
-    bar23:writtenBar23&&writtenBar23.chords.map(chord=>chord.name),parts};
+    bar43:writtenBar43&&writtenBar43.chords.map(chord=>chord.name),parts};
    const live=document.createElement('div');scoreFrame.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
    fullMixer.show();
@@ -187,12 +193,12 @@ try {
    const collapse=fullMixer.element.querySelector('.huwabc-mini-mixer-title');
    if(!fullMixer.element.classList.contains('huwabc-mini-mixer--collapsed'))collapse.click();
    const folded=fullMixer.element.classList.contains('huwabc-mini-mixer--collapsed');
-   const countBeforeFold=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
+   const countBeforeFold=JSON.parse(wiki.getTiddler(module.syncTitle(title)).fields['repertoire-audio-sync']||'[]').length;
    checkTime=16;
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'t',bubbles:true,cancelable:true}));
    checkTime=16.5;
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
-   const marksWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
+   const marksWhileFolded=JSON.parse(wiki.getTiddler(module.syncTitle(title)).fields['repertoire-audio-sync']||'[]');
    const foldedBadge=fullMixer.element.querySelector('.huwabc-mini-mixer-sync-badge');
    // Re-clicking the already played bar chooses its next performed visit;
    // it must not replace the first T after we have captured Y in this bar.
@@ -208,7 +214,7 @@ try {
    clickCell.click();
    debugScore.after=fullMixer.element.querySelector('.huwabc-mini-recording-status')?.textContent;
    debugScore.cueCount=fullMixer.element.querySelectorAll('.huwabc-mini-recording-mark').length;
-   const directScoreWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
+   const directScoreWhileFolded=JSON.parse(wiki.getTiddler(module.syncTitle(title)).fields['repertoire-audio-sync']||'[]').length;
    cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked,folded,debugScore,
      countBeforeFold,marksWhileFolded:marksWhileFolded.length,
      foldedLastBeat:marksWhileFolded.at(-1)?.beat,
@@ -236,23 +242,24 @@ try {
   const playerElement=document.querySelector('.tc-story-river .huwabc-mini-recording-audio');
   const host=document.createElement('div');document.body.appendChild(host);
   const recording=$tw.modules.execute('$:/plugins/huwiki/abc/mini-recording.js');
-  const player=recording.mount(host,{wiki,title,getMeasureCount:()=>29,onTime(){}});
+  const player=recording.mount(host,{wiki,title,getMeasureCount:()=>56,onTime(){}});
   player.show();
   const align=host.querySelector('.huwabc-mini-recording-align');
   align.open=true;align.dispatchEvent(new Event('toggle'));
   const playerAudio=host.querySelector('audio');
-  let clock=12;
+  let clock=205;
   Object.defineProperty(playerAudio,'currentTime',{configurable:true,get(){return clock;},set(v){clock=Number(v);}});
   host.querySelector('.huwabc-mini-recording-tap').click();
   await new Promise(resolve=>setTimeout(resolve,350));
-  const saved=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
+  const sidecar=wiki.getTiddler(recording.syncTitle(title));
+  const saved=JSON.parse(sidecar?.fields['repertoire-audio-sync']||'[]');
   const currentScore=document.querySelector('.tc-story-river .huwrep-book')||
     document.querySelector('.tc-story-river .huwabc-chord-overview');
   const currentPlayer=document.querySelector('.tc-story-river .huwabc-mini-recording-audio');
   const result={saved:saved.length,activePlayerAlive:playerAudio.isConnected,
    scoreBefore:!!score,scoreStable:!score||score===currentScore,
    liveAudioBefore:!!playerElement,liveAudioStable:!playerElement||playerElement===currentPlayer};
-  player.destroy();host.remove();wiki.addTiddler(original);
+  player.destroy();host.remove();if(sidecar)wiki.deleteTiddler(recording.syncTitle(title));
   return result;
  });
  assert.equal(state.src,'./media/ring-them-bells-take2.mp3?cut=20261206-01');
@@ -279,6 +286,8 @@ try {
  assert.ok(state.takeResult.homeAudio,'homepage plays the cut audio file');
  assert.ok(state.takeResult.firstCue>=0&&state.takeResult.lastCue<251,'lyrics re-based to the cut MP3 time axis');
  assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
+ assert.equal(state.scoreWalk.written,56,'two short bars per old long bar, 56 written bars total');
+ assert.equal(state.scoreWalk.performed,168,'five complete passes traverse 168 short bars');
  assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
  assert.equal(state.cursorVisual.firstBeat,'1/4','score cursor after clicking chord bar shows beat 1');
  assert.equal(state.cursorVisual.secondBeat,'2/4','Y updates score cursor within the same bar');
@@ -289,13 +298,13 @@ try {
  assert.equal(state.cursorVisual.foldedLastBeat,2,'Y remains beat 2 in folded mixer');
  assert.ok(state.cursorVisual.foldedBadgeVisible&&state.cursorVisual.foldedBadge.includes('T/Y aktiv'),'folded mixer shows active capture status');
  assert.equal(state.cursorVisual.directScoreWhileFolded,state.cursorVisual.marksWhileFolded+1,'clicking the written bar still records T while mixer is folded: '+JSON.stringify(state.cursorVisual.debugScore));
- assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
- assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4))),'third and fourth endings must share the correct score passage');
+ assert.equal(state.scoreWalk.verseVisits,5,'the main verse must be tapped five times, including instrumental fourth pass');
+ assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4)&&e.numbers.includes(5))),'third, fourth and fifth endings must share the same ending');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
  assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
  assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
  assert.equal(state.tapResult.afterUndo,5,'undo drops one tap');
- assert.equal(liveSave.saved,1,'real wiki stores T/Y marks while running');
+ assert.equal(liveSave.saved,257,'real wiki adds a fifth-pass T to 256 preserved original markers');
  assert.equal(liveSave.activePlayerAlive,true,'actual TiddlyWiki edit cannot detach the MP3 transport');
  assert.equal(liveSave.scoreStable,true,'real song score does not rebuild during each TAP');
  assert.equal(liveSave.liveAudioStable,true,'actual playing song audio must retain DOM identity');
@@ -317,7 +326,7 @@ try {
  assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
  assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
  assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
- assert.ok(state.combinedScore.bar23?.includes('C'),'bar 23 (sixth bar in 3rd/4th volta) must be C major');
+ assert.ok(state.combinedScore.bar43?.includes('C'),'bar 43 in third/fourth/fifth volta must be C major');
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
