@@ -1,0 +1,52 @@
+name: Publish Olav repertoire wiki
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/olav/source/**'
+      - 'wiki/olav/media/parts/**'
+      - 'scripts/build_olav.mjs'
+      - '.github/workflows/publish-olav.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-olav-repertoire
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/checkout@v4
+        with:
+          repository: maans/huwiki-forge
+          ref: main
+          path: .forge-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble original MP3 and editable Forge Repertoire wiki
+        run: node scripts/build_olav.mjs
+      - name: Validate published media and HTML
+        run: |
+          test -s wiki/olav/index.html
+          test -s wiki/olav/media/ring-them-bells.mp3
+          sha256sum wiki/olav/media/ring-them-bells.mp3
+          grep -q 'Ring Them Bells' wiki/olav/index.html
+          git diff --check
+      - name: Commit verified wiki at måns.dk/wiki/olav
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A wiki/olav
+          if ! git diff --cached --quiet; then
+            git commit -m 'publish(olav): Forge repertoire and original recording'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
