@@ -30,6 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build current ABC player from Forge source
+        run: node .forge-source/scripts/build-abc-ui.mjs
       - name: Assemble original MP3 and editable Forge Repertoire wiki
         run: node scripts/build_olav.mjs
       - name: Validate published media and HTML
