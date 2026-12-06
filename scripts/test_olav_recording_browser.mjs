@@ -24,11 +24,14 @@ try {
    lyrics:code.includes('Sangtekst + akkorder'),
    chords:code.includes('Akkordoverblik'),
    selectedMenu:!!selector,options:selector?Array.from(selector.options,o=>o.textContent):[],
+   duplicateSourceSelectors:document.querySelectorAll('.huwrep-book-source').length,
    extraButtons:document.querySelectorAll('.huwabc-song-view-button').length};
  });
  assert.ok(songViewMenu.library&&songViewMenu.sourceMenu&&songViewMenu.lyrics&&songViewMenu.chords,
   'Repertoire player ⋯ menu must contain song views: '+JSON.stringify(songViewMenu));
  assert.equal(songViewMenu.extraButtons,0,'no duplicate buttons inside the score');
+ assert.equal(songViewMenu.duplicateSourceSelectors,0,
+  'one-source Ring Them Bells must not show a second Noder · ABC dropdown');
  assert.equal(songViewMenu.selectedMenu,true,'Ring Them Bells must offer the song-view selector in the visible ⋯ menu');
  assert.deepEqual(songViewMenu.options,
   ['Noder · ABC','Akkordoverblik','Sangtekst + akkorder']);
