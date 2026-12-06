@@ -6,6 +6,7 @@ on:
       - 'wiki/olav/source/**'
       - 'wiki/olav/media/parts/**'
       - 'scripts/build_olav.mjs'
+      - 'scripts/test_olav_recording_browser.mjs'
       - '.github/workflows/publish-olav.yml'
   workflow_dispatch:
 permissions:
@@ -34,6 +35,13 @@ jobs:
         run: node .forge-source/scripts/build-abc-ui.mjs
       - name: Assemble original MP3 and editable Forge Repertoire wiki
         run: node scripts/build_olav.mjs
+      - name: Install browser smoke runner
+        run: npm install --prefix /tmp/olav-browser --no-save --no-package-lock playwright-core@1.56.1
+      - name: Verify live MP3 controls and time-coded lyrics in Chromium
+        env:
+          PLAYWRIGHT_MODULE: /tmp/olav-browser/node_modules/playwright-core
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node scripts/test_olav_recording_browser.mjs
       - name: Validate published media and HTML
         run: |
           test -s wiki/olav/index.html
