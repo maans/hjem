@@ -33,11 +33,11 @@ jobs:
           node-version: '22'
       - name: Build current ABC player from Forge source
         run: node .forge-source/scripts/build-abc-ui.mjs
-      - name: Assemble original MP3 and editable Forge Repertoire wiki
+      - name: Extract second MP3 take and assemble Forge Repertoire wiki
         run: node scripts/build_olav.mjs
       - name: Install browser smoke runner
         run: npm install --prefix /tmp/olav-browser --no-save --no-package-lock playwright-core@1.56.1
-      - name: Verify live MP3 controls and time-coded lyrics in Chromium
+      - name: Verify take 2, actual player, and re-based lyrics in Chromium
         env:
           PLAYWRIGHT_MODULE: /tmp/olav-browser/node_modules/playwright-core
           CHROME_BIN: /usr/bin/google-chrome
@@ -46,7 +46,12 @@ jobs:
         run: |
           test -s wiki/olav/index.html
           test -s wiki/olav/media/ring-them-bells.mp3
+          test -s wiki/olav/media/ring-them-bells-take2.mp3
           sha256sum wiki/olav/media/ring-them-bells.mp3
+          ffmpeg -v error -i wiki/olav/media/ring-them-bells-take2.mp3 -f null -
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 wiki/olav/media/ring-them-bells-take2.mp3
+          node -e "const fs=require('node:fs');const a=fs.statSync('wiki/olav/media/ring-them-bells-take2.mp3').size; if(a<4e6||a>6e6)process.exit(1);"
+          grep -q 'ring-them-bells-take2.mp3' wiki/olav/index.html
           grep -q 'Ring Them Bells' wiki/olav/index.html
           git diff --check
       - name: Commit verified wiki at måns.dk/wiki/olav
