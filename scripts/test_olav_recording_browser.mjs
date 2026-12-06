@@ -22,6 +22,39 @@ try {
   player.show();
   const audio=target.querySelector('audio'),lyricButtons=target.querySelectorAll('.huwabc-mini-recording-lyric');
   const names=Array.from(lyricButtons,b=>b.textContent);
+  // Simulate human taps on an audio clock with a score that revisits written bars.
+  // Browser metadata/seeking is separate from the tap/score time-mapping contract.
+  const second=document.createElement('div');document.body.appendChild(second);
+  const order=[1,2,3,1,2,4];
+  const sync=module.mount(second,{wiki,title,getMeasureCount:()=>4,getPerformanceOrder:()=>order,onTime(){}});
+  sync.show();
+  const secondAudio=second.querySelector('audio');
+  let fakeTime=0;
+  Object.defineProperty(secondAudio,'currentTime',{configurable:true,get(){return fakeTime;},set(value){fakeTime=Number(value);}});
+  const training=second.querySelector('.huwabc-mini-recording-align');
+  training.open=true;
+  const tap=second.querySelector('.huwabc-mini-recording-tap');
+  const played=[0,2,4,6,8,10];
+  for(const time of played){fakeTime=time;tap.click();}
+  const six=sync.cues();
+  const nextAfterSix=tap.disabled;
+  const undo=second.querySelector('.huwabc-mini-recording-undo');
+  undo.click();
+  const afterUndo=sync.cues().length;
+  fakeTime=10;tap.click();
+  const revised=sync.cues();
+  const alignedRepeated=module.measureAtTime(revised,6.6,order);
+  const playLater=module.timeAtMeasure(revised,2,7,order);
+  const beatMode=second.querySelector('.huwabc-mini-recording-mode');
+  beatMode.value='beat';beatMode.dispatchEvent(new Event('change',{bubbles:true}));
+  const visit=second.querySelector('.huwabc-mini-recording-bar');
+  visit.value='0';visit.dispatchEvent(new Event('change',{bubbles:true}));
+  for(const time of [20,20.5,21,21.5,22]){fakeTime=time;tap.click();}
+  const beatMarks=sync.cues().filter(m=>m.time>=20);
+  const tapResult={played:revised.slice(0,6).map(m=>m.measure),
+    visits:revised.slice(0,6).map(m=>m.visit),nextAfterSix,afterUndo,
+    alignedRepeated,playLater,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
+  sync.destroy();second.remove();
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
   const mixerHost=document.createElement('div');document.body.appendChild(mixerHost);
@@ -35,7 +68,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells.mp3');
@@ -50,6 +83,14 @@ try {
  assert.ok(state.actualTabs.includes('Optagelse'),state.actualTabs.join(', '));
  assert.ok(!state.actualTabs.includes('YouTube'),'Recording must replace rather than duplicate YouTube');
  assert.equal(state.actualRecordingAudio,true);
+ assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
+ assert.deepEqual(state.tapResult.visits,[0,1,2,3,4,5],'performance occurrence numbers');
+ assert.equal(state.tapResult.nextAfterSix,true,'last planned measure has been tapped');
+ assert.equal(state.tapResult.afterUndo,5,'undo drops one tap');
+ assert.equal(state.tapResult.alignedRepeated,1,'score follows repeated first bar');
+ assert.equal(state.tapResult.playLater,8,'click a repeated bar seeks the closer occurrence');
+ assert.deepEqual(state.tapResult.beatMarks.map(x=>x.measure),[1,1,1,1,2]);
+ assert.deepEqual(state.tapResult.beatMarks.map(x=>x.beat),[1,2,3,4,1]);
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
 } finally {await browser.close();}
