@@ -67,6 +67,13 @@ if(!chordMatches.length||chordMatches.some(ch=>!['E','A','B','C#m','F#m','C'].in
  throw Error('Unexpected root in ABC');
 const song=custom.find(t=>t.title==='Ring Them Bells');
 if(!song)throw Error('Song tiddler missing');
+// Regression guard: rebuilding the lyrics-only presentation may never
+// replace the musician's existing 256 T/Y performance markers.
+const savedSync=JSON.parse(song['repertoire-audio-sync']||'[]');
+if(savedSync.length!==256||!savedSync.every(m=>Number.isFinite(Number(m.time))&&Number(m.measure)>0))
+ throw Error('Ring Them Bells: original 256 T/Y markers are missing or invalid');
+if(song['repertoire-sheet-format']!=='lyrics')
+ throw Error('Ring Them Bells must render its recording transcript as a lyric sheet');
 song['abc-source']=abc;
 // Make the time-coded recording transcript available as a separate editable
 // tiddler. It is labelled as a draft: ASR on singing is not verified melody.
