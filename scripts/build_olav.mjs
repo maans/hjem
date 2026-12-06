@@ -33,9 +33,9 @@ const localFetch=async url=>{
 const loaded=await loadEdition('https://local.invalid/forge/editions/repertoire/manifest.json',localFetch);
 const custom=JSON.parse(fs.readFileSync(path.join(target,'source/tiddlers.json'),'utf8'));
 const abc=fs.readFileSync(path.join(target,'source/ring-them-bells.abc'),'utf8');
-if(!abc.includes('"E/G#"')||!abc.includes('"B/D#"')||!abc.includes('K:E'))throw Error('Slash bass or E major missing');
+if(!abc.includes('"E/G#"')||!abc.includes('"B/D#"')||!abc.includes('K:E')||!abc.includes('"C"'))throw Error('Slash bass or E major missing');
 const chordMatches=[...abc.matchAll(/"([^"]+)"(?=z)/g)].map(m=>m[1]);
-if(!chordMatches.length||chordMatches.some(ch=>!['E','A','B','C#m','F#m'].includes(ch.split('/')[0])))
+if(!chordMatches.length||chordMatches.some(ch=>!['E','A','B','C#m','F#m','C'].includes(ch.split('/')[0])))
  throw Error('Unexpected root in ABC');
 const song=custom.find(t=>t.title==='Ring Them Bells');
 if(!song)throw Error('Song tiddler missing');
