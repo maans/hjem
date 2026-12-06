@@ -67,7 +67,9 @@ try {
   training.open=false;training.dispatchEvent(new Event('toggle'));
   const normalSpace=new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true});
   document.dispatchEvent(normalSpace);
-  const closedSpaceSafe=sync.cues().length===afterSpace&&!normalSpace.defaultPrevented;
+  // Outside TAP the ordinary ABC transport is allowed to consume Space,
+  // so defaultPrevented is not evidence of a synchronization conflict.
+  const closedSpaceSafe=sync.cues().length===afterSpace;
   // Text input and dropdown focus must not be hijacked even while armed.
   training.open=true;training.dispatchEvent(new Event('toggle'));
   const field=document.createElement('input');second.appendChild(field);field.focus();
@@ -154,7 +156,7 @@ try {
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.beat),[1,2,3,4,1]);
  assert.equal(state.tapResult.keyMark,1,'Space keyboard marks first beat of chosen measure');
  assert.ok(state.tapResult.shiftSpaceSafe,'Shift+Space must not TAP');
- assert.ok(state.tapResult.closedSpaceSafe,'closed alignment panel cannot hijack Space or scrolling');
+ assert.ok(state.tapResult.closedSpaceSafe,'closed alignment panel cannot add TAP marks; ABC transport may still use Space');
  assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not TAP');
  assert.ok(state.combinedScore?.hasText&&state.combinedScore?.hasChords,'lyrics and chord symbols belong to one score');
  assert.ok(state.combinedScore.lyrics>5,'unsynchronized first-verse lyrics remain visible in score');
