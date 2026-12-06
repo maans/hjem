@@ -210,19 +210,21 @@ try {
   let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null,cursorVisual=null;
   try{
    const plan=repeats.build(ABC,realSource,{});
-   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),verseVisits:plan.order.filter(n=>n===8).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
+   scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),last:plan.order.slice(-4).map(n=>n+1),verseVisits:plan.order.filter(n=>n===8).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
    const scoreFrame=document.createElement('section');scoreFrame.className='huwrep-book';document.body.appendChild(scoreFrame);
    const paper=document.createElement('div');scoreFrame.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
-   const writtenBar43=assembled.model.rows.flatMap(row=>row.bars).find(bar=>bar.number===43);
+   const writtenBars=assembled.model.rows.flatMap(row=>row.bars);
+   const writtenBar43=writtenBars.find(bar=>bar.number===43);
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
    combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
     hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
     hasChords:paper.querySelectorAll('.huwabc-chord-overview-chord').length>0,
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
     voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,
-    bar43:writtenBar43&&writtenBar43.chords.map(chord=>chord.name),parts};
+    bar43:writtenBar43&&writtenBar43.chords.map(chord=>chord.name),
+    lastTwo:writtenBars.slice(-2).map(bar=>bar.chords.map(chord=>chord.name)),parts};
    const live=document.createElement('div');scoreFrame.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
    fullMixer.show();
@@ -346,8 +348,8 @@ try {
  assert.ok(state.takeResult.homeAudio,'homepage plays the cut audio file');
  assert.ok(state.takeResult.firstCue>=0&&state.takeResult.lastCue<251,'lyrics re-based to the cut MP3 time axis');
  assert.equal(state.scoreWalkError,null,'actual score parsing and mixer: '+state.scoreWalkError);
- assert.equal(state.scoreWalk.written,56,'two short bars per old long bar, 56 written bars total');
- assert.equal(state.scoreWalk.performed,168,'five complete passes traverse 168 short bars');
+ assert.equal(state.scoreWalk.written,58,'56 original written bars plus two rubato closing bars');
+ assert.equal(state.scoreWalk.performed,170,'five complete passes then the two-bar rubato ending');
  assert.ok(state.actualBarChoices>=state.scoreWalk.written,'tap sequence must include real written score');
  assert.equal(state.cursorVisual.firstBeat,'1/4','score cursor after clicking chord bar shows beat 1');
  assert.equal(state.cursorVisual.secondBeat,'2/4','Y updates score cursor within the same bar');
@@ -387,6 +389,10 @@ try {
  assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
  assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
  assert.ok(state.combinedScore.bar43?.includes('C'),'bar 43 in third/fourth/fifth volta must be C major');
+ assert.deepEqual(state.scoreWalk.last.slice(-2),[57,58],'playback cursor ends on B then E after all repeats');
+ assert.deepEqual(state.combinedScore.lastTwo,[['B'],['E']],'written score ends with a separate B to E rubato coda');
+ assert.ok(state.combinedScore.parts.some(p=>/Slutning.*rubato/.test(p)),'final section is explicitly labelled Rubato');
+
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
