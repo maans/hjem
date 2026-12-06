@@ -213,10 +213,12 @@ try {
    scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1),last:plan.order.slice(-4).map(n=>n+1),verseVisits:plan.order.filter(n=>n===8).length,sections:plan.sections.map(sec=>({count:sec.count,body:sec.bodyEnd-sec.start,endings:sec.endings.map(e=>({numbers:e.numbers,start:e.start+1,end:e.end}))}))};
    const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
    const scoreFrame=document.createElement('section');scoreFrame.className='huwrep-book';document.body.appendChild(scoreFrame);
-   const paper=document.createElement('div');scoreFrame.appendChild(paper);
+   const paper=document.createElement('div');paper.style.width='620px';scoreFrame.appendChild(paper);
    const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
    const writtenBars=assembled.model.rows.flatMap(row=>row.bars);
    const writtenBar43=writtenBars.find(bar=>bar.number===43);
+   const dense=Array.from(paper.querySelectorAll('.huwabc-chord-overview-chords')).filter(x=>x.children.length>=4);
+   const denseFits=dense.every(x=>Array.from(x.children).every(chord=>chord.scrollWidth<=chord.clientWidth+2));
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
    combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
     hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
@@ -224,7 +226,8 @@ try {
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
     voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,
     bar43:writtenBar43&&writtenBar43.chords.map(chord=>chord.name),
-    lastTwo:writtenBars.slice(-2).map(bar=>bar.chords.map(chord=>chord.name)),parts};
+    lastTwo:writtenBars.slice(-2).map(bar=>bar.chords.map(chord=>chord.name)),
+    denseCount:dense.length,denseFits,parts};
    const live=document.createElement('div');scoreFrame.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
    fullMixer.show();
@@ -391,6 +394,8 @@ try {
  assert.ok(state.combinedScore.bar43?.includes('C'),'bar 43 in third/fourth/fifth volta must be C major');
  assert.deepEqual(state.scoreWalk.last.slice(-2),[57,58],'playback cursor ends on B then E after all repeats');
  assert.deepEqual(state.combinedScore.lastTwo,[['B'],['E']],'written score ends with a separate B to E rubato coda');
+ assert.ok(state.combinedScore.denseCount>=2&&state.combinedScore.denseFits,
+   'four fast chord changes must remain legible on a 620px chord sheet');
  assert.ok(state.combinedScore.parts.some(p=>/Slutning.*rubato/.test(p)),'final section is explicitly labelled Rubato');
 
  assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
