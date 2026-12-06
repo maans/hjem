@@ -29,7 +29,7 @@ jobs:
           python -m pip install 'faster-whisper>=1.1,<2'
       - name: Recognize English lyrics directly from uploaded MP3
         env:
-          OLAV_WHISPER_MODEL: small.en
+          OLAV_WHISPER_MODEL: medium.en
           WHISPER_THREADS: '4'
           HF_HUB_DISABLE_TELEMETRY: '1'
         run: python scripts/transcribe_olav.py
