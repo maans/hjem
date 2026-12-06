@@ -197,9 +197,19 @@ try {
    // Re-clicking the already played bar chooses its next performed visit;
    // it must not replace the first T after we have captured Y in this bar.
    checkTime=18;
-   paper.querySelector('.huwabc-chord-overview-bar[data-bar="4"]').click();
+   const clickCell=paper.querySelector('.huwabc-chord-overview-bar[data-bar="4"]');
+   const clickRoot=live.closest('.huwrep-book,.huwabc-score')||live;
+   const debugScore={connected:clickCell.isConnected,
+     nested:clickRoot.contains(clickCell),
+     panelHidden:fullMixer.element.hidden,
+     alignmentOpen:align.open,
+     selected:fullMixer.element.querySelector('.huwabc-mini-recording-bar')?.value,
+     before:fullMixer.element.querySelector('.huwabc-mini-recording-status')?.textContent};
+   clickCell.click();
+   debugScore.after=fullMixer.element.querySelector('.huwabc-mini-recording-status')?.textContent;
+   debugScore.cueCount=fullMixer.element.querySelectorAll('.huwabc-mini-recording-mark').length;
    const directScoreWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
-   cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked,folded,
+   cursorVisual={firstBeat,secondBeat,nextBar,lastBarMarked,folded,debugScore,
      countBeforeFold,marksWhileFolded:marksWhileFolded.length,
      foldedLastBeat:marksWhileFolded.at(-1)?.beat,
      foldedBadge:foldedBadge?.textContent,
@@ -278,7 +288,7 @@ try {
  assert.equal(state.cursorVisual.marksWhileFolded,state.cursorVisual.countBeforeFold+2,'T and Y keys must still record while folded');
  assert.equal(state.cursorVisual.foldedLastBeat,2,'Y remains beat 2 in folded mixer');
  assert.ok(state.cursorVisual.foldedBadgeVisible&&state.cursorVisual.foldedBadge.includes('T/Y aktiv'),'folded mixer shows active capture status');
- assert.equal(state.cursorVisual.directScoreWhileFolded,state.cursorVisual.marksWhileFolded+1,'clicking the written bar still records T while mixer is folded');
+ assert.equal(state.cursorVisual.directScoreWhileFolded,state.cursorVisual.marksWhileFolded+1,'clicking the written bar still records T while mixer is folded: '+JSON.stringify(state.cursorVisual.debugScore));
  assert.equal(state.scoreWalk.verseVisits,4,'the main verse must be tapped four times, not an extra take');
  assert.ok(state.scoreWalk.sections.some(s=>s.endings.some(e=>e.numbers.includes(3)&&e.numbers.includes(4))),'third and fourth endings must share the correct score passage');
  assert.deepEqual(state.tapResult.played,[1,2,3,1,2,4],'written repeat order');
