@@ -22,6 +22,27 @@ try {
   player.show();
   const audio=target.querySelector('audio'),lyricButtons=target.querySelectorAll('.huwabc-mini-recording-lyric');
   const names=Array.from(lyricButtons,b=>b.textContent);
+  // The trimmed MP3 has its first downbeat at t=0. Starting a new alignment
+  // automatically anchors that first beat; opening the editor or playing
+  // without opening alignment must not create marks.
+  const autoHost=document.createElement('div');document.body.appendChild(autoHost);
+  const auto=module.mount(autoHost,{wiki,title,getMeasureCount:()=>29,onTime(){}});
+  auto.show();
+  const autoAudio=autoHost.querySelector('audio');
+  const unarmed=auto.cues().length===0;
+  autoAudio.dispatchEvent(new Event('play'));
+  const stillUnarmed=auto.cues().length===0;
+  const alignAuto=autoHost.querySelector('.huwabc-mini-recording-align');
+  alignAuto.open=true;alignAuto.dispatchEvent(new Event('toggle'));
+  autoAudio.dispatchEvent(new Event('play'));
+  const autoFirst=auto.cues()[0]||null;
+  const afterAuto=auto.cues().length;
+  autoAudio.dispatchEvent(new Event('play'));
+  const noDuplicate=auto.cues().length===afterAuto;
+  autoHost.querySelector('.huwabc-mini-recording-first-adjust button').click();
+  const adjustedFirst=auto.cues()[0]?.time;
+  auto.destroy();autoHost.remove();
+  const autoStartResult={unarmed,stillUnarmed,autoFirst,adjustedFirst,noDuplicate};
   // The chosen performance is now a physically separate MP3:
   // there is no take selector and no old 3:39–4:15 break.
   const takeResult={count:media.takes.length,
@@ -155,7 +176,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,autoStartResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells-take2.mp3');
@@ -170,6 +191,13 @@ try {
  assert.ok(state.actualTabs.includes('Optagelse'),state.actualTabs.join(', '));
  assert.ok(!state.actualTabs.includes('YouTube'),'Recording must replace rather than duplicate YouTube');
  assert.equal(state.actualRecordingAudio,true);
+ assert.equal(state.autoStartResult.unarmed,true,'new editor starts without saved cues');
+ assert.equal(state.autoStartResult.stillUnarmed,true,'normal playback does not create sync anchors');
+ assert.equal(state.autoStartResult.autoFirst?.measure,1,'first bar anchored automatically');
+ assert.equal(state.autoStartResult.autoFirst?.beat,1,'first beat anchored automatically');
+ assert.equal(state.autoStartResult.autoFirst?.time,0,'trimmed recording anchors bar 1 at 0:00');
+ assert.equal(state.autoStartResult.noDuplicate,true,'repeated play does not overwrite the initial downbeat');
+ assert.equal(state.autoStartResult.adjustedFirst,0,'cannot move first beat before zero');
  assert.equal(state.takeResult.count,0,'single recording needs no separate take markers');
  assert.equal(state.takeResult.selectorHidden,true,'only one performance appears in controls');
  assert.ok(state.takeResult.homeAudio,'homepage plays the cut audio file');
