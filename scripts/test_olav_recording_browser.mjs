@@ -194,6 +194,8 @@ try {
    document.dispatchEvent(new KeyboardEvent('keydown',{key:'y',bubbles:true,cancelable:true}));
    const marksWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]');
    const foldedBadge=fullMixer.element.querySelector('.huwabc-mini-mixer-sync-badge');
+   // Re-clicking the already played bar chooses its next performed visit;
+   // it must not replace the first T after we have captured Y in this bar.
    checkTime=18;
    paper.querySelector('.huwabc-chord-overview-bar[data-bar="4"]').click();
    const directScoreWhileFolded=JSON.parse(wiki.getTiddler(title).fields['repertoire-audio-sync']||'[]').length;
