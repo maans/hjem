@@ -40,6 +40,29 @@ if(!chordMatches.length||chordMatches.some(ch=>!['E','A','B','C#m','F#m'].includ
 const song=custom.find(t=>t.title==='Ring Them Bells');
 if(!song)throw Error('Song tiddler missing');
 song['abc-source']=abc;
+// Make the time-coded recording transcript available as a separate editable
+// tiddler. It is labelled as a draft: ASR on singing is not verified melody.
+const transcriptPath=path.join(target,'source/ring-them-bells-lyrics-draft.json');
+if(fs.existsSync(transcriptPath)){
+ const transcript=JSON.parse(fs.readFileSync(transcriptPath,'utf8'));
+ if(transcript.source_file!=='wiki/olav/media/ring-them-bells.mp3'||transcript.audio_sha256!==expectedSha)
+  throw Error('Transcript does not match the original recording');
+ const safe=value=>String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const stamp=value=>{const secs=Math.round(Number(value)||0);return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');};
+ const lines=['<div class="olav-lyrics"><p class="olav-note"><strong>Arbejdsudgave:</strong> Automatisk transskription af Olavs egen indspilning. Kontrollér ord og taktplacering mod MP3, inden teksten bruges som endelig nodeunderlægning.</p>'];
+ let previous=-100;
+ for(const seg of transcript.segments||[]){
+  const start=Number(seg.start),end=Number(seg.end);
+  const unsure=Number(seg.average_log_probability)<-0.75||Number(seg.no_speech_probability)>0.6;
+  // Do not display low-confidence one-word speech hallucinations in instrumental gaps.
+  if(unsure&&String(seg.text||'').trim().split(/\s+/).length<=2)continue;
+  if(start>previous+27)lines.push('<h3>Passage fra '+stamp(start)+'</h3>');
+  lines.push('<p class="olav-lyrics-line"><span class="olav-lyrics-time">'+stamp(start)+'</span> '+safe(seg.text)+(unsure?' <em>(usikkert)</em>':'')+'</p>');
+  previous=end;
+ }
+ lines.push('</div>');
+ custom.push({title:'Ring Them Bells – Sangtekst (udkast)',type:'text/vnd.tiddlywiki',tags:'Olav Sangtekst',text:lines.join('\n')});
+}
 const combined=new Map(loaded.tiddlers.map(t=>[t.title,t]));
 for(const t of custom)combined.set(t.title,t);
 const core=fs.readFileSync(path.join(forge,'core/empty.html'),'utf8');
