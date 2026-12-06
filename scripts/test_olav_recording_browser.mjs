@@ -13,6 +13,17 @@ try {
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
+ // The song presentation belongs to the standard tiddler ⋯ menu.
+ // No extra view-selection toolbar should occupy the score.
+ const songViewMenu=await page.evaluate(()=>{
+  const t=$tw.wiki.getTiddler('$:/plugins/huwiki/abc/Buttons/song-view');
+  return {installed:!!t,tagged:!!t&&String(t.fields.tags||'').includes('$:/tags/ViewToolbar'),
+   lyrics:!!t&&t.fields.text.includes('Sangtekst + akkorder'),
+   chords:!!t&&t.fields.text.includes('Akkordoverblik'),
+   extraButtons:document.querySelectorAll('.huwabc-song-view-button').length};
+ });
+ assert.deepEqual(songViewMenu,{installed:true,tagged:true,lyrics:true,chords:true,extraButtons:0},
+  'ABC view choices must come from the tiddler more menu: '+JSON.stringify(songViewMenu));
  const dockStatus=await page.evaluate(()=>{
   // An isolated document gives a stable, actually visible responsive
   // sidebar without changing the open TiddlyWiki story's sidebar.
