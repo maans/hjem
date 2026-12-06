@@ -28,7 +28,7 @@
   {
     "title": "Ring Them Bells",
     "type": "text/vnd.tiddlywiki",
-    "text": "<div class=\"olav-song\">\n<p class=\"olav-note\">E-dur · danske H-akkorder skrives B i ABC. Slashakkorder bevarer basgangen.</p>\n<p class=\"olav-note\">Optagelsen åbnes i minimixerens fane <strong>Optagelse</strong>. Her kan du afspille, følge den tidsstemplede sangtekst og knytte takter til optagelsen, også når musikken gentages.</p>\n<p class=\"olav-note\">Sangteksten og akkorderne står i samme nodeark. Før taktsynkroniseringen er teksten samlet som arbejdsudgave; synkroniserede tekstfraser vises ved de tilhørende akkorder.</p>\n<$huwiki-repertoire-piece tiddler=<<currentTiddler>>/>\n<details class=\"olav-source-note\"><summary>Om denne afskrift</summary>\nBecifringerne bygger på det håndskrevne ark. Akkordfamilierne er E, A, B, C#m og F#m, også med slashbas. Fordelingen af enkelte taktdele og 1./2. slutning bør kontrolleres med Olav. Ingen melodi er rekonstrueret. Du kan <$link to=\"Ring Them Bells – Sangtekst (udkast)\">læse hele råtransskriptionen med tidsstempler</$link>.\n</details>\n</div>",
+    "text": "<div class=\"olav-song\">\n<p class=\"olav-note\">E-dur · danske H-akkorder skrives B i ABC. Slashakkorder bevarer basgangen.</p>\n<p class=\"olav-note\">MP3-filen indeholder to komplette indspilninger med en pause imellem. Vælg indspilning i minimixerens <strong>Optagelse</strong>-fane; hver indspilning får sine egne taktmarkeringer, men bruger samme nodeark.</p>\n<p class=\"olav-note\">Sangteksten og akkorderne står i samme nodeark. Før taktsynkroniseringen er teksten samlet som arbejdsudgave; synkroniserede tekstfraser vises ved de tilhørende akkorder.</p>\n<$huwiki-repertoire-piece tiddler=<<currentTiddler>>/>\n<details class=\"olav-source-note\"><summary>Om denne afskrift</summary>\nBecifringerne bygger på det håndskrevne ark. Akkorderne er E, A, B, C#m og F#m samt C-dur i 3.–4. volte; slashbas bevares. Fordelingen af enkelte taktdele og 1./2. slutning bør kontrolleres med Olav. Ingen melodi er rekonstrueret. Du kan <$link to=\"Ring Them Bells – Sangtekst (udkast)\">læse hele råtransskriptionen med tidsstempler</$link>.\n</details>\n</div>",
     "tags": "ABC Olav RepertoireMelodi",
     "abc-view": "chords",
     "abc-key": "E",
@@ -38,10 +38,11 @@
     "repertoire-sheet-format": "chords",
     "music-template": "off",
     "repertoire-key": "E",
-    "repertoire-form": "Intro · vers · overgang · mellemspil",
+    "repertoire-form": "Intro · hoveddel · 1., 2. og 3.–4. volte (foreløbig afskrift)",
     "repertoire-audio": "./media/ring-them-bells.mp3",
     "repertoire-audio-title": "Ring Them Bells · original MP3",
-    "repertoire-audio-sync": "[]"
+    "repertoire-audio-sync": "[]",
+    "repertoire-audio-takes": "[{\"label\":\"1. indspilning\",\"start\":0,\"end\":220},{\"label\":\"2. indspilning\",\"start\":255,\"end\":508.29}]"
   },
   {
     "title": "Repertoire/Orkestre/Start",
