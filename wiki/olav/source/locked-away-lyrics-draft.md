@@ -35,5 +35,5 @@ Don't let it be locked away (the love you feel) [flere gentagelser]
 I can't let it be locked away (the love you feel)
 The love you feel [gentaget/fadende]
 
-**Harmonikandidater, ikke verificeret:** A, Dmaj7, E/E7, Bm7, F#m7, G.
+**Harmonikandidater, ikke verificeret:** E, A, B, C#m, F#m og mulig D som lånt akkord. Automatisk toneartsanalyse peger tydeligt mod E-dur.
 **Tempoestimat:** ca. 108 BPM. Taktart anslået 4/4.
