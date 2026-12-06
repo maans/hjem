@@ -22,7 +22,7 @@
   {
     "title": "Olavs repertoire – Start",
     "type": "text/vnd.tiddlywiki",
-    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du vores redigerbare becifringsark og de tilhørende lydoptagelser.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells – tekst, akkorder og lyd</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Her bruges den anden komplette gennemspilning (ca. 4:10), uden pausen eller første optagelse.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells-take2.mp3\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells-take2.mp3\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringer, fire gennemspilninger og volterne er afskrevet fra håndskriften. C-dur står i den sjette takt i 3.–4. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
+    "text": "<div class=\"olav-home\">\n  <p class=\"olav-kicker\">REPERTOIRE · ABC · LYD</p>\n  <h1>Olavs repertoire</h1>\n  <p>Her finder du vores redigerbare becifringsark og de tilhørende lydoptagelser.</p>\n  <div class=\"olav-links\">\n    <$link to=\"Ring Them Bells\" class=\"olav-link olav-main-link\">♪ Ring Them Bells – tekst, akkorder og lyd</$link>\n    <$link to=\"Repertoire – Nodebog\" class=\"olav-link\">Åbn nodebogen</$link>\n    <$link to=\"HUWiki Repertoire – Start\" class=\"olav-link\">Repertoireværksted</$link>\n  </div>\n  <section class=\"olav-entry\">\n    <h2>Ring Them Bells</h2>\n    <p>E-dur som hovedtoneart · E, A, B, C#m, F#m og C-dur · slashbas som E/G# og B/D#.</p>\n    <p>Her bruges den anden komplette gennemspilning (ca. 4:10), uden pausen eller første optagelse.</p>\n    <audio controls preload=\"metadata\" playsinline src=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">Lydfilen kan åbnes via <a href=\"./media/ring-them-bells-take2.mp3?cut=20261206-01\">MP3</a>.</audio>\n    <p><$link to=\"Ring Them Bells\">Åbn nodeark, optagelse og synkronisering</$link></p>\n  </section>\n  <p class=\"olav-note\">Becifringer, fire gennemspilninger og volterne er afskrevet fra håndskriften. C-dur står i den sjette takt i 3.–4. volte; rytmefigurer og uklare taktdele kræver stadig gennemspilningskontrol.</p>\n</div>",
     "tags": "Olav Repertoire"
   },
   {
@@ -39,10 +39,11 @@
     "music-template": "off",
     "repertoire-key": "E",
     "repertoire-form": "Intro · hoveddel · 1., 2. og 3.–4. volte (foreløbig afskrift)",
-    "repertoire-audio": "./media/ring-them-bells-take2.mp3",
+    "repertoire-audio": "./media/ring-them-bells-take2.mp3?cut=20261206-01",
     "repertoire-audio-title": "Ring Them Bells · 2. indspilning",
     "repertoire-audio-sync": "[]",
-    "repertoire-audio-takes": "[]"
+    "repertoire-audio-takes": "[]",
+    "repertoire-audio-first-beat": "0"
   },
   {
     "title": "Repertoire/Orkestre/Start",
