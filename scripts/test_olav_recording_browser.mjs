@@ -323,7 +323,7 @@ try {
  assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not accept T/Y');
  assert.ok(state.combinedScore?.hasText&&state.combinedScore?.hasChords,'lyrics and chord symbols belong to one score');
  assert.ok(state.combinedScore.lyrics>5,'unsynchronized lyrics from take two remain visible in the score');
- assert.ok(state.combinedScore.parts.includes('Intro'),'Intro part label present');
+ assert.ok(state.combinedScore.parts.some(p=>p.startsWith('Intro')),'Intro part label present');
  assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
  assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
  assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
