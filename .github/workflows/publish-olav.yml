@@ -33,6 +33,10 @@ jobs:
           node-version: '22'
       - name: Build current ABC player from Forge source
         run: node .forge-source/scripts/build-abc-ui.mjs
+      - name: Install audio cutting tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Extract second MP3 take and assemble Forge Repertoire wiki
         run: node scripts/build_olav.mjs
       - name: Install browser smoke runner
