@@ -179,7 +179,7 @@ try {
    recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,takeResult,autoStartResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore,cursorVisual};
   player.destroy();target.remove();return output;
  });
- assert.equal(state.src,'./media/ring-them-bells-take2.mp3');
+ assert.equal(state.src,'./media/ring-them-bells-take2.mp3?cut=20261206-01');
  assert.ok(state.audioSrc.includes('/wiki/olav/media/ring-them-bells-take2.mp3'),state.audioSrc);
  assert.ok(state.lyrics>=20,'timestamped transcript must be embedded');
  assert.equal(state.actualButtons,state.lyrics);
