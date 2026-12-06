@@ -60,6 +60,11 @@ const localFetch=async url=>{
 };
 const loaded=await loadEdition('https://local.invalid/forge/editions/repertoire/manifest.json',localFetch);
 const custom=JSON.parse(fs.readFileSync(path.join(target,'source/tiddlers.json'),'utf8'));
+const buckets=custom.find(t=>t.title==='Buckets of Rain');
+if(!buckets||!buckets['repertoire-lyrics-draft']||
+   JSON.parse(buckets['repertoire-lyrics-draft']).length<3||
+   !String(buckets.text||'').includes('olav-lyrics-draft'))
+ throw Error('Buckets of Rain partial user-recording lyrics missing');
 const repertoireSet=custom.find(t=>t.title==='Repertoire/Saetlister/Olav/Oeverepertoire');
 const titles=['Ring Them Bells','Buckets of Rain','Locked Away'];
 const repertoireList=String(repertoireSet&&repertoireSet.list||'');
