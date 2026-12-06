@@ -3,7 +3,7 @@ T:Ring Them Bells
 M:4/4
 L:1/4
 K:E
-% Arbejdsafskrift fra håndskrevet ark. Grundakkorder E, A, B, C#m, F#m samt C-dur (3.-4. volte).
+% Arbejdsafskrift fra håndskrevet ark. Grundakkorder E, A, B, C#m, F#m samt C-dur (3.-5. volte).
 % Den præcise fordeling i overgang og slutninger bør kontrolleres ved gennemspilning.
 P:Intro
 "E"z4 | "A"z2 "E"z2 | "E"z4 | "A"z2 "E"z2 ||
@@ -11,13 +11,18 @@ P:Vers
 |: "E"z4 | "B"z2 "E"z2 | "E"z4 | "B"z4 |
 P:Overgang
 "A"z2 "E/G#"z2 | "B/D#"z2 "C#m"z2 |
+% Brugerens taktsynk viser to korte takter (ca. 1,5 s hver) med 4 akkorder i hver.
+% Bevar 2 skrevne takter med 8 akkorder i alt – ikke 4 separate akkordtakter.
+P:Hurtigt akkordløb (8 akkorder / 2 takter)
 "E"z "E/D#"z "C#m"z "E/B"z | "A"z "C#m/G#"z "B/F#"z "E"z |
+P:Overgangsafslutning
 "B"z2 "E"z2 |
 P:1. volte
 [1 "E"z4 | "A"z2 "E"z2 :|
 P:2. volte
 [2 "C#m"z4 | "A"z2 "E"z2 :|
-P:3. og 4. volte
-[3,4 "C#m"z4 | "E"z4 | "C#m"z4 | "E"z4 |
+% 4. gennemspilning er instrumental; 5. synges igen.
+P:3., 4. og 5. volte (4. instrumental, 5. med sang)
+[3,4,5 "C#m"z4 | "E"z4 | "C#m"z4 | "E"z4 |
 "C#m"z4 | "C"z4 | "B"z4 | "F#m"z4 |
 "A"z4 | "E"z4 | "F#m"z2 "A"z2 | "B"z4 :|]
