@@ -52,6 +52,7 @@ try {
   autoHost.querySelector('.huwabc-mini-recording-first-adjust button').click();
   const adjustedFirst=auto.cues()[0]?.time;
   auto.destroy();autoHost.remove();
+  sandboxTiddlers.clear(); // A second independent take-through must start without prior demo anchors.
   const autoStartResult={unarmed,stillUnarmed,autoFirst,adjustedFirst,noDuplicate};
   // The chosen performance is now a physically separate MP3:
   // there is no take selector and no old 3:39–4:15 break.
@@ -128,6 +129,7 @@ try {
     keyOffbeat:keyOffbeat&&keyOffbeat.beat,shiftSpaceSafe,closedSpaceSafe,inputSpaceSafe,
     beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
   sync.destroy();second.remove();
+  sandboxTiddlers.clear(); // The real 68-visit score is parsed from its own source.
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
   const mixerHost=document.createElement('div');document.body.appendChild(mixerHost);
