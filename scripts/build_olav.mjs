@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {assembleHtml,loadEdition} from '../.forge-source/assembler/assemble.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -9,6 +10,9 @@ const forge=path.join(root,'.forge-source');
 const target=path.join(root,'wiki/olav');
 const media=path.join(target,'media');
 const mp3=path.join(media,'ring-them-bells.mp3');
+// Keep the full original as an archival source, but publish only take two as the score's recording.
+const take2Start=254.8,take2Duration=250.1;
+const take2File=path.join(media,'ring-them-bells-take2.mp3');
 const parts=path.join(media,'parts');
 const expectedSize=10169908;
 const expectedSha='7f1dec1d84e6ea184b45a73600a5016add9617ef436cb5ce2ed0e51e12838ec7';
@@ -23,6 +27,14 @@ if(!fs.existsSync(mp3))throw Error('Original MP3 missing');
 const sound=fs.readFileSync(mp3);
 if(sound.length!==expectedSize||createHash('sha256').update(sound).digest('hex')!==expectedSha)
  throw Error('Original MP3 checksum mismatch');
+// Stream-copy only the second performance (no lossy re-encoding). A short
+// preroll before the first sound and a natural tail prevent clipped attacks.
+const cut=spawnSync('ffmpeg',['-hide_banner','-nostdin','-loglevel','error','-y',
+ '-ss',String(take2Start),'-t',String(take2Duration),'-i',mp3,
+ '-map','0:a:0','-c:a','copy',take2File],{encoding:'utf8'});
+if(cut.status!==0)throw Error('Could not extract take 2: '+(cut.stderr||cut.error||''));
+const take2Size=fs.statSync(take2File).size;
+if(take2Size<4000000||take2Size>6000000)throw Error('Unexpected length for extracted second take: '+take2Size);
 const localFetch=async url=>{
  const parsed=new URL(url);
  if(parsed.origin!=='https://local.invalid'||!parsed.pathname.startsWith('/forge/'))return {ok:false,status:403};
@@ -50,10 +62,13 @@ if(fs.existsSync(transcriptPath)){
  // The recording tab consumes machine-readable lyric timestamps (not as final lyrics).
  // Some ASR models hallucinate the transcription prompt during instrumental breaks.
  const useful=(transcript.segments||[]).filter(function(s){
+  if(!(Number(s.start)>=take2Start&&Number(s.start)<take2Start+take2Duration))return false;
   const words=String(s.text||'').trim();
   return words&&!/^(?:Do not invent words|Transcribe the words you can hear)/i.test(words)&&
     !(words.split(/\s+/).length<=2&&(Number(s.no_speech_probability)>.6||Number(s.average_log_probability)<-.85));
- }).map(function(s){return {start:Number(s.start),end:Number(s.end),text:String(s.text||'').trim()};});
+ }).map(function(s){return {start:Math.max(0,Number(s.start)-take2Start),
+   end:Math.min(take2Duration,Number(s.end)-take2Start),text:String(s.text||'').trim(),
+   average_log_probability:Number(s.average_log_probability),no_speech_probability:Number(s.no_speech_probability)};});
  song['repertoire-audio-lyrics']=JSON.stringify(useful);
  const safe=value=>String(value||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const stamp=value=>{const secs=Math.round(Number(value)||0);return String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');};
@@ -75,7 +90,8 @@ const combined=new Map(loaded.tiddlers.map(t=>[t.title,t]));
 for(const t of custom)combined.set(t.title,t);
 const core=fs.readFileSync(path.join(forge,'core/empty.html'),'utf8');
 const html=assembleHtml(core,[...combined.values()]);
-if(!html.includes('Ring Them Bells')||!html.includes('ring-them-bells.mp3')||html.length<3000000)
+if(!html.includes('Ring Them Bells')||!html.includes('ring-them-bells-take2.mp3')||html.length<3000000)
  throw Error('Unexpected published wiki size or missing content');
 fs.writeFileSync(path.join(target,'index.html'),html);
-console.log('Olav editable Forge Repertoire wiki published:',Buffer.byteLength(html),'bytes; MP3:',sound.length,'bytes');
+console.log('Olav editable Forge Repertoire wiki published:',Buffer.byteLength(html),
+ 'bytes; full backup MP3:',sound.length,'bytes; active take 2:',take2Size,'bytes');
