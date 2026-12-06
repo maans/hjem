@@ -33,6 +33,7 @@ try {
   Object.defineProperty(secondAudio,'currentTime',{configurable:true,get(){return fakeTime;},set(value){fakeTime=Number(value);}});
   const training=second.querySelector('.huwabc-mini-recording-align');
   training.open=true;
+  training.dispatchEvent(new Event('toggle'));
   const tap=second.querySelector('.huwabc-mini-recording-tap');
   const played=[0,2,4,6,8,10];
   for(const time of played){fakeTime=time;tap.click();}
@@ -57,9 +58,25 @@ try {
   fakeTime=24;
   document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
   const keyMark=sync.cues().find(m=>m.time===24);
+  const afterSpace=sync.cues().length;
+  // A modified Space is deliberately left to the existing ABC transport.
+  fakeTime=25;
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',shiftKey:true,bubbles:true,cancelable:true}));
+  const shiftSpaceSafe=sync.cues().length===afterSpace;
+  // Closed synchronization editor: ordinary Space must not add markers.
+  training.open=false;training.dispatchEvent(new Event('toggle'));
+  const normalSpace=new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true});
+  document.dispatchEvent(normalSpace);
+  const closedSpaceSafe=sync.cues().length===afterSpace&&!normalSpace.defaultPrevented;
+  // Text input and dropdown focus must not be hijacked even while armed.
+  training.open=true;training.dispatchEvent(new Event('toggle'));
+  const field=document.createElement('input');second.appendChild(field);field.focus();
+  field.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+  const inputSpaceSafe=sync.cues().length===afterSpace;
+  field.remove();
   const tapResult={played:revised.slice(0,6).map(m=>m.measure),
     visits:revised.slice(0,6).map(m=>m.visit),nextAfterSix,afterUndo,
-    alignedRepeated,playLater,keyMark:keyMark&&keyMark.measure,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
+    alignedRepeated,playLater,keyMark:keyMark&&keyMark.measure,shiftSpaceSafe,closedSpaceSafe,inputSpaceSafe,beatMarks:beatMarks.map(m=>({measure:m.measure,beat:m.beat}))};
   sync.destroy();second.remove();
   // Exercise the real minimixer path, including the conditional Optagelse tab.
   const mixerModule=$tw.modules.execute('$:/plugins/huwiki/abc/floating-mixer.js');
@@ -72,10 +89,20 @@ try {
   const realSource=raw['abc-source'];
   const ABC=$tw.modules.execute('$:/plugins/huwiki/abc/vendor/abcjs.js');
   const repeats=$tw.modules.execute('$:/plugins/huwiki/abc/repeat-plan.js');
-  let scoreWalk=null,scoreWalkError=null,actualBarChoices=0;
+  let scoreWalk=null,scoreWalkError=null,actualBarChoices=0,combinedScore=null;
   try{
    const plan=repeats.build(ABC,realSource,{});
    scoreWalk={written:plan.written.length,performed:plan.order.length,first:plan.order.slice(0,20).map(n=>n+1)};
+   const overview=$tw.modules.execute('$:/plugins/huwiki/abc/chord-overview.js');
+   const paper=document.createElement('div');document.body.appendChild(paper);
+   const assembled=overview.mount(paper,{ABC,source:realSource,fields:raw,barsPerLine:4});
+   const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
+   combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
+    hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
+    hasChords:paper.querySelectorAll('.huwabc-chord-overview-chord').length>0,
+    doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
+    voltas:paper.querySelectorAll('.huwabc-chord-overview-volta').length,parts};
+   assembled.destroy();paper.remove();
    const live=document.createElement('div');document.body.appendChild(live);
    const fullMixer=mixerModule.mount({host:live,ABC,source:realSource,wiki,title,initiallyVisible:false,initialFloating:true,onChordNavigate(){}});
    fullMixer.show();
@@ -100,7 +127,7 @@ try {
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
-   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,scoreWalk,scoreWalkError,actualBarChoices};
+   recordingPresent:!!document.querySelector('.huwabc-mini-recording'),actualTabs,actualRecordingAudio,tapResult,scoreWalk,scoreWalkError,actualBarChoices,combinedScore};
   player.destroy();target.remove();return output;
  });
  assert.equal(state.src,'./media/ring-them-bells.mp3');
@@ -126,6 +153,16 @@ try {
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.measure),[1,1,1,1,2]);
  assert.deepEqual(state.tapResult.beatMarks.map(x=>x.beat),[1,2,3,4,1]);
  assert.equal(state.tapResult.keyMark,1,'Space keyboard marks first beat of chosen measure');
+ assert.ok(state.tapResult.shiftSpaceSafe,'Shift+Space must not TAP');
+ assert.ok(state.tapResult.closedSpaceSafe,'closed alignment panel cannot hijack Space or scrolling');
+ assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not TAP');
+ assert.ok(state.combinedScore?.hasText&&state.combinedScore?.hasChords,'lyrics and chord symbols belong to one score');
+ assert.ok(state.combinedScore.lyrics>5,'unsynchronized first-verse lyrics remain visible in score');
+ assert.ok(state.combinedScore.parts.includes('Intro'),'Intro part label present');
+ assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
+ assert.ok(state.combinedScore.parts.some(p=>p.startsWith('Mellemspil')),'Mellemspil part label present');
+ assert.ok(state.combinedScore.voltas>=2,'both volta labels are visible');
+ assert.ok(state.combinedScore.doubleBars>=1,'double barlines are visible');
  assert.ok(!errors.some(x=>/mini-recording|floating-mixer|Unexpected token/.test(x)),JSON.stringify(errors));
  console.log('Olav live TiddlyWiki MP3 recording / lyric timeline smoke: OK',state);
 } finally {await browser.close();}
