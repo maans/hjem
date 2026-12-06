@@ -220,7 +220,14 @@ try {
    const dense=Array.from(paper.querySelectorAll('.huwabc-chord-overview-chords')).filter(x=>x.children.length>=4);
    const denseFits=dense.every(x=>Array.from(x.children).every(chord=>chord.scrollWidth<=chord.clientWidth+2));
    const parts=Array.from(paper.querySelectorAll('.huwabc-chord-overview-part-label'),x=>x.textContent);
+   const scoreLyricLines=Array.from(paper.querySelectorAll('.huwabc-song-lyrics-line'),e=>e.textContent.trim());
+   const recordingLyricLines=media.lyrics.map(line=>line.text.trim());
    combinedScore={lyrics:paper.querySelectorAll('.huwabc-chord-overview-text-line').length,
+    canonicalLyrics:JSON.stringify(scoreLyricLines)===JSON.stringify(recordingLyricLines),
+    duplicatedBarLyrics:paper.querySelectorAll('.huwabc-chord-overview-lyricline').length,
+    lyricsInsideBars:Array.from(paper.querySelectorAll('.huwabc-chord-overview-bar')).some(el=>
+     recordingLyricLines.some(text=>text&&el.textContent.includes(text))),
+    rhythmCollapsed:!!paper.querySelector('.huwabc-chord-overview-rhythm:not([open])'),
     hasText:!!paper.querySelector('.huwabc-chord-overview-text'),
     hasChords:paper.querySelectorAll('.huwabc-chord-overview-chord').length>0,
     doubleBars:paper.querySelectorAll('.huwabc-chord-overview-internal-bar').length,
@@ -387,6 +394,10 @@ try {
  assert.ok(state.tapResult.inputSpaceSafe,'focused inputs do not accept T/Y');
  assert.ok(state.combinedScore?.hasText&&state.combinedScore?.hasChords,'lyrics and chord symbols belong to one score');
  assert.ok(state.combinedScore.lyrics>5,'unsynchronized lyrics from take two remain visible in the score');
+ assert.ok(state.combinedScore.canonicalLyrics,'song sheet must show exactly the same ordered transcript as minimixer');
+ assert.equal(state.combinedScore.duplicatedBarLyrics,0,'no duplicate lyric rows assigned to chord bars');
+ assert.equal(state.combinedScore.lyricsInsideBars,false,'no transcript text in chord cells');
+ assert.equal(state.combinedScore.rhythmCollapsed,true,'optional chord/slash chart stays collapsed below lyrics');
  assert.ok(state.combinedScore.parts.some(p=>p.startsWith('Intro')),'Intro part label present');
  assert.ok(state.combinedScore.parts.includes('Vers'),'Vers part label present');
  assert.ok(state.combinedScore.parts.some(p=>p.includes('3.')&&p.includes('4.')),'Third/fourth volta part label present');
