@@ -13,7 +13,7 @@ try {
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
- await page.waitForSelector('.huwrep-book-song-view',{timeout:30000});
+ await page.waitForSelector('.huwrep-book-song-view',{state:'attached',timeout:30000});
  // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
  // The three choices must be built by the exact book-widget menu in the screenshot.
  const songViewMenu=await page.evaluate(()=>{
