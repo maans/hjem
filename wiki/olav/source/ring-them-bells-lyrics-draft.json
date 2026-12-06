@@ -2,7 +2,7 @@
   "source": "Original recording supplied by the user; not web lyrics",
   "source_file": "wiki/olav/media/ring-them-bells.mp3",
   "audio_sha256": "7f1dec1d84e6ea184b45a73600a5016add9617ef436cb5ce2ed0e51e12838ec7",
-  "model": "small.en",
+  "model": "medium.en",
   "language": "en",
   "language_probability": 1.0,
   "duration": 508.29,
@@ -10,325 +10,367 @@
   "segments": [
     {
       "start": 0.0,
-      "end": 29.0,
-      "text": "Bring them bells we heathen from a city that you bring them bells of the sanctuaries for the valleys and streams, for they're deep and they're wide.",
-      "average_log_probability": -0.654,
-      "no_speech_probability": 0.673
+      "end": 30.0,
+      "text": "Do not invent words in instrumental passages. Transcribe the words you can hear. Transcribe the words you can hear. Transcribe the words you can hear.",
+      "average_log_probability": -0.345,
+      "no_speech_probability": 0.536
     },
     {
-      "start": 29.0,
-      "end": 33.0,
-      "text": "And the world's on its side",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
-    },
-    {
-      "start": 33.0,
-      "end": 36.0,
-      "text": "And time is going backwards",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
-    },
-    {
-      "start": 36.0,
+      "start": 30.0,
       "end": 39.0,
-      "text": "And so is the rain",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
+      "text": "When the world's on its side, and time is going backwards, then so is the rhyme.",
+      "average_log_probability": -0.421,
+      "no_speech_probability": 0.371
     },
     {
       "start": 45.0,
       "end": 51.0,
-      "text": "Bring them bells, St. Peter, where the hope may be",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
+      "text": "Ring them bells, St. Peter, where the folk been to go.",
+      "average_log_probability": -0.421,
+      "no_speech_probability": 0.371
     },
     {
       "start": 51.0,
-      "end": 54.0,
-      "text": "Bring them bells with an iron hand",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
-    },
-    {
-      "start": 54.0,
       "end": 57.0,
-      "text": "So the people will know",
-      "average_log_probability": -0.307,
-      "no_speech_probability": 0.408
+      "text": "Ring them bells with their lion hands, so the people will know",
+      "average_log_probability": -0.421,
+      "no_speech_probability": 0.371
     },
     {
       "start": 57.0,
       "end": 63.0,
-      "text": "That is rush hour night on the wheel and the plow",
-      "average_log_probability": -0.602,
-      "no_speech_probability": 0.35
+      "text": "Let us rush our night on the wheel and the plow",
+      "average_log_probability": -0.443,
+      "no_speech_probability": 0.28
     },
     {
       "start": 63.0,
-      "end": 68.0,
-      "text": "God is moving out on the same road",
-      "average_log_probability": -0.602,
-      "no_speech_probability": 0.35
+      "end": 69.0,
+      "text": "The world is going down on the same day",
+      "average_log_probability": -0.443,
+      "no_speech_probability": 0.28
     },
     {
       "start": 75.0,
       "end": 81.0,
-      "text": "Bring them bells sweet mother more, the more they're sung",
-      "average_log_probability": -0.602,
-      "no_speech_probability": 0.35
+      "text": "Ring them bells, sweet mother, for the poor man's son",
+      "average_log_probability": -0.443,
+      "no_speech_probability": 0.28
     },
     {
       "start": 81.0,
       "end": 87.0,
-      "text": "Bring them bells, the world will know that God is one",
-      "average_log_probability": -0.438,
-      "no_speech_probability": 0.488
+      "text": "Ring them bells and the world will know that God is one",
+      "average_log_probability": -0.349,
+      "no_speech_probability": 0.479
     },
     {
       "start": 87.0,
       "end": 93.0,
-      "text": "For the shepherd is here, where the willows weep",
-      "average_log_probability": -0.438,
-      "no_speech_probability": 0.488
+      "text": "For the shepherd is king, where the willows weep",
+      "average_log_probability": -0.349,
+      "no_speech_probability": 0.479
     },
     {
       "start": 93.0,
       "end": 99.0,
       "text": "And the mountains are filled with the lost machine",
-      "average_log_probability": -0.438,
-      "no_speech_probability": 0.488
+      "average_log_probability": -0.349,
+      "no_speech_probability": 0.479
     },
     {
       "start": 99.0,
       "end": 105.0,
-      "text": "Bring them bells, for the blind and the real",
-      "average_log_probability": -0.438,
-      "no_speech_probability": 0.488
+      "text": "Ring them bells, for the vine and the bale",
+      "average_log_probability": -0.349,
+      "no_speech_probability": 0.479
     },
     {
       "start": 105.0,
-      "end": 110.0,
-      "text": "Or ring them bells for those of us who are left",
-      "average_log_probability": -0.216,
-      "no_speech_probability": 0.374
+      "end": 111.0,
+      "text": "Ring them bells for those of us who are left",
+      "average_log_probability": -0.204,
+      "no_speech_probability": 0.531
     },
     {
       "start": 111.0,
       "end": 116.0,
-      "text": "Or ring them bells for the chosen few",
-      "average_log_probability": -0.216,
-      "no_speech_probability": 0.374
+      "text": "Ring them bells for the chosen few",
+      "average_log_probability": -0.204,
+      "no_speech_probability": 0.531
     },
     {
-      "start": 117.0,
+      "start": 116.0,
       "end": 122.0,
-      "text": "Who will judge the many when the game is ruled",
-      "average_log_probability": -0.216,
-      "no_speech_probability": 0.374
+      "text": "Who will judge the many when the game is through",
+      "average_log_probability": -0.204,
+      "no_speech_probability": 0.531
     },
     {
-      "start": 123.0,
+      "start": 122.0,
       "end": 128.0,
-      "text": "Or ring them bells for the time that flies",
-      "average_log_probability": -0.216,
-      "no_speech_probability": 0.374
+      "text": "Ring them bells for the time that flies",
+      "average_log_probability": -0.204,
+      "no_speech_probability": 0.531
     },
     {
-      "start": 129.0,
+      "start": 128.0,
       "end": 134.0,
       "text": "For the child that cries when all our innocence dies",
-      "average_log_probability": -0.216,
-      "no_speech_probability": 0.374
-    },
-    {
-      "start": 135.0,
-      "end": 137.0,
-      "text": "You",
-      "average_log_probability": -0.938,
-      "no_speech_probability": 0.831
+      "average_log_probability": -0.204,
+      "no_speech_probability": 0.531
     },
     {
       "start": 195.0,
       "end": 200.0,
-      "text": "Well, sweet Catherine, from the top of the spheres",
-      "average_log_probability": -0.486,
-      "no_speech_probability": 0.347
+      "text": "Well, sweet Catherine, from the top of the sphinx",
+      "average_log_probability": -0.4,
+      "no_speech_probability": 0.267
     },
     {
       "start": 200.0,
       "end": 206.0,
-      "text": "Remember of the fortress for the lilies that bloom",
-      "average_log_probability": -0.486,
-      "no_speech_probability": 0.347
+      "text": "Remember from the fortress, for the lilies that bloom",
+      "average_log_probability": -0.4,
+      "no_speech_probability": 0.267
     },
     {
       "start": 206.0,
       "end": 212.0,
-      "text": "For the world is here where the willows bloom",
-      "average_log_probability": -0.486,
-      "no_speech_probability": 0.347
+      "text": "For the world is here, where the willows bloom",
+      "average_log_probability": -0.4,
+      "no_speech_probability": 0.267
     },
     {
       "start": 212.0,
       "end": 218.0,
-      "text": "And their break is now the distance between right and wrong",
-      "average_log_probability": -0.486,
-      "no_speech_probability": 0.347
+      "text": "And they're breaking down the distance between right and wrong",
+      "average_log_probability": -0.4,
+      "no_speech_probability": 0.267
     },
     {
       "start": 225.0,
       "end": 227.0,
-      "text": "Thank you.",
-      "average_log_probability": -1.017,
-      "no_speech_probability": 0.627
+      "text": "You",
+      "average_log_probability": -0.923,
+      "no_speech_probability": 0.704
+    },
+    {
+      "start": 237.84,
+      "end": 239.84,
+      "text": "You",
+      "average_log_probability": -0.923,
+      "no_speech_probability": 0.704
     },
     {
       "start": 255.0,
       "end": 274.0,
-      "text": "Bring them bells ye heathen from the city that dreams",
-      "average_log_probability": -0.408,
-      "no_speech_probability": 0.197
+      "text": "Bring them bells, ye heathen, from the city that do.",
+      "average_log_probability": -0.334,
+      "no_speech_probability": 0.371
     },
     {
       "start": 274.0,
+      "end": 277.0,
+      "text": "Bring them bells from the sanctuaries,",
+      "average_log_probability": -0.334,
+      "no_speech_probability": 0.371
+    },
+    {
+      "start": 277.0,
       "end": 280.0,
-      "text": "Bring them bells from the sanctuaries cross the valleys and streams",
-      "average_log_probability": -0.408,
-      "no_speech_probability": 0.197
+      "text": "across the valleys and streams,",
+      "average_log_probability": -0.334,
+      "no_speech_probability": 0.371
     },
     {
       "start": 280.0,
+      "end": 283.0,
+      "text": "for they're deep and they're wild.",
+      "average_log_probability": -0.334,
+      "no_speech_probability": 0.371
+    },
+    {
+      "start": 283.0,
       "end": 286.0,
-      "text": "For they're deep and they're wide and the world's on its side",
-      "average_log_probability": -0.303,
-      "no_speech_probability": 0.04
+      "text": "And the world's on its side",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
       "start": 286.0,
+      "end": 289.0,
+      "text": "Time is going backwards",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
+    },
+    {
+      "start": 289.0,
       "end": 292.0,
-      "text": "Time is going backwards and so is it",
-      "average_log_probability": -0.303,
-      "no_speech_probability": 0.04
+      "text": "And so is the time",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
-      "start": 300.0,
-      "end": 306.0,
-      "text": "Bring them bells, St. Peter, where the forewinds blow",
-      "average_log_probability": -0.303,
-      "no_speech_probability": 0.04
+      "start": 299.0,
+      "end": 301.0,
+      "text": "Bring them bells, Saint Peter",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
-      "start": 306.0,
-      "end": 311.88,
-      "text": "Remember the little iron hand, so the people will know",
-      "average_log_probability": -0.412,
-      "no_speech_probability": 0.008
+      "start": 301.0,
+      "end": 305.0,
+      "text": "Where the four winds blow",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
-      "start": 311.88,
-      "end": 318.44,
-      "text": "that it's rush hour now on the wheel and the plow.",
-      "average_log_probability": -0.412,
-      "no_speech_probability": 0.008
+      "start": 305.0,
+      "end": 308.0,
+      "text": "Bring them bells and that iron hand",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
-      "start": 318.44,
-      "end": 323.44,
-      "text": "And the sun is going down at home, the sacred cow.",
-      "average_log_probability": -0.412,
-      "no_speech_probability": 0.008
+      "start": 308.0,
+      "end": 311.0,
+      "text": "So the people will know",
+      "average_log_probability": -0.25,
+      "no_speech_probability": 0.318
     },
     {
-      "start": 323.44,
-      "end": 340.6,
-      "text": "Ring them bells, sweet mother for the poor man's son Ring them bells and the world will",
-      "average_log_probability": -0.467,
-      "no_speech_probability": 0.467
+      "start": 311.0,
+      "end": 318.0,
+      "text": "That it's rush hour now On the wheel and the plow",
+      "average_log_probability": -0.29,
+      "no_speech_probability": 0.615
     },
     {
-      "start": 340.6,
-      "end": 348.44,
-      "text": "know that God is one For the shepherd is asleep where the willows",
-      "average_log_probability": -0.467,
-      "no_speech_probability": 0.467
+      "start": 318.0,
+      "end": 325.0,
+      "text": "And the sun is going down upon the sacred cow",
+      "average_log_probability": -0.29,
+      "no_speech_probability": 0.615
     },
     {
-      "start": 348.44,
-      "end": 362.44,
-      "text": "and the mountains basket with logs. She ring them bells for the blind and the deaf.",
-      "average_log_probability": -0.385,
-      "no_speech_probability": 0.504
+      "start": 331.0,
+      "end": 338.0,
+      "text": "Ring them bells, sweet mother, for the poor man's son",
+      "average_log_probability": -0.29,
+      "no_speech_probability": 0.615
     },
     {
-      "start": 362.44,
-      "end": 368.44,
-      "text": "Ring them bells for those of us who aren't left.",
-      "average_log_probability": -0.385,
-      "no_speech_probability": 0.504
+      "start": 338.0,
+      "end": 344.0,
+      "text": "Ring them bells and the world will know that God is one",
+      "average_log_probability": -0.245,
+      "no_speech_probability": 0.141
     },
     {
-      "start": 368.44,
-      "end": 376.44,
-      "text": "Ring them bells for the chosen few who will judge the many",
-      "average_log_probability": -0.385,
-      "no_speech_probability": 0.504
+      "start": 344.0,
+      "end": 350.0,
+      "text": "For the shepherd is asleep where the willows weep",
+      "average_log_probability": -0.245,
+      "no_speech_probability": 0.141
     },
     {
-      "start": 376.44,
-      "end": 383.44,
-      "text": "When the game is through, remember him",
-      "average_log_probability": -0.401,
-      "no_speech_probability": 0.28
+      "start": 350.0,
+      "end": 356.0,
+      "text": "And the mountains bask with loss",
+      "average_log_probability": -0.245,
+      "no_speech_probability": 0.141
     },
     {
-      "start": 383.44,
-      "end": 389.44,
-      "text": "For the time that flies, for the child who cries",
-      "average_log_probability": -0.401,
-      "no_speech_probability": 0.28
+      "start": 356.0,
+      "end": 362.0,
+      "text": "Ring them bells for the blind and the dead",
+      "average_log_probability": -0.245,
+      "no_speech_probability": 0.141
     },
     {
-      "start": 389.44,
-      "end": 393.44,
-      "text": "When our innocence dies",
-      "average_log_probability": -0.401,
-      "no_speech_probability": 0.28
+      "start": 362.0,
+      "end": 368.0,
+      "text": "Ring them bells for those of us who aren't left",
+      "average_log_probability": -0.196,
+      "no_speech_probability": 0.567
     },
     {
-      "start": 436.44,
-      "end": 461.44,
-      "text": "Remember, St. Catherine, from the top of the room",
-      "average_log_probability": -0.65,
-      "no_speech_probability": 0.328
+      "start": 368.0,
+      "end": 374.0,
+      "text": "Ring them bells for the chosen few",
+      "average_log_probability": -0.196,
+      "no_speech_probability": 0.567
     },
     {
-      "start": 461.44,
-      "end": 467.44,
-      "text": "Bring them bells from the fortress for the lilies that bloom",
-      "average_log_probability": -0.386,
-      "no_speech_probability": 0.049
+      "start": 374.0,
+      "end": 381.0,
+      "text": "Who will judge the many when the game is through",
+      "average_log_probability": -0.196,
+      "no_speech_probability": 0.567
     },
     {
-      "start": 467.44,
-      "end": 473.44,
-      "text": "For the land's alone and the fighting's strong",
-      "average_log_probability": -0.386,
-      "no_speech_probability": 0.049
+      "start": 381.0,
+      "end": 387.0,
+      "text": "Ring them bells for the time that flies",
+      "average_log_probability": -0.196,
+      "no_speech_probability": 0.567
     },
     {
-      "start": 473.44,
-      "end": 479.44,
-      "text": "And they're breaking down the distance we ride",
-      "average_log_probability": -0.386,
-      "no_speech_probability": 0.049
+      "start": 387.0,
+      "end": 393.0,
+      "text": "for the child who cries when our innocence has died",
+      "average_log_probability": -0.678,
+      "no_speech_probability": 0.16
     },
     {
-      "start": 479.44,
-      "end": 500.16,
-      "text": "The breaking down the distance between right there and home.",
-      "average_log_probability": -0.71,
-      "no_speech_probability": 0.362
+      "start": 417.0,
+      "end": 419.0,
+      "text": "You",
+      "average_log_probability": -0.694,
+      "no_speech_probability": 0.912
+    },
+    {
+      "start": 447.0,
+      "end": 461.0,
+      "text": "Ring them bells, say Catherine, from the top of the room.",
+      "average_log_probability": -0.318,
+      "no_speech_probability": 0.51
+    },
+    {
+      "start": 461.0,
+      "end": 467.0,
+      "text": "Ring them bells from the fortress for the lilies that bloom.",
+      "average_log_probability": -0.318,
+      "no_speech_probability": 0.51
+    },
+    {
+      "start": 467.0,
+      "end": 473.0,
+      "text": "For the lines are long and the fighting's strong.",
+      "average_log_probability": -0.318,
+      "no_speech_probability": 0.51
+    },
+    {
+      "start": 473.0,
+      "end": 479.0,
+      "text": "And they're breaking down the distance between right and wrong.",
+      "average_log_probability": -0.299,
+      "no_speech_probability": 0.239
+    },
+    {
+      "start": 485.0,
+      "end": 493.0,
+      "text": "They're breaking down the distance between right and wrong.",
+      "average_log_probability": -0.299,
+      "no_speech_probability": 0.239
+    },
+    {
+      "start": 503.0,
+      "end": 505.06,
+      "text": "you",
+      "average_log_probability": -0.717,
+      "no_speech_probability": 0.807
     }
   ]
 }
