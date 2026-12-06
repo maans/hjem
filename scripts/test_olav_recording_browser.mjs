@@ -159,7 +159,7 @@ try {
   // there is no take selector and no old 3:39–4:15 break.
   const takeResult={count:media.takes.length,
    selectorHidden:!!target.querySelector('.huwabc-mini-recording-take-label[hidden]'),
-   homeAudio:wiki.getTiddler('Olavs repertoire – Start').fields.text.includes('ring-them-bells-take2.mp3'),
+   homeAudio:wiki.getTiddler('Olavs repertoire – Start').fields.text.includes('https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3'),
    firstCue:media.lyrics.length?media.lyrics[0].start:null,
    lastCue:media.lyrics.length?media.lyrics[media.lyrics.length-1].end:null};
   // Simulate human taps on an audio clock with a score that revisits written bars.
@@ -370,8 +370,9 @@ try {
   player.destroy();host.remove();if(sidecar)wiki.deleteTiddler(recording.syncTitle(title));
   return result;
  });
- assert.equal(state.src,'./media/ring-them-bells-take2.mp3?cut=20261206-01');
- assert.ok(state.audioSrc.includes('/wiki/olav/media/ring-them-bells-take2.mp3'),state.audioSrc);
+ const expectedAudioUrl='https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01';
+ assert.equal(state.src,expectedAudioUrl,'downloaded HTML must point to HTTPS-hosted audio');
+ assert.equal(state.audioSrc,expectedAudioUrl,'local file:// view must not resolve audio relative to its download folder');
  assert.ok(state.lyrics>=20,'timestamped transcript must be embedded');
  assert.equal(state.actualButtons,state.lyrics);
  assert.equal(state.promptHallucination,false);
