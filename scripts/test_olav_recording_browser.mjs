@@ -18,11 +18,18 @@ try {
   const html=$tw.wiki.renderTiddler('text/html','Olavs repertoire – Start');
   const holder=document.createElement('div');holder.innerHTML=html;
   const link=holder.querySelector('a[download="Olavs-repertoire.html"]');
-  return link?{url:link.href,label:link.textContent.trim(),file:link.getAttribute('download')}:null;
+  const zip=holder.querySelector('a[download="Olavs-repertoire-med-lyd.zip"]');
+  return link?{url:link.href,label:link.textContent.trim(),file:link.getAttribute('download'),
+   zipUrl:zip&&zip.href,zipFile:zip&&zip.getAttribute('download'),
+   homeAudioSources:Array.from(holder.querySelectorAll('audio source'),s=>s.getAttribute('src'))}:null;
  });
  assert.ok(downloadLink,'front page must offer a downloadable single-file TiddlyWiki');
  assert.equal(downloadLink.url,'https://xn--mns-ula.dk/wiki/olav/index.html');
  assert.equal(downloadLink.file,'Olavs-repertoire.html');
+ assert.equal(downloadLink.zipUrl,'https://xn--mns-ula.dk/wiki/olav/olavs-repertoire-med-lyd.zip');
+ assert.equal(downloadLink.zipFile,'Olavs-repertoire-med-lyd.zip');
+ assert.deepEqual(downloadLink.homeAudioSources,['./ring-them-bells-take2.mp3',
+  'https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01']);
  // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
  // The three choices must be built by the exact book-widget menu in the screenshot.
  const songViewMenu=await page.evaluate(()=>{
@@ -343,7 +350,8 @@ try {
 
   mixer.destroy();mixerHost.remove();
   const output={src:media.src,lyrics:media.lyrics.length,actualButtons:lyricButtons.length,
-   audioSrc:audio.src,barControls:target.querySelectorAll('.huwabc-mini-recording-bar option').length,
+   audioSrc:audio.src,audioSources:Array.from(audio.querySelectorAll('source'),s=>s.getAttribute('src')),
+   barControls:target.querySelectorAll('.huwabc-mini-recording-bar option').length,
    promptHallucination:names.some(text=>text.includes('Do not invent words in instrumental passages')),
    title:raw.title,
    safeCueFollow:module.measureAtTime([],45),
@@ -381,7 +389,9 @@ try {
  });
  const expectedAudioUrl='https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01';
  assert.equal(state.src,expectedAudioUrl,'downloaded HTML must point to HTTPS-hosted audio');
- assert.equal(state.audioSrc,expectedAudioUrl,'local file:// view must not resolve audio relative to its download folder');
+ assert.deepEqual(state.audioSources,['./ring-them-bells-take2.mp3',expectedAudioUrl],
+  'downloaded wiki must try sibling audio then HTTPS');
+ assert.equal(state.audioSrc,'','file:// source selection must use ordered source elements');
  assert.ok(state.lyrics>=20,'timestamped transcript must be embedded');
  assert.equal(state.actualButtons,state.lyrics);
  assert.equal(state.promptHallucination,false);
