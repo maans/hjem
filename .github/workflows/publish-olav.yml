@@ -6,7 +6,7 @@ on:
       - 'wiki/olav/source/**'
       - 'wiki/olav/media/parts/**'
       - 'scripts/build_olav.mjs'
-      - 'scripts/package_olav.py'
+      - 'scripts/olav_zip_browser.js'
       - 'scripts/test_olav_recording_browser.mjs'
       - 'scripts/test_olav_portable.mjs'
       - '.github/workflows/publish-olav.yml'
@@ -43,8 +43,6 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Extract second MP3 take and assemble Forge Repertoire wiki
         run: node scripts/build_olav.mjs
-      - name: Assemble portable ZIP with sibling audio files
-        run: python3 scripts/package_olav.py
       - name: Install browser smoke runner
         run: npm install --prefix /tmp/olav-browser --no-save --no-package-lock playwright-core@1.56.1
       - name: Verify take 2, actual player, and re-based lyrics in Chromium
@@ -52,7 +50,7 @@ jobs:
           PLAYWRIGHT_MODULE: /tmp/olav-browser/node_modules/playwright-core
           CHROME_BIN: /usr/bin/google-chrome
         run: node scripts/test_olav_recording_browser.mjs
-      - name: Verify ZIP and HTTPS fallback in Chromium
+      - name: Verify click-time ZIP, live edits and audio contents in Chromium
         env:
           PLAYWRIGHT_MODULE: /tmp/olav-browser/node_modules/playwright-core
           CHROME_BIN: /usr/bin/google-chrome
@@ -60,7 +58,6 @@ jobs:
       - name: Validate published media and HTML
         run: |
           test -s wiki/olav/index.html
-          test -s wiki/olav/olavs-repertoire-med-lyd.zip
           test -s wiki/olav/media/ring-them-bells.mp3
           test -s wiki/olav/media/ring-them-bells-take2.mp3
           sha256sum wiki/olav/media/ring-them-bells.mp3

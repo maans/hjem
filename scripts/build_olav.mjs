@@ -126,6 +126,18 @@ if(fs.existsSync(transcriptPath)){
 }
 const combined=new Map(loaded.tiddlers.map(t=>[t.title,t]));
 for(const t of custom)combined.set(t.title,t);
+// Ship a proven JSZip (3.10.2) and a click-time exporter inside the editable
+// wiki. Neither the ZIP nor the user's HTML snapshot is built on GitHub.
+combined.set("$:/olav/vendor/jszip.js",{
+ title:"$:/olav/vendor/jszip.js",type:"application/javascript",
+ "module-type":"library",
+ text:fs.readFileSync(path.join(forge,"plugins/instantwiki/vendor/jszip.js"),"utf8")
+});
+combined.set("$:/olav/zip-browser.js",{
+ title:"$:/olav/zip-browser.js",type:"application/javascript",
+ "module-type":"startup",
+ text:fs.readFileSync(path.join(root,"scripts/olav_zip_browser.js"),"utf8")
+});
 const core=fs.readFileSync(path.join(forge,'core/empty.html'),'utf8');
 const html=assembleHtml(core,[...combined.values()]);
 if(!html.includes('Ring Them Bells')||!html.includes('ring-them-bells-take2.mp3')||html.length<3000000)

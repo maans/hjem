@@ -14,21 +14,19 @@ try {
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
  await page.waitForSelector('.huwrep-book-song-view',{state:'attached',timeout:30000});
- const downloadLink=await page.evaluate(()=>{
+ const downloadControls=await page.evaluate(()=>{
   const html=$tw.wiki.renderTiddler('text/html','Olavs repertoire – Start');
   const holder=document.createElement('div');holder.innerHTML=html;
-  const link=holder.querySelector('a[download="Olavs-repertoire.html"]');
-  const zip=holder.querySelector('a[download="Olavs-repertoire-med-lyd.zip"]');
-  return link?{url:link.href,label:link.textContent.trim(),file:link.getAttribute('download'),
-   zipUrl:zip&&zip.href,zipFile:zip&&zip.getAttribute('download'),
-   homeAudioSources:Array.from(holder.querySelectorAll('audio source'),s=>s.getAttribute('src'))}:null;
+  const zip=holder.querySelector('button[data-olav-download="zip"]');
+  const plain=holder.querySelector('button[data-olav-download="html"]');
+  return {zip:!!zip,plain:!!plain,updates:html.includes('de aktuelle lydfiler'),
+    status:!!holder.querySelector('[data-olav-download-status]'),
+    homeAudioSources:Array.from(holder.querySelectorAll('audio source'),s=>s.getAttribute('src'))};
  });
- assert.ok(downloadLink,'front page must offer a downloadable single-file TiddlyWiki');
- assert.equal(downloadLink.url,'https://xn--mns-ula.dk/wiki/olav/index.html');
- assert.equal(downloadLink.file,'Olavs-repertoire.html');
- assert.equal(downloadLink.zipUrl,'https://xn--mns-ula.dk/wiki/olav/olavs-repertoire-med-lyd.zip');
- assert.equal(downloadLink.zipFile,'Olavs-repertoire-med-lyd.zip');
- assert.deepEqual(downloadLink.homeAudioSources,['./ring-them-bells-take2.mp3',
+ assert.ok(downloadControls.zip&&downloadControls.plain&&downloadControls.status,
+  'homepage must export the live wiki and audio at click time');
+ assert.ok(downloadControls.updates,'homepage must explain live ZIP export');
+ assert.deepEqual(downloadControls.homeAudioSources,['./ring-them-bells-take2.mp3',
   'https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01']);
  // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
  // The three choices must be built by the exact book-widget menu in the screenshot.
