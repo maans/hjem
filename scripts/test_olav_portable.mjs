@@ -57,5 +57,53 @@ try{
  assert.ok(result.preservedAudioSrc&&result.containsCore);
  assert.equal(result.recordingSize,fs.statSync(path.join(media,'ring-them-bells-take2.mp3')).size);
  assert.ok(result.archiveBytes>10000000,'ZIP unexpectedly small: '+result.archiveBytes);
+
+// A homepage on the live HTTPS site must use the hosted media, not a
+// missing sibling MP3. The same exported HTML uses local audio from ZIP.
+async function homeAudioCheck(pageUrl,filesPresent,allowOnline){
+ const probe=await browser.newPage({viewport:{width:980,height:720}});
+ try{
+  if(pageUrl.startsWith('https:')){
+   await probe.route('https://xn--mns-ula.dk/wiki/olav/index.html*',r=>
+    r.fulfill({path:path.join(root,'wiki/olav/index.html'),contentType:'text/html'}));
+  }
+  await probe.route('https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3*',r=>
+   allowOnline?r.fulfill({path:path.join(media,'ring-them-bells-take2.mp3'),contentType:'audio/mpeg'}):r.abort());
+  await probe.goto(pageUrl+'#Olavs%20repertoire%20%E2%80%93%20Start',{waitUntil:'domcontentloaded'});
+  await probe.waitForSelector('audio[data-olav-home-audio][data-olav-audio-ready="yes"]',{timeout:30000});
+  const initial=await probe.locator('audio[data-olav-home-audio]').evaluate(el=>({
+    mode:el.getAttribute('data-olav-audio-source'),url:el.getAttribute('src')}));
+  const mode=pageUrl.startsWith('https:')?'online':filesPresent?'local':'online-fallback';
+  await probe.waitForFunction(expected=>{
+    const a=document.querySelector('audio[data-olav-home-audio]');
+    return a&&a.getAttribute('data-olav-audio-source')===expected;
+  },mode,{timeout:30000});
+  await probe.locator('audio[data-olav-home-audio]').evaluate(el=>el.load());
+  await probe.waitForFunction(()=>{
+    const a=document.querySelector('audio[data-olav-home-audio]');
+    return a&&Number.isFinite(a.duration)&&a.duration>200;
+  },{timeout:30000});
+  const result=await probe.locator('audio[data-olav-home-audio]').evaluate(a=>({
+    source:a.getAttribute('data-olav-audio-source'),src:a.getAttribute('src'),
+    currentSrc:a.currentSrc,duration:a.duration,networkState:a.networkState}));
+  assert.equal(result.source,mode);
+  if(filesPresent)assert.ok(result.currentSrc.startsWith('file:'),'ZIP should use sibling audio');
+  else assert.ok(result.currentSrc.startsWith('https:'),'Online and fallback audio must use HTTPS');
+  return {initial,...result};
+ }finally{await probe.close();}
+}
+const temp=fs.mkdtempSync(path.join(root,'wiki/olav','.olav-home-test-'));
+try{
+ const fileWithLocal=path.join(temp,'Olavs-repertoire.html');
+ fs.copyFileSync(path.join(root,'wiki/olav/index.html'),fileWithLocal);
+ fs.copyFileSync(path.join(media,'ring-them-bells-take2.mp3'),path.join(temp,'ring-them-bells-take2.mp3'));
+ const local=await homeAudioCheck(pathToFileURL(fileWithLocal).href,true,false);
+ const online=await homeAudioCheck('https://xn--mns-ula.dk/wiki/olav/index.html',false,true);
+ fs.unlinkSync(path.join(temp,'ring-them-bells-take2.mp3'));
+ const fallback=await homeAudioCheck(pathToFileURL(fileWithLocal).href,false,true);
+ assert.equal(online.initial.mode,'online','website must not try the nonexistent sibling file');
+ console.log('Olav homepage audio verified:',{online,local,fallback});
+}finally{fs.rmSync(temp,{recursive:true,force:true});}
+
  console.log('Olav click-time ZIP with current in-browser tiddlers + current GitHub audio verified:',result);
 }finally{await browser.close();}
