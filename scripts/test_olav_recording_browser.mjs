@@ -14,6 +14,15 @@ try {
  await page.goto(file,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells')&&$tw.modules,{timeout:30000});
  await page.waitForSelector('.huwrep-book-song-view',{state:'attached',timeout:30000});
+ const downloadLink=await page.evaluate(()=>{
+  const html=$tw.wiki.renderTiddler('text/html','Olavs repertoire – Start');
+  const holder=document.createElement('div');holder.innerHTML=html;
+  const link=holder.querySelector('a[download="Olavs-repertoire.html"]');
+  return link?{url:link.href,label:link.textContent.trim(),file:link.getAttribute('download')}:null;
+ });
+ assert.ok(downloadLink,'front page must offer a downloadable single-file TiddlyWiki');
+ assert.equal(downloadLink.url,'https://xn--mns-ula.dk/wiki/olav/index.html');
+ assert.equal(downloadLink.file,'Olavs-repertoire.html');
  // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
  // The three choices must be built by the exact book-widget menu in the screenshot.
  const songViewMenu=await page.evaluate(()=>{
