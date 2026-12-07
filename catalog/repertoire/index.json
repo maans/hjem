@@ -6871,7 +6871,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:9756ee79-a531b041-1233",
+          "id": "arrangement:f0d03e14-fc5c32ba-1234",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -6882,7 +6882,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#%C3%85lidhems%20h%C3%B6jder%203%20stemmer",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/4f2dc71b740b275f64bd8924cf6100831310df88a3b51d5b7b7e98324befbaf6.json"
+          "abcPath": "abc/2f9245a757191baa1a7a3463d9fb44ac4dad486a2b86040d574922cee312e2c3.json"
         }
       ]
     }
@@ -6911,7 +6911,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "683bc9dce2f983c64d2f6b4879031a72a724b6da4452bd1d79a7519d6a3d603f"
+      "sha256": "0c2be6f00d3f786d0464d80a8543ce29cdf5b92fea095c27d95ef7cd4cf46dcb"
     },
     {
       "name": "Akustisk Elektrisk",
