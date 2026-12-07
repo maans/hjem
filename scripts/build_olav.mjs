@@ -61,6 +61,14 @@ const localFetch=async url=>{
 const loaded=await loadEdition('https://local.invalid/forge/editions/repertoire/manifest.json',localFetch);
 const custom=JSON.parse(fs.readFileSync(path.join(target,'source/tiddlers.json'),'utf8'));
 const buckets=custom.find(t=>t.title==='Buckets of Rain');
+const completeBucketsText=custom.find(t=>t.title==='Buckets of Rain – Sangtekst (lyttekladde)');
+const bucketsLineList=JSON.parse(buckets&&buckets['repertoire-lyrics-draft']||'[]');
+if(!completeBucketsText||bucketsLineList.length!==29||
+   !bucketsLineList.every(line=>typeof line==='string'&&line.trim())||
+   completeBucketsText.text.replace(/\n\n/g,'\n').trim()!==bucketsLineList.join('\n')||
+   !completeBucketsText.text.startsWith('Buckets of rain\n')||
+   !completeBucketsText.text.trim().endsWith("Honey baby, can't you tell?"))
+ throw Error('Buckets of Rain: the full 5-verse user-supplied lyric text is missing or inconsistent');
 const updatedBucketsAbc=fs.readFileSync(path.join(target,'source/buckets-of-rain.abc'),'utf8');
 const bucketsChords=[...updatedBucketsAbc.matchAll(/"([^"]+)"(?=z)/g)].map(m=>m[1]);
 if(!updatedBucketsAbc.includes('K:G')||bucketsChords.includes('C9')||
