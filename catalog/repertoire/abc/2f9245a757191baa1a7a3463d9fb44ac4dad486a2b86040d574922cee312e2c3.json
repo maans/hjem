@@ -1,0 +1,15 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "X:1\nT:Ålidhems höjder 3 stemmer\nC:Erik Peterzén, Umeå\nM:4/4\nL:1/8\nQ:1/4=140\n%%score {1 | 2}\nV:1 name=\"Piano\" clef=treble\nV:2 clef=treble\nK:Gm\nV:1\n%%MIDI program 0\n[P:A] |:z8 | GDGA B2 A2 | c2 B2 A2 G2 | ^F2 FD F2 d2 |\ne2 d2 c2 B2 | [1 G3/2 B/ GE D3 D | =E2 E2 ^CEAE | A2 A2 D^F D2 :|\n[2 G3/2 B/ GF E2 E2 | G3/2 B/ GD D2 D^F | G2 D2 G2 z2 |: [P:B] z8 |\nz8 | F2 F2 f3 f | =e2 e2 d2 d2 | e2 e2 e3 e |\ned e2 cA F2 | [1 G2 BGAG F2 | B2 F2 B2 z2 :| [2 G2 BG F2 AF |\nD^F G2 G4 |\nV:2\n%%MIDI program 0\n|:\"Gm\"GDGA B2 BA | G2 Bd\"F7\" g2 f2 | \"Bb\"e2 d2 c2 B2 | \"D7\"A3/2 d/ A^F D3 D |\n\"Cm\"[CE]2 [C-E][CD] C-[CD][C-E][CF] | [1\"Gm\"D2 D2 [D-G][D^F][D-G][D^G] | \"A7\"[=E-A][EB][E-A][E^G] [EA][A^c][c=e][Ac] | \"D7\"[^Fd]2 [Fd][Ge] [Fd][Ec][GB][FA] :|\n[2\"Gm\"D2 [DG]2\"Eb7\" [EB]2 [_D-G][DA] | \"Gm\"[DB]2 [DB][DG]\"D7\" [DA]2 [D-A][D^F] | \"Gm\"G2 G2 G2 z2 |: \"Gm\"G2 G2 [Bg]3 [Bg] |\n\"F7\"[Af][Bg][Af][Ge]\"Bb\" [Fd]2\"F7\" [ce]2 | \"Bb\"[Bd]2 [Bd]2 [db]3 [db] | \"A7\"[^ca][db][ca][Bg]\"D7\" [A^f][^F-d][F-=c][Fd] | \"Cm\"[Ge]2 [G-e][Gd] [Gc]2 [G-A][GB] |\n\"F7\"[Ec]2 [Ec][DB] [C-A][CF][F-A][FB] | [1\"C7\"[=Ec]3/2 [Fd]/ [E-c][EB]\"F7\" [FA][CF][FA][_Ec] | \"Bb\"[D-B]2 [DB]2\"D7#5\" [^FB]2 z2 :| [2\"C7\"[=E-c]3/2 [Ed]/ [E-c][EB]\"F7\" [F-A]3/2 [FB]/ [F-A][FG] |\n\"D7\"[D-^F]2 [DG]2\"Gm\" G4 |\n",
+  "text": "<$huwiki-abc/>",
+  "huwiki-import-format": "mscx",
+  "huwiki-import-staves": "1:0,2:0",
+  "huwiki-import-original-instruments": "Piano",
+  "huwiki-import-range": "1-21",
+  "abc-bars-per-line": "4",
+  "abc-parts-new-line": "no"
+}
