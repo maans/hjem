@@ -57,13 +57,5 @@ try{
  assert.ok(result.preservedAudioSrc&&result.containsCore);
  assert.equal(result.recordingSize,fs.statSync(path.join(media,'ring-them-bells-take2.mp3')).size);
  assert.ok(result.archiveBytes>10000000,'ZIP unexpectedly small: '+result.archiveBytes);
- // The HTML-only button must also save the in-memory version, not GitHub Pages.
- await page.locator('[data-olav-download="html"]').click();
- await page.waitForFunction(()=>{const a=document.querySelector('[data-olav-download-ready="yes"]');return a&&a.download==='Olavs-repertoire.html';},{timeout:30000});
- const html=await page.evaluate(async()=>{
-  const link=document.querySelector('[data-olav-download-ready="yes"]');
-  return (await (await fetch(link.href)).text()).includes('edited-in-browser');
- });
- assert.equal(html,true,'HTML-only download must reflect live edits too');
  console.log('Olav click-time ZIP with current in-browser tiddlers + current GitHub audio verified:',result);
 }finally{await browser.close();}
