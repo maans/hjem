@@ -1,14 +1,14 @@
 X:1
 T:Buckets of Rain
 C:Bob Dylan
-N:Arbejdsudgave baseret på brugerens optagelse fra 6. december 2026.
-N:Anslået G og ca. 92 BPM; verificér takt- og akkordplacering mod indspilningen.
-N:Grundfiguren transponerer en kendt originaludgaves E/A9/B-harmonik til G/C9/D.
+N:Referencebecifring efter Dylans original, transponeret fra E til Olavs G-dur.
+N:Cadd9 er en add9-farvning (ikke C9 med Bb); nedgang D-C-Bm-Am-G er et sangbogsalternativ til de åbne guitarvoicings.
+N:Olavs cover: 92 BPM, taktlængder og harmoniske variationer er endnu ikke verificeret.
 M:4/4
 L:1/4
 Q:1/4=92
 K:G
-P:Grundfigur (foreløbig)
-"G"z4 | "C9"z2 "G"z2 | "G"z4 | "C9"z2 "G"z2 |
-"C"z4 | "C"z4 | "G"z2 "Gsus4"z2 | "G"z4 |
-"D"z2 "C"z2 | "G"z2 "C9"z2 | "G"z2 "Gsus4"z2 | "G"z4 ||
+P:Vers og mellemspil (foreløbige skift)
+"G"z4 | "Cadd9"z2 "G"z2 | "G"z4 | "Cadd9"z2 "G"z2 |
+"C"z4 | "C"z4 | "G"z2 "Gsus4"z "G"z | "G"z4 |
+"D"z2 "C"z2 | "Bm"z2 "Am"z2 | "G"z2 "Gsus4"z "G"z | "G"z4 ||

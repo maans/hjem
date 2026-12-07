@@ -61,6 +61,13 @@ const localFetch=async url=>{
 const loaded=await loadEdition('https://local.invalid/forge/editions/repertoire/manifest.json',localFetch);
 const custom=JSON.parse(fs.readFileSync(path.join(target,'source/tiddlers.json'),'utf8'));
 const buckets=custom.find(t=>t.title==='Buckets of Rain');
+const updatedBucketsAbc=fs.readFileSync(path.join(target,'source/buckets-of-rain.abc'),'utf8');
+const bucketsChords=[...updatedBucketsAbc.matchAll(/"([^"]+)"(?=z)/g)].map(m=>m[1]);
+if(!updatedBucketsAbc.includes('K:G')||bucketsChords.includes('C9')||
+   !bucketsChords.includes('Cadd9')||!bucketsChords.join(' ').includes('D C Bm Am G')||
+   !buckets||buckets['abc-source']!==updatedBucketsAbc)
+ throw Error('Buckets of Rain: G-dur source chord chart is outdated or missing descent');
+
 if(!buckets||!buckets['repertoire-lyrics-draft']||
    JSON.parse(buckets['repertoire-lyrics-draft']).length<3||
    !String(buckets.text||'').includes('olav-lyrics-draft'))
