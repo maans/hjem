@@ -6844,18 +6844,18 @@
       ],
       "variants": [
         {
-          "id": "arrangement:c4a66d3-2831f0c5-523",
+          "id": "arrangement:3cf9f45b-7f6913c7-1223",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
           "key": "Gm",
-          "meter": "2/2",
+          "meter": "4/4",
           "composer": "Erik Peterzén, Umeå",
           "sourceTitle": "Ålidhems höjder",
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#%C3%85lidhems%20h%C3%B6jder",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/f43e5363cd41cf4de37bbd4c97f047c58ff3d61a7b22012e2c89ab4eaa391f88.json"
+          "abcPath": "abc/801bbdbb6b5ecc121ed7aedf7da0524537aff1a2637ef922daff9a9121373188.json"
         }
       ]
     },
@@ -6911,7 +6911,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "82c086583fe871eb8c6d74110b01ae6eeeaf89d25e194e10c28d759dfe0170b9"
+      "sha256": "50fe828352d8bc1f807f96c8af966c60c561ef13572311bb502a68d91dab8e9c"
     },
     {
       "name": "Akustisk Elektrisk",
