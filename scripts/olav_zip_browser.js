@@ -115,21 +115,61 @@ function setUpHomeAudio(audio){
   if(!online)return;
   audio.setAttribute("data-olav-audio-ready","yes");
   var isLocal=window.location.protocol==="file:"&&!!local;
-  audio.addEventListener("error",function(){
-    if(!isLocal)return;
-    isLocal=false;
-    audio.setAttribute("data-olav-audio-source","online-fallback");
-    var wasPlaying=!audio.paused;
-    audio.src=online;
-    audio.load();
-    if(wasPlaying){
-      var attempt=audio.play();
-      if(attempt&&attempt.catch)attempt.catch(function(){});
+  var remoteBackup="https://raw.githubusercontent.com/maans/hjem/main/wiki/olav/media/ring-them-bells-take2.mp3";
+  var candidates=isLocal?[{url:local,mode:"local"},{url:online,mode:"online-fallback"},{url:remoteBackup,mode:"github-fallback"}]:
+    [{url:online,mode:"online"},{url:remoteBackup,mode:"github-fallback"}];
+  var sourceIndex=0;
+  var playButton=document.createElement("button");
+  playButton.type="button";
+  playButton.className="olav-link olav-audio-play";
+  playButton.setAttribute("data-olav-play","ring-them-bells");
+  playButton.textContent="▶ Afspil optagelsen";
+  var message=document.createElement("span");
+  message.className="olav-note olav-audio-status";
+  message.setAttribute("role","status");
+  message.setAttribute("aria-live","polite");
+  message.style.marginLeft=".6em";
+  audio.parentNode.insertBefore(playButton,audio);
+  audio.parentNode.insertBefore(message,audio);
+  function source(index){
+    sourceIndex=index;
+    audio.setAttribute("data-olav-audio-source",candidates[index].mode);
+    if(audio.getAttribute("src")!==candidates[index].url)audio.src=candidates[index].url;
+  }
+  async function play(){
+    message.textContent="";
+    try{
+      if(audio.error&&sourceIndex+1<candidates.length)source(sourceIndex+1);
+      await audio.play();
+    }catch(error){
+      // Try the same published MP3 from GitHub if the hosting endpoint is unavailable.
+      if(sourceIndex+1<candidates.length){
+        source(sourceIndex+1);
+        try{await audio.play();return;}catch(fallbackError){error=fallbackError;}
+      }
+      message.textContent="Kunne ikke afspille lydfilen. Brug linket ‘Åbn optagelsen direkte’ nedenfor.";
+      if(typeof console!=="undefined")console.warn("Olav home audio",error);
     }
+  }
+  playButton.addEventListener("click",function(event){
+    event.preventDefault();
+    event.stopPropagation();
+    if(audio.paused)play();else audio.pause();
   });
-  audio.setAttribute("data-olav-audio-source",isLocal?"local":"online");
-  var preferred=isLocal?local:online;
-  if(audio.getAttribute("src")!==preferred)audio.src=preferred;
+  audio.addEventListener("play",function(){playButton.textContent="Ⅱ Pause optagelsen";message.textContent="";});
+  audio.addEventListener("pause",function(){playButton.textContent="▶ Afspil optagelsen";});
+  audio.addEventListener("ended",function(){playButton.textContent="▶ Afspil optagelsen";});
+  audio.addEventListener("error",function(){
+    if(sourceIndex+1>=candidates.length){
+      message.textContent="Lydfilen kunne ikke indlæses. Prøv det direkte link nedenfor.";
+      return;
+    }
+    var shouldContinue=!audio.paused;
+    source(sourceIndex+1);
+    audio.load();
+    if(shouldContinue)play();
+  });
+  source(0);
 }
 function scanHomeAudio(node){
   if(!node)return;
