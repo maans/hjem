@@ -1,69 +1,69 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import {spawnSync} from 'node:child_process';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
-
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'/tmp/olav-browser/node_modules/playwright-core');
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'olav-portable-'));
-const archive=path.join(root,'wiki/olav/olavs-repertoire-med-lyd.zip');
-const expectedRemote='https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01';
-const unzip=spawnSync('unzip',['-q',archive,'-d',tmp],{encoding:'utf8'});
-assert.equal(unzip.status,0,'ZIP extraction failed: '+unzip.stderr);
-const audioFile=path.join(tmp,'ring-them-bells-take2.mp3');
-const htmlFile=path.join(tmp,'Olavs-repertoire.html');
-assert.ok(fs.statSync(audioFile).size>4000000,'ZIP must include playable MP3 beside HTML');
-assert.ok(fs.statSync(path.join(tmp,'ring-them-bells.mp3')).size>10000000,'ZIP must include the original audio');
-assert.ok(fs.statSync(htmlFile).size>3000000,'ZIP must include the complete HTML wiki');
+const media=path.join(root,'wiki/olav/media');
+const audioFiles=fs.readdirSync(media).filter(n=>/\.(?:mp3|m4a|aac|ogg|oga|wav|flac)$/i.test(n)).sort();
+assert.ok(audioFiles.length>=2,'source must contain both existing recordings');
 const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',
  headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files']});
-
-async function check(html,allowInternet){
- const page=await browser.newPage({viewport:{width:960,height:640}});
- try{
-  await page.route('https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3*',
-   route=>allowInternet?route.fulfill({path:audioFile,contentType:'audio/mpeg'}):route.abort());
-  await page.goto(pathToFileURL(html).href+'#Ring%20Them%20Bells',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.modules&&$tw.wiki.getTiddler('Ring Them Bells'),{timeout:30000});
-  return await page.evaluate(async()=>{
-   const api=$tw.modules.execute('$:/plugins/huwiki/abc/mini-recording.js');
-   const host=document.createElement('div');document.body.appendChild(host);
-   const player=api.mount(host,{wiki:$tw.wiki,title:'Ring Them Bells',getMeasureCount:()=>20});
-   try{
-    const audio=host.querySelector('audio');
-    const sources=Array.from(audio.querySelectorAll('source'),x=>x.getAttribute('src'));
-    await new Promise((resolve,reject)=>{
-     const timeout=setTimeout(()=>reject(Error('Media metadata did not load')),15000);
-     audio.addEventListener('loadedmetadata',()=>{clearTimeout(timeout);resolve();},{once:true});
-     audio.addEventListener('error',()=>{clearTimeout(timeout);reject(Error('Audio playback source failed'));},{once:true});
-     audio.load();
-    });
-    return {sources,currentSrc:audio.currentSrc,duration:audio.duration,
-     cues:api.recording($tw.wiki,'Ring Them Bells').sync.length};
-   }finally{player.destroy();host.remove();}
-  });
- }finally{await page.close();}
-}
 try{
- const local=await check(htmlFile,false);
- assert.deepEqual(local.sources,['./ring-them-bells-take2.mp3',expectedRemote]);
- assert.ok(local.currentSrc.startsWith('file:')&&local.currentSrc.endsWith('/ring-them-bells-take2.mp3'),
-  'ZIP playback should use the sibling MP3 without internet: '+JSON.stringify(local));
- assert.ok(local.duration>200&&local.duration<260,'wrong length of local recording');
- assert.equal(local.cues,256,'portable wiki must retain all T/Y markers');
-
- const noAudio=path.join(tmp,'html-only');fs.mkdirSync(noAudio);
- const bareHtml=path.join(noAudio,'Olavs-repertoire.html');fs.copyFileSync(htmlFile,bareHtml);
- const remote=await check(bareHtml,true);
- assert.deepEqual(remote.sources,['./ring-them-bells-take2.mp3',expectedRemote]);
- assert.equal(remote.currentSrc,expectedRemote,'HTML-only wiki must fall back to the online recording');
- assert.ok(remote.duration>200&&remote.duration<260,'wrong length of HTTPS recording');
- console.log('Olav ZIP local playback + HTML-only remote fallback verified',local,remote);
-}finally{
- await browser.close();
- fs.rmSync(tmp,{recursive:true,force:true});
-}
+ const page=await browser.newPage({viewport:{width:1024,height:768},acceptDownloads:true});
+ const api=/^https:\/\/api\.github\.com\/repos\/maans\/hjem\/contents\/wiki\/olav\/media/;
+ await page.route(api,route=>route.fulfill({
+  status:200,contentType:'application/json',
+  headers:{'access-control-allow-origin':'*'},
+  body:JSON.stringify(audioFiles.map(name=>({name,type:'file',size:fs.statSync(path.join(media,name)).size})))
+ }));
+ await page.route(/^https:\/\/raw\.githubusercontent\.com\/maans\/hjem\/main\/wiki\/olav\/media\//,
+  route=>{
+   const name=decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop());
+   assert.ok(audioFiles.includes(name),'unexpected audio download '+name);
+   return route.fulfill({status:200,path:path.join(media,name),contentType:'audio/mpeg',
+    headers:{'access-control-allow-origin':'*'}});
+  });
+ await page.goto(pathToFileURL(path.join(root,'wiki/olav/index.html')).href+
+  '#Olavs%20repertoire%20%E2%80%93%20Start',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>window.$tw&&$tw.wiki&&$tw.wiki.getTiddler('Ring Them Bells'),{timeout:30000});
+ await page.waitForSelector('[data-olav-download="zip"]',{timeout:30000});
+ await page.evaluate(()=>{
+  const current=$tw.wiki.getTiddler('Ring Them Bells');
+  $tw.wiki.addTiddler(new $tw.Tiddler(current,{'olav-export-smoke-test':'edited-in-browser'}));
+  $tw.wiki.addTiddler(new $tw.Tiddler({title:'Min lokale ændring',text:'Denne tekst findes ikke på GitHub'}));
+ });
+ await page.locator('[data-olav-download="zip"]').click();
+ await page.waitForSelector('[data-olav-download-ready="yes"]',{timeout:120000});
+ const result=await page.evaluate(async()=>{
+  const link=document.querySelector('[data-olav-download-ready="yes"]');
+  const blob=await (await fetch(link.href)).blob();
+  const JSZip=$tw.modules.execute('$:/olav/vendor/jszip.js');
+  const archive=await JSZip.loadAsync(blob,{checkCRC32:true});
+  const names=Object.keys(archive.files).sort();
+  const saved=await archive.file('Olavs-repertoire.html').async('string');
+  const first=await archive.file('ring-them-bells-take2.mp3').async('uint8array');
+  return {name:link.download,names,archiveBytes:blob.size,
+   currentEdit:saved.includes('olav-export-smoke-test')&&saved.includes('edited-in-browser'),
+   newTiddler:saved.includes('Min lokale ændring')&&saved.includes('Denne tekst findes ikke på GitHub'),
+   preservedAudioSrc:saved.includes('ring-them-bells-take2.mp3'),
+   recordingSize:first.length,containsCore:saved.includes('tiddlywiki-tiddler-store')};
+ });
+ assert.equal(result.name,'Olavs-repertoire-med-lyd.zip');
+ assert.deepEqual(result.names,['Olavs-repertoire.html',...audioFiles].sort());
+ assert.ok(result.currentEdit&&result.newTiddler,'ZIP must contain unsynced in-browser changes, not GitHub HTML');
+ assert.ok(result.preservedAudioSrc&&result.containsCore);
+ assert.equal(result.recordingSize,fs.statSync(path.join(media,'ring-them-bells-take2.mp3')).size);
+ assert.ok(result.archiveBytes>10000000,'ZIP unexpectedly small: '+result.archiveBytes);
+ // The HTML-only button must also save the in-memory version, not GitHub Pages.
+ await page.locator('[data-olav-download="html"]').click();
+ await page.waitForFunction(()=>{const a=document.querySelector('[data-olav-download-ready="yes"]');return a&&a.download==='Olavs-repertoire.html';},{timeout:30000});
+ const html=await page.evaluate(async()=>{
+  const link=document.querySelector('[data-olav-download-ready="yes"]');
+  return (await (await fetch(link.href)).text()).includes('edited-in-browser');
+ });
+ assert.equal(html,true,'HTML-only download must reflect live edits too');
+ console.log('Olav click-time ZIP with current in-browser tiddlers + current GitHub audio verified:',result);
+}finally{await browser.close();}
