@@ -104,8 +104,53 @@ async function handleDownload(button){
   }
 }
 
+
+/* Choose media according to where this wiki is running.
+   A live website must never try a sibling file that does not exist there.
+   A downloaded single-file wiki tries local audio, then HTTPS. */
+function setUpHomeAudio(audio){
+  if(!audio||audio.getAttribute("data-olav-audio-ready")==="yes")return;
+  var online=audio.getAttribute("data-olav-online-src");
+  var local=audio.getAttribute("data-olav-local-src");
+  if(!online)return;
+  audio.setAttribute("data-olav-audio-ready","yes");
+  var isLocal=window.location.protocol==="file:"&&!!local;
+  audio.addEventListener("error",function(){
+    if(!isLocal)return;
+    isLocal=false;
+    audio.setAttribute("data-olav-audio-source","online-fallback");
+    var wasPlaying=!audio.paused;
+    audio.src=online;
+    audio.load();
+    if(wasPlaying){
+      var attempt=audio.play();
+      if(attempt&&attempt.catch)attempt.catch(function(){});
+    }
+  });
+  audio.setAttribute("data-olav-audio-source",isLocal?"local":"online");
+  var preferred=isLocal?local:online;
+  if(audio.getAttribute("src")!==preferred)audio.src=preferred;
+}
+function scanHomeAudio(node){
+  if(!node)return;
+  if(node.nodeType===1&&node.matches&&node.matches("audio[data-olav-home-audio]"))
+    setUpHomeAudio(node);
+  if(node.querySelectorAll)
+    Array.prototype.forEach.call(node.querySelectorAll("audio[data-olav-home-audio]"),setUpHomeAudio);
+}
+
 exports.startup=function(){
   if(typeof document==="undefined")return;
+  scanHomeAudio(document);
+  // TiddlyWiki renders its story after startup and may rebuild it on navigation.
+  if(typeof MutationObserver!=="undefined"){
+    var observer=new MutationObserver(function(changes){
+      changes.forEach(function(change){
+        Array.prototype.forEach.call(change.addedNodes,scanHomeAudio);
+      });
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
   document.addEventListener("click",function(event){
     var target=event.target;
     var button=target&&target.closest&&target.closest('[data-olav-download="zip"]');

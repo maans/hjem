@@ -19,15 +19,20 @@ try {
   const holder=document.createElement('div');holder.innerHTML=html;
   const zip=holder.querySelector('button[data-olav-download="zip"]');
   const plain=holder.querySelector('button[data-olav-download="html"]');
+  const homeAudio=holder.querySelector('audio[data-olav-home-audio="ring-them-bells"]');
   return {zip:!!zip,plain:!!plain,updates:html.includes('de aktuelle lydfiler'),
     status:!!holder.querySelector('[data-olav-download-status]'),
-    homeAudioSources:Array.from(holder.querySelectorAll('audio source'),s=>s.getAttribute('src'))};
+    homeAudio:homeAudio?{src:homeAudio.getAttribute('src'),
+      local:homeAudio.getAttribute('data-olav-local-src'),
+      online:homeAudio.getAttribute('data-olav-online-src')}:null};
  });
  assert.ok(downloadControls.zip&&!downloadControls.plain&&downloadControls.status,
   'homepage must export the live wiki and audio at click time');
  assert.ok(downloadControls.updates,'homepage must explain live ZIP export');
- assert.deepEqual(downloadControls.homeAudioSources,['./ring-them-bells-take2.mp3',
-  'https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01']);
+ assert.deepEqual(downloadControls.homeAudio,{
+  src:'https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01',
+  local:'./ring-them-bells-take2.mp3',
+  online:'https://xn--mns-ula.dk/wiki/olav/media/ring-them-bells-take2.mp3?cut=20261206-01'},'homepage audio must default to online source');
  // The visible ⋯ button in Repertoire is NOT TiddlyWiki's ViewToolbar.
  // The three choices must be built by the exact book-widget menu in the screenshot.
  const songViewMenu=await page.evaluate(()=>{
