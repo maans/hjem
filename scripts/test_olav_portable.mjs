@@ -83,6 +83,16 @@ async function homeAudioCheck(pageUrl,filesPresent,allowOnline){
     const a=document.querySelector('audio[data-olav-home-audio]');
     return a&&Number.isFinite(a.duration)&&a.duration>200;
   },{timeout:30000});
+  // Metadata alone is insufficient: this is the regression for the broken
+  // homepage. Exercise the visible play control and require advancing audio.
+  await probe.locator('[data-olav-play="ring-them-bells"]').click();
+  await probe.waitForFunction(()=>{
+    const a=document.querySelector('audio[data-olav-home-audio]');
+    return a&&!a.paused&&a.currentTime>0.15;
+  },null,{timeout:15000});
+  await probe.locator('[data-olav-play="ring-them-bells"]').click();
+  const stopped=await probe.locator('audio[data-olav-home-audio]').evaluate(a=>a.paused);
+  assert.ok(stopped,'homepage pause button must pause recording');
   const result=await probe.locator('audio[data-olav-home-audio]').evaluate(a=>({
     source:a.getAttribute('data-olav-audio-source'),src:a.getAttribute('src'),
     currentSrc:a.currentSrc,duration:a.duration,networkState:a.networkState}));
