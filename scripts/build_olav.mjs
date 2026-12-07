@@ -138,6 +138,10 @@ combined.set("$:/olav/zip-browser.js",{
  "module-type":"startup",
  text:fs.readFileSync(path.join(root,"scripts/olav_zip_browser.js"),"utf8")
 });
+combined.set("$:/olav/vendor/jszip-license",{
+ title:"$:/olav/vendor/jszip-license",type:"text/plain",
+ text:fs.readFileSync(path.join(forge,"plugins/instantwiki/vendor/JSZIP-LICENSE.txt"),"utf8")
+});
 const core=fs.readFileSync(path.join(forge,'core/empty.html'),'utf8');
 const html=assembleHtml(core,[...combined.values()]);
 if(!html.includes('Ring Them Bells')||!html.includes('ring-them-bells-take2.mp3')||html.length<3000000)
