@@ -23,7 +23,7 @@ try {
     status:!!holder.querySelector('[data-olav-download-status]'),
     homeAudioSources:Array.from(holder.querySelectorAll('audio source'),s=>s.getAttribute('src'))};
  });
- assert.ok(downloadControls.zip&&downloadControls.plain&&downloadControls.status,
+ assert.ok(downloadControls.zip&&!downloadControls.plain&&downloadControls.status,
   'homepage must export the live wiki and audio at click time');
  assert.ok(downloadControls.updates,'homepage must explain live ZIP export');
  assert.deepEqual(downloadControls.homeAudioSources,['./ring-them-bells-take2.mp3',

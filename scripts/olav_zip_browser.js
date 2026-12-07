@@ -84,21 +84,16 @@ function showDownload(blob,filename,status){
 async function handleDownload(button){
   if(busy)return;
   busy=true;
-  var mode=button.getAttribute("data-olav-download");
   var label=button.textContent;
   var status=button.closest(".olav-home").querySelector("[data-olav-download-status]");
   if(!status){status=document.createElement("p");button.parentNode.appendChild(status);}
   button.disabled=true;
-  button.textContent=mode==="zip"?"Danner ZIP…":"Gemmer wiki…";
+  button.textContent="Danner ZIP…";
   status.textContent="Henter den aktuelle wiki med dine ændringer…";
   try{
     var html=currentHtml(); // Snapshot at the moment of the click.
-    if(mode==="zip"){
-      var archive=await zipCurrentWiki(html,status);
-      showDownload(archive,"Olavs-repertoire-med-lyd.zip",status);
-    }else{
-      showDownload(new Blob([html],{type:"text/html;charset=utf-8"}),"Olavs-repertoire.html",status);
-    }
+    var archive=await zipCurrentWiki(html,status);
+    showDownload(archive,"Olavs-repertoire-med-lyd.zip",status);
   }catch(error){
     status.textContent="Download mislykkedes: "+String(error&&error.message||error);
     if(typeof console!=="undefined")console.error("Olav download",error);
@@ -113,7 +108,7 @@ exports.startup=function(){
   if(typeof document==="undefined")return;
   document.addEventListener("click",function(event){
     var target=event.target;
-    var button=target&&target.closest&&target.closest("[data-olav-download]");
+    var button=target&&target.closest&&target.closest('[data-olav-download="zip"]');
     if(!button||button.disabled||!button.closest(".olav-home"))return;
     event.preventDefault();
     handleDownload(button);
