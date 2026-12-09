@@ -55,6 +55,13 @@ const all=new Map(loaded.tiddlers.map(t=>[t.title,t]));
 const locale=JSON.parse(await fs.readFile(path.join(forge,'languages/da-DK/plugin.json'),'utf8'));
 if(!all.has(locale.title))all.set(locale.title,locale);
 for(const t of custom)all.set(t.title,t);
+// This scoped startup bridge repairs printing in both chord and score modes.
+// Forge's shared music plugin remains untouched.
+const printBridge=await fs.readFile(path.join(source,'print-bridge.js'),'utf8');
+all.set('$:/musik/print/startup.js',{
+ title:'$:/musik/print/startup.js',type:'application/javascript',
+ 'module-type':'startup',text:printBridge
+});
 for(const required of ['$:/plugins/huwiki/abc','$:/plugins/huwiki/music',
  '$:/languages/da-DK','$:/SiteTitle','Lille store verden'])
  if(!all.has(required))throw Error('Missing component: '+required);
