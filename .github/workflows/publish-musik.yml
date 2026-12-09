@@ -1,0 +1,55 @@
+name: Publish MusikWiki from Forge
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'wiki/musik/source/**'
+      - 'scripts/build_musik.mjs'
+      - '.github/workflows/publish-musik.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-musik
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Checkout Måns.dk
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Checkout Forge Music Edition source
+        uses: actions/checkout@v4
+        with:
+          repository: maans/huwiki-forge
+          ref: main
+          path: .forge-source
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build a separate editable TiddlyWiki with ABC score
+        run: node scripts/build_musik.mjs
+      - name: Validate published wiki
+        run: |
+          test -s wiki/musik/index.html
+          grep -q 'tiddlywiki-tiddler-store' wiki/musik/index.html
+          grep -q 'Lille store verden' wiki/musik/index.html
+          grep -q 'D/F#' wiki/musik/index.html
+          node -e "const fs=require('node:fs');const a=fs.readFileSync('wiki/musik/index.html','utf8');if(a.length<3500000)process.exit(1);"
+          git diff --check
+      - name: Publish new wiki to måns.dk/wiki/musik
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add wiki/musik/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m 'publish(musik): editable Forge Music Edition with Em chords'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
