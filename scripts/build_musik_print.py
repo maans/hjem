@@ -73,7 +73,7 @@ def chord_pdf(dest, sections):
     c.setTitle("Lille store verden - Akkordark Em")
     y, page = HEIGHT-105, 1
     header(c, "Akkordark", page)
-    cell_width = (WIDTH-2*MARGIN)/3
+    cell_width = (WIDTH-2*MARGIN)/4
     for section in sections:
         if y-80 < 54:
             c.showPage()
@@ -85,7 +85,7 @@ def chord_pdf(dest, sections):
         c.setFont(BOLD, 11)
         c.drawString(MARGIN, y, section["title"])
         y -= 14
-        for offset in range(0, len(section["bars"]), 3):
+        for offset in range(0, len(section["bars"]), 4):
             if y-39 < 52:
                 c.showPage()
                 page += 1
@@ -95,7 +95,7 @@ def chord_pdf(dest, sections):
                 c.setFont(BOLD, 9)
                 c.drawString(MARGIN, y, section["title"]+" (fortsat)")
                 y -= 18
-            for index, events in enumerate(section["bars"][offset:offset+3]):
+            for index, events in enumerate(section["bars"][offset:offset+4]):
                 x = MARGIN+index*cell_width
                 c.setFillColor(BG)
                 c.roundRect(x+1.5, y-35, cell_width-3, 34, 4, fill=1, stroke=0)
@@ -118,7 +118,7 @@ def note_pdf(dest, sections):
     c.setTitle("Lille store verden - Rytmisk nodeark Em")
     page, y = 1, HEIGHT-104
     header(c, "Rytmisk nodeark", page)
-    cell_width = (WIDTH-2*MARGIN)/3
+    cell_width = (WIDTH-2*MARGIN)/4
     for section in sections:
         if y-115 < 52:
             c.showPage()
@@ -130,7 +130,7 @@ def note_pdf(dest, sections):
         c.setFillColor(GREEN)
         c.drawString(MARGIN, y, section["title"])
         y -= 21
-        for offset in range(0, len(section["bars"]), 3):
+        for offset in range(0, len(section["bars"]), 4):
             if y-82 < 57:
                 c.showPage()
                 page += 1
@@ -140,7 +140,7 @@ def note_pdf(dest, sections):
                 c.setFillColor(GREEN)
                 c.drawString(MARGIN, y, section["title"]+" (fortsat)")
                 y -= 22
-            for index, events in enumerate(section["bars"][offset:offset+3]):
+            for index, events in enumerate(section["bars"][offset:offset+4]):
                 x = MARGIN+index*cell_width
                 bottom = y-39
                 c.setStrokeColor(HexColor("#718381"))
