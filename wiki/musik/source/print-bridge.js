@@ -34,7 +34,7 @@ function style() {
  '#musik-print-preview .mp-head p{margin:4px 0;color:#276b5c}',
  '#musik-print-preview h2{font:650 16px system-ui,sans-serif;margin:12px 0 7px;color:#186252}',
  '#musik-print-preview .mp-section{break-inside:avoid-page;padding-bottom:10px}',
- '#musik-print-preview .mp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}',
+ '#musik-print-preview .mp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}',
  '#musik-print-preview .mp-bar{display:flex;align-items:center;justify-content:space-around;min-width:0;min-height:44px;gap:1px;padding:3px;border:1px solid #c9dcd5;border-radius:4px;font:700 12px system-ui,sans-serif;white-space:nowrap;box-sizing:border-box}',
  '#musik-print-preview .mp-bar.mp-many{font-size:8px}',
  '#musik-print-preview .mp-notes{break-inside:avoid-page;margin-bottom:22px}',
@@ -79,14 +79,14 @@ function open(mode) {
    try{abcjs=require("$:/plugins/huwiki/abc/vendor/abcjs.js");}catch(e){note.textContent="ABC-rendereren kunne ikke åbnes: "+e.message;}
    var index=abc.search(/^P:/m),header=index<0?abc:abc.slice(0,index);
    sections.forEach(function(sec){
-     for(var start=0;start<sec.bars.length;start+=6){
+     for(var start=0;start<sec.bars.length;start+=4){
        var block=el("section","mp-notes");
        block.appendChild(el("h2","",sec.title+(start?" (fortsat)":"")));
        var host=el("div","mp-score");
        block.appendChild(host);paper.appendChild(block);
        if(abcjs){
          try{
-           var bars=sec.bars.slice(start,start+6).map(function(events){
+           var bars=sec.bars.slice(start,start+4).map(function(events){
              return events.map(function(e){return '"'+e.name+'"z'+(e.beats===1?"":e.beats);}).join(" ");
            });
            var tune=header+"\nP:"+sec.title+"\n"+bars.join(" | ")+" |]";

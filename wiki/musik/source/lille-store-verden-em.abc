@@ -4,12 +4,12 @@ T:Akkordark i Em · efter håndskrevet udgave
 C:Nicolai Seebach, Rasmus Seebach, Lars Ankerstjerne, Peter Wallevik, George Davidsen og Daniel Heløy Davidsen (2015)
 N:Becifringer og taktstreger følger det håndskrevne ark, som brugeren leverede.
 N:Transponeret fra F#m til Em; ingen melodistemme er transskriberet.
-N:Øvetempoet er foreløbigt. Tre takter pr. linje.
+N:Øvetempoet er foreløbigt. Fire takter pr. linje.
 M:4/4
 L:1/4
 Q:1/4=100
 K:Em
-%%barsperstaff 3
+%%barsperstaff 4
 P:1. del
 "Em"z4 | "Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "G"z "G/B"z "Am"z "D"z ||
 P:2. del

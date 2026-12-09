@@ -21,6 +21,10 @@ try{
  await chordButton.click();
  await page.locator("#musik-print-preview .mp-grid .mp-bar").first().waitFor({timeout:15000});
  const bars=await page.locator("#musik-print-preview .mp-bar").count();
+ const gridColumns=await page.locator('#musik-print-preview .mp-grid').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(/\s+/).length);
+ assert.equal(gridColumns,4,'Chord print preview must show four bars per row');
+ const configBars=await page.evaluate(()=>$tw.wiki.getTiddler('Lille store verden').fields['abc-bars-per-line']);
+ assert.equal(configBars,'4','Interactive ABC view must show four bars per staff');
  assert.equal(bars,34,"Expected exactly 34 handwritten ABC bars");
  assert.equal(await page.locator('#musik-print-preview a[href$="akkorder.pdf"]').count(),1);
  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
