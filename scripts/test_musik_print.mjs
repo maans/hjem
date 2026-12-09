@@ -25,6 +25,14 @@ try{
  assert.equal(await page.locator('#musik-print-preview a[href$="akkorder.pdf"]').count(),1);
  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
  assert.equal(await page.locator("#musik-print-preview").count(),0);
+ // The original ABC player's print icon must also route to the new preview.
+ const original=page.locator('.tc-tiddler-frame[data-tiddler-title="Lille store verden"] button.huwabc-print-score').first();
+ if(await original.count()){
+  await original.click();
+  await page.locator("#musik-print-preview .mp-bar").first().waitFor({timeout:15000});
+  assert.ok(await page.locator("#musik-print-preview .mp-bar").count()>=40);
+  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
+ }
  await page.locator('button[data-musik-print="notes"]').first().click();
  await page.locator("#musik-print-preview .mp-notes svg").first().waitFor({timeout:15000});
  const systems=await page.locator("#musik-print-preview .mp-notes svg").count();
