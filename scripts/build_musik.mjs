@@ -36,7 +36,7 @@ const barDurations=chordSource.split(/^P:/m).slice(1)
  .map(fragment=>[...fragment.matchAll(/"[^"]+"z(\d*)/g)]
     .reduce((sum,match)=>sum+Number(match[1]||1),0))
  .filter(Boolean);
-if(barDurations.length<35||barDurations.some(beats=>beats!==4))
+if(barDurations.length!==34||barDurations.some(beats=>beats!==4))
  throw Error('Invalid 4/4 bar lengths in the provisional chord chart');
 
 const custom=JSON.parse(await fs.readFile(path.join(source,'tiddlers.json'),'utf8'));

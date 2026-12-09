@@ -46,7 +46,7 @@ def parse_abc(text):
                 if count != 4:
                     raise ValueError(f"Incorrect meter in {current['title']}: {fragment!r}, {count}/4")
                 current["bars"].append(chords)
-    if sum(len(s["bars"]) for s in sections) < 35:
+    if sum(len(s["bars"]) for s in sections) != 34:
         raise ValueError("Incomplete source chart")
     return sections
 
@@ -60,7 +60,7 @@ def header(c, kind, page):
     c.setFillColor(MUTED)
     c.setFont(FONT, 8.5)
     c.drawString(MARGIN, HEIGHT-63, "Efterskolesangbogen nr. 128  ·  Fra F#m til Em")
-    c.drawString(MARGIN, HEIGHT-76, "Akkord- og taktskema uden transskriberet melodi. Taktplacering er foreløbig.")
+    c.drawString(MARGIN, HEIGHT-76, "Akkord- og taktskema uden transskriberet melodi. Taktstreger efter håndskrevet ark.")
     c.setStrokeColor(EDGE)
     c.line(MARGIN, HEIGHT-87, WIDTH-MARGIN, HEIGHT-87)
     c.setFillColor(MUTED)
@@ -73,7 +73,7 @@ def chord_pdf(dest, sections):
     c.setTitle("Lille store verden - Akkordark Em")
     y, page = HEIGHT-105, 1
     header(c, "Akkordark", page)
-    cell_width = (WIDTH-2*MARGIN)/4
+    cell_width = (WIDTH-2*MARGIN)/3
     for section in sections:
         if y-80 < 54:
             c.showPage()
@@ -85,7 +85,7 @@ def chord_pdf(dest, sections):
         c.setFont(BOLD, 11)
         c.drawString(MARGIN, y, section["title"])
         y -= 14
-        for offset in range(0, len(section["bars"]), 4):
+        for offset in range(0, len(section["bars"]), 3):
             if y-39 < 52:
                 c.showPage()
                 page += 1
@@ -95,7 +95,7 @@ def chord_pdf(dest, sections):
                 c.setFont(BOLD, 9)
                 c.drawString(MARGIN, y, section["title"]+" (fortsat)")
                 y -= 18
-            for index, events in enumerate(section["bars"][offset:offset+4]):
+            for index, events in enumerate(section["bars"][offset:offset+3]):
                 x = MARGIN+index*cell_width
                 c.setFillColor(BG)
                 c.roundRect(x+1.5, y-35, cell_width-3, 34, 4, fill=1, stroke=0)
@@ -118,7 +118,7 @@ def note_pdf(dest, sections):
     c.setTitle("Lille store verden - Rytmisk nodeark Em")
     page, y = 1, HEIGHT-104
     header(c, "Rytmisk nodeark", page)
-    cell_width = (WIDTH-2*MARGIN)/4
+    cell_width = (WIDTH-2*MARGIN)/3
     for section in sections:
         if y-115 < 52:
             c.showPage()
@@ -130,7 +130,7 @@ def note_pdf(dest, sections):
         c.setFillColor(GREEN)
         c.drawString(MARGIN, y, section["title"])
         y -= 21
-        for offset in range(0, len(section["bars"]), 4):
+        for offset in range(0, len(section["bars"]), 3):
             if y-82 < 57:
                 c.showPage()
                 page += 1
@@ -140,7 +140,7 @@ def note_pdf(dest, sections):
                 c.setFillColor(GREEN)
                 c.drawString(MARGIN, y, section["title"]+" (fortsat)")
                 y -= 22
-            for index, events in enumerate(section["bars"][offset:offset+4]):
+            for index, events in enumerate(section["bars"][offset:offset+3]):
                 x = MARGIN+index*cell_width
                 bottom = y-39
                 c.setStrokeColor(HexColor("#718381"))

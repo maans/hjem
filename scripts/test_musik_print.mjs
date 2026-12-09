@@ -21,7 +21,7 @@ try{
  await chordButton.click();
  await page.locator("#musik-print-preview .mp-grid .mp-bar").first().waitFor({timeout:15000});
  const bars=await page.locator("#musik-print-preview .mp-bar").count();
- assert.ok(bars>=40,"Expected the full ABC chart, found "+bars+" bars");
+ assert.equal(bars,34,"Expected exactly 34 handwritten ABC bars");
  assert.equal(await page.locator('#musik-print-preview a[href$="akkorder.pdf"]').count(),1);
  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
  assert.equal(await page.locator("#musik-print-preview").count(),0);
@@ -30,7 +30,7 @@ try{
  if(await original.count()){
   await original.click();
   await page.locator("#musik-print-preview .mp-bar").first().waitFor({timeout:15000});
-  assert.ok(await page.locator("#musik-print-preview .mp-bar").count()>=40);
+  assert.equal(await page.locator("#musik-print-preview .mp-bar").count(),34);
   await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
  }
  await page.locator('button[data-musik-print="notes"]').first().click();

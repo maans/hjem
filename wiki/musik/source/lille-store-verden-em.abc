@@ -1,32 +1,28 @@
 X:1
 T:Lille store verden
-T:Akkordark i Em · Efterskolesangbogen nr. 128
+T:Akkordark i Em · efter håndskrevet udgave
 C:Nicolai Seebach, Rasmus Seebach, Lars Ankerstjerne, Peter Wallevik, George Davidsen og Daniel Heløy Davidsen (2015)
-N:Becifringer fra brugerens fotosats i Efterskolesangbogen nr. 128.
-N:Transponeret en hel tone ned: F#m til Em; A til G. Melodien er ikke transskriberet.
-N:Taktfordeling og akkordvarigheder i denne akkordoversigt er vejledende.
+N:Becifringer og taktstreger følger det håndskrevne ark, som brugeren leverede.
+N:Transponeret fra F#m til Em; ingen melodistemme er transskriberet.
+N:Øvetempoet er foreløbigt. Tre takter pr. linje.
 M:4/4
 L:1/4
 Q:1/4=100
 K:Em
-%%barsperstaff 4
-P:A – Lille store verden
-"Em"z4 | "Am"z4 | "D"z2 "G"z "D/F#"z |
-"Em"z2 "D"z2 | "C"z "G/B"z "Am"z "D"z | "Em"z4 |
-"Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "C"z2 "G/B"z2 |
-"Am"z2 "D"z "Em"z | "G"z4 | "D"z4 ||
-P:B – December og fred
-"C"z2 "Em"z2 | "D"z4 | "G"z2 "Em"z2 |
-"C"z2 "D"z2 | "G"z2 "Em"z2 |
-"C"z2 "D"z2 | "G"z2 "D/F#"z "Em"z | "D"z4 |
-"C"z2 "G/B"z2 | "Am"z "D"z "G"z "D/F#"z |
-"Em"z2 "D"z2 | "C"z4 | "D"z4 | "Em"z4 ||
+%%barsperstaff 3
+P:1. del
+"Em"z4 | "Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "G"z "G/B"z "Am"z "D"z ||
+P:2. del
+"Em"z4 | "Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "C"z "G/B"z "Am"z "D"z |
+"Em"z2 "G"z2 | "D"z4 | "C"z2 "Em"z2 | "D"z4 ||
+P:3. del
+"G"z2 "Em"z2 | "C"z2 "D"z2 | "G"z2 "Em"z2 | "C"z2 "D"z2 |
+"G"z "D/F#"z "Em"z "D"z | "C"z "G/B"z "Am"z "D"z | "G"z "D/F#"z "Em"z "D"z | "C"z4 |
+"D"z4 | "Em"z4 ||
 P:To Coda – basopgang
 "Em"z "Em/F#"z "Em/G"z "Em/B"z ||
-P:C – Ønskedrøm
-"Am7"z2 "D7"z2 | "G"z4 | "Am7"z4 |
-"D7b9"z4 | "Em"z4 | "G/D"z4 | "A"z4 |
+P:C
+"Am7"z2 "D7"z2 | "G"z4 | "Am7"z2 "D7b9"z2 | "Em"z2 "G/D"z2 |
 "A"z4 | "Dsus4"z4 | "D"z4 ||
-P:Coda – næste år
-"Em"z4 | "Am"z2 "D"z2 | "G"z2 "D/F#"z2 |
-"Em"z2 "D"z2 | "C"z2 "G/B"z2 | "Am"z2 "D"z2 |]
+P:Coda
+"Em"z4 | "Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "C"z "G/B"z "Am"z "D"z |]
