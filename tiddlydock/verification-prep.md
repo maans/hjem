@@ -82,6 +82,18 @@ Anvend **testfiler**, ikke orkestrets private indhold, og vis ikke access tokens
 
 > Our application uses \`https://www.googleapis.com/auth/drive.file\` to let a signed-in user choose a specific single-file TiddlyWiki HTML document in Google Picker, open its content and save user edits back to the same Drive file. We do not need to browse, read, or modify other files in the user's Drive. A broader \`drive\` scope would be unnecessary for this functionality. Normal Google Drive permissions remain enforced.
 
+## Lokal, skrivebeskyttet kodescanning
+
+Dette repository indeholder også \`oauth-scope-audit.py\`. Det scanner **kun lokale filer** og udskriver filnavne/linjenumre for mulige OAuth-, log- og datalagringspunkter; det ændrer **ikke** Apps Script eller Cloud-projektet. Åbn koden i GitHub først. På Mac kan den hentes fra PR-grenen og køres mod den eksisterende mappe, fx:
+
+\`\`\`bash
+curl -fsSLo /tmp/tiddlydock-oauth-scope-audit.py \
+  https://raw.githubusercontent.com/maans/hjem/prep-tiddlydock-google-oauth-2026-12-09/tiddlydock/oauth-scope-audit.py
+python3 /tmp/tiddlydock-oauth-scope-audit.py ~/HUWiki/VisTWSite
+\`\`\`
+
+Scanningen erstatter ikke en manuel gennemgang af kode og OAuth-skærmens faktiske permissions.
+
 ## Tilbageværende manuelle handlinger
 
 1. Gennemgå dette udkast og navn; flet PR'en ind i \`main\` for at gøre domænesiderne offentlige.
