@@ -1,0 +1,33 @@
+X:1
+T:Lille store verden – akkordark i Em
+C:Nicolai Seebach, Rasmus Seebach, Lars Ankerstjerne, Peter Wallevik, George Davidsen og Daniel Heløy Davidsen (2015)
+N:Kilde: Efterskolesangbogen nr. 128, to tryksider på ét foto.
+N:Transponeret en hel tone ned: F#m til Em; A-dur til G-dur.
+N:Kun becifringer. Ingen transskriberet melodi; taktfordelingen er en foreløbig øveopstilling.
+M:4/4
+L:1/4
+K:Em
+%%barsperstaff 4
+P:Vers 1
+"Em"z4 | "Am"z4 | "D"z2 "G"z "D/F#"z |
+"Em"z2 "D"z2 | "C"z "G/B"z "Am"z "D"z | "Em"z4 ||
+P:Vers 2
+"Am"z2 "D"z2 | "G"z "D/F#"z "Em"z "D"z | "C"z2 "G/B"z2 |
+"Am"z2 "D"z "Em"z | "G"z4 | "D"z4 ||
+P:December / optakt til omkvæd
+"C"z2 "Em"z2 | "D"z4 | "G"z2 "Em"z2 |
+"C"z2 "D"z2 | "G"z2 "Em"z2 |
+"C"z2 "D"z2 | "G"z2 "D/F#"z "Em"z | "D"z4 ||
+P:Omkvæd – til jul
+"C"z2 "G/B"z2 | "Am"z "D"z "G"z "D/F#"z |
+"Em"z2 "D"z2 | "C"z4 |
+"D"z4 | "Em"z4 |
+P:To Coda – basgang
+"Em"z "Em/F#"z "Em/G"z "Em/B"z ||
+P:C – ønskedrøm
+"Am7"z2 "D7"z2 | "G"z4 | "Am7"z4 |
+"D7b9"z4 | "Em"z4 | "G/D"z4 | "A"z4 |
+"A"z4 | "Dsus4"z4 | "D"z4 ||
+P:Coda – næste år
+"Em"z4 | "Am"z2 "D"z2 | "G"z2 "D/F#"z2 |
+"Em"z2 "D"z2 | "C"z2 "G/B"z2 | "Am"z2 "D"z2 |]
