@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title>TiddlyDock icon</title><desc>An original navy app tile with a white document and teal docking bar.</desc>
+<rect x="18" y="18" width="476" height="476" rx="114" fill="#162844"/>
+<rect x="122" y="83" width="269" height="310" rx="30" fill="#f3f8fc"/>
+<path d="M302 83v65c0 18 14 32 32 32h57" fill="#c6d9e7"/>
+<path d="M302 83v65c0 18 14 32 32 32h57" fill="none" stroke="#b1c9da" stroke-width="8" stroke-linejoin="round"/>
+<path d="M164 220h179M164 260h179M164 300h118" stroke="#6c819b" stroke-width="20" stroke-linecap="round"/>
+<rect x="78" y="360" width="356" height="76" rx="25" fill="#38bea6"/>
+<path d="M135 398h242" stroke="#13493f" stroke-width="14" stroke-linecap="round"/>
+<circle cx="181" cy="398" r="13" fill="#e1fff7"/><circle cx="331" cy="398" r="13" fill="#e1fff7"/>
+</svg>
