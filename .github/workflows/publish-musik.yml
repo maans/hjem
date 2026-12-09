@@ -5,6 +5,8 @@ on:
     paths:
       - 'wiki/musik/source/**'
       - 'scripts/build_musik.mjs'
+      - 'scripts/build_musik_print.py'
+      - 'scripts/test_musik_print.mjs'
       - '.github/workflows/publish-musik.yml'
   workflow_dispatch:
 permissions:
@@ -34,10 +36,21 @@ jobs:
           node-version: '22'
       - name: Build a separate editable TiddlyWiki with ABC score
         run: node scripts/build_musik.mjs
+      - name: Build A4 PDF sheets from exactly the published ABC source
+        run: |
+          python -m pip install --disable-pip-version-check reportlab==4.4.0
+          python scripts/build_musik_print.py wiki/musik/source/lille-store-verden-em.abc wiki/musik/print
+      - name: Browser test both printable views and print action
+        run: |
+          npm install --prefix /tmp/musik-browser --no-save --no-package-lock playwright-core@1.56.1
+          PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_print.mjs
       - name: Validate published wiki
         run: |
           test -s wiki/musik/index.html
+          test -s wiki/musik/print/lille-store-verden-em-akkorder.pdf
+          test -s wiki/musik/print/lille-store-verden-em-noder.pdf
           grep -q 'tiddlywiki-tiddler-store' wiki/musik/index.html
+          grep -q '\$:/musik/print/startup.js' wiki/musik/index.html
           grep -q 'Lille store verden' wiki/musik/index.html
           grep -q 'D/F#' wiki/musik/index.html
           node -e "const fs=require('node:fs');const a=fs.readFileSync('wiki/musik/index.html','utf8');if(a.length<3500000)process.exit(1);"
@@ -46,7 +59,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add wiki/musik/index.html
+          git add wiki/musik/index.html wiki/musik/print/*.pdf
           if ! git diff --cached --quiet; then
             git commit -m 'publish(musik): editable Forge Music Edition with Em chords'
             git fetch origin main
