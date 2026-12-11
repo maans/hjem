@@ -66,6 +66,16 @@ for(const [filename,title,type,extra] of [
  ['projector-view.js','$:/plugins/huwiki/abc/projector-view.js','application/javascript',{'module-type':'widget'}],
  ['projector.css','$:/musik/projector.css','text/css',{tags:'$:/tags/Stylesheet'}]
 ])updates.set(title,{title,type,...extra,text:await fs.readFile(path.join(source,filename),'utf8')});
+// Page follow belongs to the shared Forge ABC plugin. Keep this explicit
+// override in the published single-file wiki, which preserves installed core
+// and plugin bundles instead of replacing them during the GitHub build.
+const sharedPageView=await fs.readFile(path.join(forge,'plugins/abc/src/page-view.js'),'utf8');
+if(!sharedPageView.includes('resumeFollowing:function')||!sharedPageView.includes('function isFollowing(){return followEnabled&&!followSuspended;}'))
+ throw Error('Forge ABC page-view is missing the verified follow fix');
+updates.set('$:/plugins/huwiki/abc/page-view.js',{
+ title:'$:/plugins/huwiki/abc/page-view.js',type:'application/javascript',
+ 'module-type':'library',text:sharedPageView
+});
 const projectorTemplate=await fs.readFile(path.join(source,'projector-window.tid'),'utf8');
 const projectorTemplateParts=projectorTemplate.replace(/\r\n/g,'\n').split(/\n\n/);
 const projectorTemplateHeader=projectorTemplateParts.shift();
