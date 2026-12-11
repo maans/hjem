@@ -30,6 +30,7 @@ var RefreshPolicy=require('$:/plugins/huwiki/abc/refresh-policy.js');
 var FloatingMixer=require('$:/plugins/huwiki/abc/floating-mixer.js');
 var PerformanceTimeline=require('$:/plugins/huwiki/abc/performance-timeline.js');
 var TransportFollow=require('$:/plugins/huwiki/abc/transport-follow.js');
+var Metronome=require('$:/plugins/huwiki/abc/metronome.js');
 
 // One small renderer is shared by live transclusions and exported examples.
 // It creates only the controls it needs; a full editor/player is never mounted.
@@ -47,7 +48,7 @@ exports.mount=function(host,options){
  // the engraving and match visible events to that same performed time.
  var audioVisual=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null;
  var viewport=null,chordOverview=null,miniMixer=null,mixerButton=null,preparing=false;
- var textFollower=null,followEnabled=true,transportMuted=false,transportPosition=0,transportModel=null,transportTimings=null,transportSource=null,transportTempo=0,tempoRevision=0,tempoBusy=false,requestedTempo=null;
+ var textFollower=null,followEnabled=true,transportMuted=false,transportAudioMode='sound',transportPosition=0,transportModel=null,transportTimings=null,transportSource=null,transportTempo=0,tempoRevision=0,tempoBusy=false,requestedTempo=null,beatModel=null,beatTimeline=null;
  // The standard TiddlyWiki ⋯ menu writes only an ephemeral view preference.
  // Switching views never edits the song or interrupts recording playback.
  var songViewTitle='$:/state/huwabc/song-view/'+(options.mixerTitle||fields.title||'');
@@ -62,8 +63,7 @@ exports.mount=function(host,options){
  if(options.wiki&&options.wiki.addEventListener)options.wiki.addEventListener('change',songViewChanged);
  var showOverview=!!(options.followChordsOnly&&fields['abc-chords-overview']==='yes');
  function audioConfig(){
-  if(!transportMuted)return config;
-  return Object.assign({},config,{melodyVolume:0,bassVolume:0,chordVolume:0,drumVolume:0,metronomeVolume:0,droneVolume:0});
+  return Metronome.configuration(config,transportAudioMode);
  }
  var drone=options.audio===false?null:Accompaniment.createDrone(audioConfig,function(){return source;});
  function make(tag,cls,text){var node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
@@ -265,8 +265,11 @@ exports.mount=function(host,options){
   var ms=pendingStart!==null?pendingStart:transportPosition;
   var at=model&&model.ok?PerformanceTimeline.atTime(model,ms):null;
   var pulse=audioVisual&&audioVisual.getBeatLength?audioVisual.getBeatLength():.25;
+  if(model!==beatTimeline){beatTimeline=model;beatModel=Metronome.build(ABC,audioVisual&&audioVisual._huwabcPerformedSource||Display.presentation(source),model);}
+  var isPlaying=!!(controller&&controller.isStarted);
   return {available:!!controller&&!!audioVisual&&!!controller.visualObj&&!renderPending,bpm:actualTempo(),pulse:pulse===.375?'♩.':pulse===.5?'𝅗𝅥':pulse===.125?'♪':'♩',
    position:Math.max(0,Math.min(ms,duration)),duration:duration,canFollow:!!textFollower,following:!!textFollower&&textFollower.isEnabled(),muted:transportMuted,
+   audioMode:transportAudioMode,playing:isPlaying,beat:Metronome.atTime(beatModel,ms,isPlaying),
    label:at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
    message:model?(model.warnings||[]).join(' · '):''};
  }
@@ -316,12 +319,13 @@ exports.mount=function(host,options){
   }
   applyNextTempo();
  }
- function setTransportMute(value){
-  transportMuted=!!value;
+ function setTransportAudioMode(value){
+  transportAudioMode=Metronome.mode(value);transportMuted=transportAudioMode!=='sound';
   if(controller&&controller.midiBuffer&&controller.midiBuffer.setVolumes)controller.midiBuffer.setVolumes();
   if(drone){if(transportMuted)drone.stop();else if(controller&&controller.isStarted&&config.droneEnabled)drone.start();}
   refreshTransport(false);
  }
+ function setTransportMute(value){setTransportAudioMode(value?'silent':'sound');}
  function follow(event){
   if(!alive()||!event)return;
   lastSoundEvent=event;
@@ -396,7 +400,7 @@ exports.mount=function(host,options){
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
    getProjectorSource:function(){return source;},getProjectorFields:function(){return fields;},
    initialTab:chordOverview?'chords':'voices',
-   getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,
+   getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,onAudioMode:setTransportAudioMode,
    onFollow:function(value){followEnabled=!!value;if(textFollower)textFollower.setEnabled(followEnabled);},
    getInstrumentViews:options.getInstrumentViews,onInstrumentViewChange:options.onInstrumentViewChange,onEditScore:options.onEditScore,
    getScoreView:options.getScoreView,cycleScoreView:options.cycleScoreView&&function(key){

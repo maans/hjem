@@ -17,6 +17,7 @@ const prefix = '$:/plugins/huwiki/abc/';
 const local = new Map([
   ['chord-overview.js', 'chord-lyrics-above.js'], ['transport-controls.js', 'transport-controls.js'],
   ['transport-follow.js', 'transport-follow.js'], ['performance-timeline.js', 'performance-timeline.js'],
+  ['metronome.js', 'metronome.js'], ['projector.js', 'projector.js'], ['projector-sources.js', 'projector-sources.js'],
   ['minimal-player.js', 'minimal-player.js'], ['floating-mixer.js', 'floating-mixer.js']
 ].map(([title, file]) => [prefix + title, path.join(sourceDir, file)]));
 function environment(options = {}) {
@@ -264,7 +265,7 @@ async function main() {
     assert(e.player.controller.percent >= position && e.player.controller.percent < position + .02, 'Tempo changes must preserve the performed-song fraction');
     e.close();
   });
-  await check('live mute leaves the shared timer and current position running', async () => {
+  await check('sound, silence and metronome share the running timer without restarting', async () => {
     const e = playerEnvironment(); await e.settle();
     const play = e.player.controller.play(); await e.settle(30); await play;
     const starts = e.calls.starts, before = e.player.controller.percent;
@@ -272,7 +273,11 @@ async function main() {
     assert.equal(e.calls.configs.at(-1).melodyVolume, 0); assert.equal(e.calls.configs.at(-1).bassVolume, 0);
     assert.equal(e.calls.configs.at(-1).chordVolume, 0); assert.equal(e.calls.configs.at(-1).drumVolume, 0);
     await e.settle(15); assert(e.player.controller.percent > before);
-    e.find('sound').click(); assert(e.calls.configs.at(-1).melodyVolume > 0); assert.equal(e.calls.starts, starts); e.close();
+    e.find('sound').click(); assert.equal(e.find('sound').dataset.audioMode, 'metronome');
+    assert.equal(e.calls.configs.at(-1).melodyVolume, 0); assert.equal(e.calls.configs.at(-1).backingModes.metronome, 'solo');
+    assert.equal(e.calls.starts, starts); assert.equal(e.player.controller.isStarted, true);
+    e.find('sound').click(); assert.equal(e.find('sound').dataset.audioMode, 'sound');
+    assert(e.calls.configs.at(-1).melodyVolume > 0); assert.equal(e.calls.starts, starts); e.close();
   });
   await check('seeking during a queued tempo rebuild cancels its pending restart and retains the new paused cue', async () => {
     const e = playerEnvironment(); await e.settle();
