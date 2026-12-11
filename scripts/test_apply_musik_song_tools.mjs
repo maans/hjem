@@ -8,19 +8,24 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import test from 'node:test';
 import {patchSongToolsHtml} from './apply_musik_song_tools.mjs';
 
-const moduleFiles=['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js'];
+const moduleFiles=['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js','projector-view.js'];
 const moduleTitle=file=>'$:/plugins/huwiki/abc/'+file;
+const moduleType=file=>file==='projector-view.js'?'widget':'library';
 const overviewTitle=moduleTitle('chord-overview.js'),cssTitle='$:/musik/chord-lyrics-above.css';
-const approvedTitles=new Set([overviewTitle,cssTitle,...moduleFiles.map(moduleTitle)]);
+const templateTitle='$:/plugins/huwiki/abc/projector-window',projectorCssTitle='$:/musik/projector.css';
+const newTitles=[...moduleFiles.map(moduleTitle),templateTitle,projectorCssTitle];
+const approvedTitles=new Set([overviewTitle,cssTitle,...newTitles]);
 const encode=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-function jsSource(title,marker='new'){
- return '/*\\\ntitle: '+title+'\ntype: application/javascript\nmodule-type: library\n\\*/\nexports.marker='+JSON.stringify(marker)+';\n';
+function jsSource(title,marker='new',kind='library'){
+ return '/*\\\ntitle: '+title+'\ntype: application/javascript\nmodule-type: '+kind+'\n\\*/\nexports.marker='+JSON.stringify(marker)+';\n';
 }
 function sources(){
  return {
   'chord-lyrics-above.js':jsSource(overviewTitle),
   'chord-lyrics-above.css':'.music-tools { color: green; }\n',
-  ...Object.fromEntries(moduleFiles.map(file=>[file,jsSource(moduleTitle(file))]))
+  ...Object.fromEntries(moduleFiles.map(file=>[file,jsSource(moduleTitle(file),'new',moduleType(file))])),
+  'projector-window.tid':'title: '+templateTitle+'\ntype: text/vnd.tiddlywiki\n\n<$huwabc-projector-view/>\n',
+  'projector.css':'.projector { color: white; background: black; }\n'
  };
 }
 function fixtureStores(){
@@ -47,15 +52,15 @@ function assertStrings(stores){
  for(const record of stores.flat())for(const [field,value] of Object.entries(record))assert.equal(typeof value,'string',record.title+' '+field);
 }
 
-test('adds only the five library overrides to a 6 + 71 store wiki without changing private data',()=>{
+test('adds only the approved transport and projector tiddlers without changing private data',()=>{
  const stores=fixtureStores(),html=makeWiki(stores),result=patchSongToolsHtml(html,sources());
  const after=readStores(result.html),byTitle=new Map(after.flat().map(record=>[record.title,record]));
  assert.deepEqual(result.report.sourceStoreCounts,[6,71]);
- assert.deepEqual(result.report.outputStoreCounts,[6,76]);
+ assert.deepEqual(result.report.outputStoreCounts,[6,80]);
  assert.equal(result.report.sourceTiddlers,77);
- assert.equal(result.report.outputTiddlers,82);
+ assert.equal(result.report.outputTiddlers,86);
  assert.equal(result.report.unchangedTiddlers,75);
- assert.deepEqual(result.report.addedTitles,moduleFiles.map(moduleTitle));
+ assert.deepEqual(result.report.addedTitles,newTitles);
  assert.deepEqual(result.report.updatedTitles,[overviewTitle,cssTitle]);
  assert.equal(result.report.protectedDataAndShellUnchanged,true);
  assert.equal(shell(result.html),shell(html));
@@ -74,8 +79,10 @@ test('adds only the five library overrides to a 6 + 71 store wiki without changi
  const protectedBlock=oldBody.slice(oldBody.indexOf(JSON.stringify(stores[1][2],null,1).replace(/</g,'\\u003c')),oldBody.lastIndexOf('}')+1);
  assert.ok(result.html.includes(protectedBlock));
  for(const file of moduleFiles)assert.deepEqual(byTitle.get(moduleTitle(file)),{
-  title:moduleTitle(file),type:'application/javascript','module-type':'library',text:sources()[file]
+  title:moduleTitle(file),type:'application/javascript','module-type':moduleType(file),text:sources()[file]
  });
+ assert.deepEqual(byTitle.get(templateTitle),{title:templateTitle,type:'text/vnd.tiddlywiki',text:'<$huwabc-projector-view/>\n'});
+ assert.deepEqual(byTitle.get(projectorCssTitle),{title:projectorCssTitle,type:'text/css',tags:'$:/tags/Stylesheet',text:sources()['projector.css']});
  assertStrings(after);
 });
 
@@ -85,8 +92,8 @@ test('a repeated installation is byte-identical and does not add duplicate overr
  assert.equal(second.report.sourceSha256,second.report.outputSha256);
  assert.deepEqual(second.report.addedTitles,[]);
  assert.deepEqual(second.report.changedTitles,[]);
- assert.deepEqual(second.report.outputStoreCounts,[6,76]);
- assert.equal(second.report.unchangedTiddlers,82);
+ assert.deepEqual(second.report.outputStoreCounts,[6,80]);
+ assert.equal(second.report.unchangedTiddlers,86);
 });
 
 test('partially installed modules are updated in place with all unknown metadata preserved',()=>{
@@ -94,8 +101,8 @@ test('partially installed modules are updated in place with all unknown metadata
  stores[0].push({title,type:'application/javascript','module-type':'library',text:jsSource(title,'previous'),creator:'school',custom:'retain me'});
  const result=patchSongToolsHtml(makeWiki(stores),sources()),after=readStores(result.html);
  assert.deepEqual(result.report.sourceStoreCounts,[7,71]);
- assert.deepEqual(result.report.outputStoreCounts,[7,75]);
- assert.deepEqual(result.report.addedTitles,moduleFiles.slice(1).map(moduleTitle));
+ assert.deepEqual(result.report.outputStoreCounts,[7,79]);
+ assert.deepEqual(result.report.addedTitles,newTitles.slice(1));
  assert.equal(after[0].filter(record=>record.title===title).length,1);
  assert.deepEqual(after[0].at(-1),{...stores[0].at(-1),text:sources()[moduleFiles[0]]});
  assert.equal(patchSongToolsHtml(result.html,sources()).html,result.html);
@@ -104,7 +111,7 @@ test('partially installed modules are updated in place with all unknown metadata
 test('an empty last store receives additions while earlier stores retain their counts',()=>{
  const stores=[...fixtureStores(),[]],html=makeWiki(stores);
  const result=patchSongToolsHtml(html,sources());
- assert.deepEqual(result.report.outputStoreCounts,[6,71,5]);
+ assert.deepEqual(result.report.outputStoreCounts,[6,71,9]);
  assert.equal(shell(result.html),shell(html));
  assertStrings(readStores(result.html));
  assert.equal(patchSongToolsHtml(result.html,sources()).html,result.html);
@@ -158,6 +165,7 @@ test('canonical source must exist, have matching module headers, and parse as Ja
   ['wrong title',source=>{source[file]=source[file].replace(moduleTitle(file),'$:/another-title');},/headers do not match/],
   ['wrong type',source=>{source[file]=source[file].replace('type: application/javascript','type: text/plain');},/headers do not match/],
   ['wrong module type',source=>{source[file]=source[file].replace('module-type: library','module-type: startup');},/headers do not match/],
+  ['wrong template title',source=>{source['projector-window.tid']=source['projector-window.tid'].replace(templateTitle,'$:/another-template');},/template headers/],
   ['syntax error',source=>{source[file]+='function {';},/Unexpected token/]
  ]){
   const source=sources();change(source);
@@ -182,7 +190,7 @@ test('file installation leaves the input intact, requires fresh output, and reje
  await assert.rejects(applySongTools(input,hardlink),/same file/);
  await assert.rejects(applySongTools(input,symlink),/same file/);
  const report=await applySongTools(input,output);
- assert.equal(report.sourceTiddlers,77);assert.equal(report.outputTiddlers,82);
+ assert.equal(report.sourceTiddlers,77);assert.equal(report.outputTiddlers,86);
  assert.deepEqual(await fs.readFile(input),original);
  assert.equal((await fs.stat(output)).mode&0o777,0o600);
  const saved=await fs.readFile(output);

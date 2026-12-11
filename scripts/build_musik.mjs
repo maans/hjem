@@ -54,9 +54,20 @@ if(happyVersions.length!==2||happyVersions.some(t=>t['abc-source']!==happySource
 for(const [filename,title,type,extra] of [
  ['chord-lyrics-above.js','$:/plugins/huwiki/abc/chord-overview.js','application/javascript',{'module-type':'library'}],
  ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}],
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js']
-  .map(filename=>[filename,'$:/plugins/huwiki/abc/'+filename,'application/javascript',{'module-type':'library'}])
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js']
+  .map(filename=>[filename,'$:/plugins/huwiki/abc/'+filename,'application/javascript',{'module-type':'library'}]),
+ ['projector-view.js','$:/plugins/huwiki/abc/projector-view.js','application/javascript',{'module-type':'widget'}],
+ ['projector.css','$:/musik/projector.css','text/css',{tags:'$:/tags/Stylesheet'}]
 ])updates.set(title,{title,type,...extra,text:await fs.readFile(path.join(source,filename),'utf8')});
+const projectorTemplate=await fs.readFile(path.join(source,'projector-window.tid'),'utf8');
+const projectorTemplateParts=projectorTemplate.replace(/\r\n/g,'\n').split(/\n\n/);
+const projectorTemplateHeader=projectorTemplateParts.shift();
+if(!/^title: \$:\/plugins\/huwiki\/abc\/projector-window$/m.test(projectorTemplateHeader)||
+   !/^type: text\/vnd.tiddlywiki$/m.test(projectorTemplateHeader)||!projectorTemplateParts.join('\n\n').trim())
+ throw Error('Invalid projector template header');
+updates.set('$:/plugins/huwiki/abc/projector-window',{
+ title:'$:/plugins/huwiki/abc/projector-window',type:'text/vnd.tiddlywiki',text:projectorTemplateParts.join('\n\n')
+});
 // This scoped startup bridge repairs printing in both chord and score modes.
 // Forge's shared music plugin remains untouched.
 const printBridge=await fs.readFile(path.join(source,'print-bridge.js'),'utf8');

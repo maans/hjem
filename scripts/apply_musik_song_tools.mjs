@@ -11,13 +11,28 @@ const sourceDirectory=path.resolve(path.dirname(scriptPath),'../wiki/musik/sourc
 const targets=[
  {title:'$:/plugins/huwiki/abc/chord-overview.js',file:'chord-lyrics-above.js',type:'application/javascript',moduleType:'library'},
  {title:'$:/musik/chord-lyrics-above.css',file:'chord-lyrics-above.css',type:'text/css'},
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js'].map(file=>({
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js'].map(file=>({
   title:'$:/plugins/huwiki/abc/'+file,file,type:'application/javascript',moduleType:'library',allowCreate:true
- }))
+ })),
+ {title:'$:/plugins/huwiki/abc/projector-view.js',file:'projector-view.js',type:'application/javascript',moduleType:'widget',allowCreate:true},
+ {title:'$:/plugins/huwiki/abc/projector-window',file:'projector-window.tid',type:'text/vnd.tiddlywiki',tidHeader:true,allowCreate:true},
+ {title:'$:/musik/projector.css',file:'projector.css',type:'text/css',metadata:{tags:'$:/tags/Stylesheet'},allowCreate:true}
 ];
 const targetTitles=new Set(targets.map(target=>target.title));
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
 const jsonForScript=value=>JSON.stringify(value).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+
+function sourceTextFor(target,source){
+ if(typeof source!=='string'||!source.trim())throw Error('Missing source: '+target.file);
+ if(!target.tidHeader)return source;
+ const normal=source.replace(/\r\n/g,'\n'),end=normal.indexOf('\n\n');
+ if(end<0)throw Error('Missing tiddler header: '+target.file);
+ const header=normal.slice(0,end),body=normal.slice(end+2);
+ if(/^title:\s*(.+)$/m.exec(header)?.[1]?.trim()!==target.title||
+    /^type:\s*(.+)$/m.exec(header)?.[1]?.trim()!==target.type||!body.trim())
+  throw Error('Canonical template headers do not match the target tiddler');
+ return body;
+}
 
 function parseAttributes(source){
  const attrs=Object.create(null),pattern=/([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
@@ -132,8 +147,7 @@ function protectedHtml(html,inspection,addition){
 export function patchSongToolsHtml(html,sourceText){
  const before=inspectWiki(html),edits=[],changedTitles=[],updatedTitles=[],newRecords=[],sources=[];
  for(const target of targets){
-  const text=sourceText[target.file],entry=before.byTitle.get(target.title);
-  if(typeof text!=='string'||!text.trim())throw Error('Missing source: '+target.file);
+  const rawSource=sourceText[target.file],text=sourceTextFor(target,rawSource),entry=before.byTitle.get(target.title);
   if(!entry&&!target.allowCreate)throw Error('Required existing song-view tiddler is missing: '+target.title);
   if(entry&&(entry.record.type!==target.type||(target.moduleType&&entry.record['module-type']!==target.moduleType)))
    throw Error('Unexpected song-view tiddler metadata: '+target.title);
@@ -144,9 +158,9 @@ export function patchSongToolsHtml(html,sourceText){
     throw Error('Canonical JavaScript headers do not match the target tiddler');
    new vm.Script(text,{filename:target.file});
   }
-  sources.push({file:target.file,sha256:sha256(text)});
+  sources.push({file:target.file,sha256:sha256(rawSource),installedTextSha256:sha256(text)});
   if(!entry){
-   newRecords.push({title:target.title,type:target.type,'module-type':target.moduleType,text});
+   newRecords.push({title:target.title,type:target.type,...target.metadata,...(target.moduleType?{'module-type':target.moduleType}:{}),text});
    changedTitles.push(target.title);
   }else if(entry.record.text!==text){
    // Preserve every known and unknown metadata field; change only source text.
@@ -170,7 +184,7 @@ export function patchSongToolsHtml(html,sourceText){
  for(const {record} of before.records){
   const actual=after.byTitle.get(record.title)?.record;
   const target=targets.find(target=>target.title===record.title);
-  const expected=target?{...record,text:sourceText[target.file]}:record;
+  const expected=target?{...record,text:sourceTextFor(target,sourceText[target.file])}:record;
   if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Unexpected record change: '+record.title);
  }
  for(const record of newRecords){

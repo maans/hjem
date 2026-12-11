@@ -1,0 +1,7 @@
+title: $:/plugins/huwiki/abc/projector-window
+type: text/vnd.tiddlywiki
+
+\whitespace trim
+<div class="huwabc-projector-window">
+<$huwabc-projector-view state="$:/temp/huwabc/projector"/>
+</div>
