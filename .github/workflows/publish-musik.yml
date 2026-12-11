@@ -7,6 +7,7 @@ on:
       - 'scripts/build_musik.mjs'
       - 'scripts/build_musik_print.py'
       - 'scripts/test_musik_print.mjs'
+      - 'scripts/test_musik_autoscroll.cjs'
       - '.github/workflows/publish-musik.yml'
   workflow_dispatch:
 permissions:
@@ -42,7 +43,8 @@ jobs:
           python scripts/build_musik_print.py wiki/musik/source/lille-store-verden-em.abc wiki/musik/print
       - name: Browser test both printable views and print action
         run: |
-          npm install --prefix /tmp/musik-browser --no-save --no-package-lock playwright-core@1.56.1
+          npm install --prefix /tmp/musik-browser --no-save --no-package-lock playwright-core@1.56.1 jsdom@31.0.1
+          JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_autoscroll.cjs
           PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_print.mjs
       - name: Validate published wiki
         run: |
