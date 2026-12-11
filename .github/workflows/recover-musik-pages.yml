@@ -1,0 +1,36 @@
+name: Clear cancelled MusikWiki Pages deployment
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-musik-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+jobs:
+  clear-cancelled-deployment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Clear only the cancelled content-build deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          # This exact deployment's Actions run was cancelled during creation.
+          # It still holds the Pages lock and blocks the already verified wiki.
+          url = 'https://api.github.com/repos/maans/hjem/pages/deployments/994097e54927b15b6879c59aee77023bde1ba8bc'
+          headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                     'Accept': 'application/vnd.github+json',
+                     'X-GitHub-Api-Version': '2022-11-28'}
+          with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as response:
+              status = json.load(response).get('status', '')
+          print('Cancelled workflow deployment status:', status)
+          if status not in ('succeed', 'failed', 'failure', 'errored', 'canceled', 'cancelled'):
+              request = urllib.request.Request(url + '/cancel', headers=headers, method='POST')
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  print('Cancellation accepted:', response.status)
+          else:
+              print('No pending deployment to clear.')
+          PY
