@@ -2,12 +2,14 @@
    Synthetic slides keep the test independent of licensed school materials. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 
 const require=createRequire(import.meta.url);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const wikiFile=path.resolve(process.env.MUSIK_HTML||path.join(root,'wiki/musik/index.html'));
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
 const browser=await chromium.launch({
   headless:true,executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',
@@ -26,7 +28,7 @@ try{
   const page=await context.newPage(),errors=[];
   context.on('page',child=>child.on('pageerror',error=>errors.push(String(error))));
   page.on('pageerror',error=>errors.push(String(error)));
-  await page.goto(pathToFileURL(path.resolve(process.env.MUSIK_HTML||path.join(root,'wiki/musik/index.html'))).href,{waitUntil:'domcontentloaded'});
+  await page.goto(pathToFileURL(wikiFile).href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.$tw?.wiki&&window.$tw?.rootWidget,{timeout:30000});
   await page.evaluate(async()=>{
     const prefix='$:/plugins/huwiki/abc/';
@@ -298,6 +300,47 @@ try{
   });
 
   await page.evaluate(()=>{window.__projectorTest.mixer.destroy();window.__projectorTest.restore();});
+
+  await check('native TiddlyWiki save and reload retain every original tiddler and exclude projector state',async()=>{
+    const records=html=>[...html.matchAll(/<script\b[^>]*class="tiddlywiki-tiddler-store"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1]));
+    const originals=records(await fs.readFile(wikiFile,'utf8')),titles=originals.map(r=>r.title).sort();
+    const clean=await context.newPage();
+    await clean.goto(pathToFileURL(wikiFile).href,{waitUntil:'domcontentloaded'});
+    await clean.waitForFunction(()=>window.$tw?.wiki&&window.$tw?.saverHandler,{timeout:30000});
+    const before=await clean.evaluate(titles=>Object.fromEntries(titles.map(title=>[title,$tw.wiki.getTiddler(title)?.getFieldStrings()])),titles);
+    // Core creates this runtime record when HTTP support starts. Public builds
+    // may not contain it yet; the Drive wiki already does. Observe it before
+    // adding projector state, and permit only this known startup addition.
+    const startupHttp=await clean.evaluate(()=>!!$tw.wiki.getTiddler('$:/state/http-requests'));
+    const savedTitles=titles.concat(startupHttp&&!titles.includes('$:/state/http-requests')?['$:/state/http-requests']:[]).sort();
+    await clean.evaluate(()=>{
+      const stateTitle=$tw.modules.execute('$:/plugins/huwiki/abc/projector.js').STATE_TITLE;
+      $tw.wiki.addTiddler(new $tw.Tiddler({title:stateTitle,type:'application/json',text:JSON.stringify({version:1,owner:'test-owner',title:'Projector test transient output marker',slides:[],index:0,mode:'manual',blank:true})}));
+    });
+    await clean.waitForFunction(()=>$tw.wiki.getSizeOfTiddlerEventQueue()===0);
+    // Retain the native save/serialization pipeline, replacing only its final
+    // storage endpoint. This gate must never call a Drive or network saver.
+    const saved=await clean.evaluate(()=>{
+      let html;
+      $tw.saverHandler.savers=[{info:{name:'projector-test-capture',priority:10000,capabilities:['save']},save(text,method,done){html=text;done(null);return true;}}];
+      const accepted=$tw.saverHandler.saveWiki({method:'save'});
+      if(!accepted||!html)throw new Error('Native save did not produce HTML');
+      return html;
+    });
+    const savedRecords=records(saved);
+    assert.deepEqual(savedRecords.map(r=>r.title).sort(),savedTitles,'Native save lost original tiddlers or added unexpected records');
+    assert.equal(savedRecords.some(r=>r.title.startsWith('$:/temp/huwabc/projector')),false);
+    assert.equal(saved.includes('Projector test transient output marker'),false);
+    const directory=await fs.mkdtemp(path.join(os.tmpdir(),'musik-projector-save-'));
+    try{
+      const savedFile=path.join(directory,'roundtrip.html');await fs.writeFile(savedFile,saved);
+      await clean.goto(pathToFileURL(savedFile).href,{waitUntil:'domcontentloaded'});
+      await clean.waitForFunction(()=>window.$tw?.wiki&&window.$tw?.rootWidget,{timeout:30000});
+      const after=await clean.evaluate(titles=>({fields:Object.fromEntries(titles.map(title=>[title,$tw.wiki.getTiddler(title)?.getFieldStrings()])),state:$tw.wiki.getTiddler('$:/temp/huwabc/projector')?.fields||null}),titles);
+      assert.deepEqual(after.fields,before,'Reload changed original tiddler fields');assert.equal(after.state,null);
+      console.log(`  Preserved ${titles.length} original tiddlers through native save/reload.`);
+    }finally{await clean.close();await fs.rm(directory,{recursive:true,force:true});}
+  });
   assert.deepEqual(errors.filter(x=>!/AudioContext|soundfont/i.test(x)),[],'Page JavaScript errors');
   console.log(`${checks} projector browser checks passed with real TiddlyWiki popup and refresh.`);
 }finally{await browser.close();}
