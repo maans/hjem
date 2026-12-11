@@ -54,7 +54,11 @@ try{
   assert.equal(state.position,0);assert.equal(state.title,'$:/test/arrangement-source');assert.match(state.source,/M:12\/8/);assert.equal(state.oldLyrics,undefined);assert.equal(state.mode,'metronome');assert.match(state.key,/Greb C · Capo 2 · Klinger D/);
  });
  await check('native melody and paired PDF retain the same metronome buffer and advancing clock',async()=>{
-  await start();await page.evaluate(()=>{const t=window.__arrangementTest;t.controller=t.player.controller;t.buffer=t.controller.midiBuffer;t.position=t.controller.percent;});
+  await start();
+  // Regression: a chord overview may still be mounted in memory but hidden.
+  // Playback must visibly highlight its current ABC note, not the hidden text.
+  await page.waitForFunction(()=>window.__arrangementTest.player.element.querySelectorAll('.huwabc-playing-note').length>0,null,{timeout:10000});
+  await page.evaluate(()=>{const t=window.__arrangementTest;t.controller=t.player.controller;t.buffer=t.controller.midiBuffer;t.position=t.controller.percent;});
   for(const id of ['melody-pdf','melody']){
    await select.selectOption(id);
    const state=await page.evaluate(()=>{const t=window.__arrangementTest,c=t.player.controller;return {same:c===t.controller&&c.midiBuffer===t.buffer,running:c.isStarted,position:c.percent,previous:t.position,mode:document.querySelector('#arrangement-native-mixer .huwabc-transport-sound').dataset.audioMode,pages:t.player.getPager()?.info?.().count};});
