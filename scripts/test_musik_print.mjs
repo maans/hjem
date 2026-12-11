@@ -52,10 +52,10 @@ try{
  await page.evaluate(()=>{
   $tw.wiki.addTiddler(new $tw.Tiddler({title:'$:/config/huwiki/abc/audio-engine-mode',text:'tiny'}));
   const module=$tw.modules.execute('$:/plugins/huwiki/abc/minimal-player.js'),original=module.mount;
-  module.mount=function(host,options){const player=original(host,options);if(options.fields.title==='Happy Xmas (War Is Over) – Sangark')window._musikSongPlayer=player;return player;};
+  module.mount=function(host,options){const player=original(host,options);if(options.fields.title==='Happy Xmas (War Is Over)')window._musikSongPlayer=player;return player;};
  });
- await page.getByRole('link',{name:'Sangark – akkorder over teksten',exact:true}).first().click();
- const songFrame=page.locator('.tc-tiddler-frame[data-tiddler-title="Happy Xmas (War Is Over) – Sangark"]');
+ await page.getByRole('link',{name:'Happy Xmas (War Is Over)',exact:true}).first().click();
+ const songFrame=page.locator('.tc-tiddler-frame[data-tiddler-title="Happy Xmas (War Is Over)"]');
  await songFrame.locator('.huwabc-annotation-song').waitFor({state:'visible',timeout:30000});
  assert.equal(await songFrame.locator('.huwabc-autoscroll').count(),0,'Shared playback must not mount a competing pixel scroller');
  await page.evaluate(()=>window._musikSongPlayer.openMixer());

@@ -179,7 +179,7 @@ check('Til start pauses and returns to this song, including in a nested containe
 });
 check('real song renderer adds controls to both text forms, never plain chord charts', () => {
   const ABC = load('$:/plugins/huwiki/abc/vendor/abcjs.js');
-  const fields = modules.get('Happy Xmas (War Is Over) – Sangark');
+  const fields = modules.get('Happy Xmas (War Is Over)');
   assert(fields && fields['abc-source']);
   for (const kind of ['annotation', 'transcript', 'chords']) {
     const e = environment(); e.api.destroy(); e.paper.textContent = '';

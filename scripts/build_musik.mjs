@@ -2,6 +2,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import crypto from 'node:crypto';
+import {HAPPY_TITLE,HAPPY_LEGACY} from './consolidate_musik_song.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const forge=path.join(root,'.forge-source');
@@ -49,12 +51,17 @@ for(const t of custom){
 const updates=new Map(custom.map(t=>[t.title,t]));
 const happySource=await fs.readFile(path.join(source,'happy-xmas-c.abc'),'utf8');
 const happyVersions=custom.filter(t=>t['abc-source-file']==='happy-xmas-c.abc');
-if(happyVersions.length!==2||happyVersions.some(t=>t['abc-source']!==happySource||t['abc-key']!=='C'))
- throw Error('Both Happy Xmas views must match the canonical C-major ABC source');
+if(happyVersions.length!==1||happyVersions[0].title!==HAPPY_TITLE||happyVersions.some(t=>t['abc-source']!==happySource||t['abc-key']!=='C'))
+ throw Error('Happy Xmas must be one song matching the canonical C-major ABC source');
+const happyAssets=JSON.parse(await fs.readFile(path.join(source,'happy-xmas-pdf.json'),'utf8'));
+const happyHash=crypto.createHash('sha256').update(happySource).digest('hex');
+if(!Array.isArray(happyAssets)||happyAssets.length!==3||happyAssets.some(t=>t['source-sha256']!==happyHash||!t.title.startsWith('$:/musik/assets/happy-xmas-c')))
+ throw Error('Regenerate the public Happy Xmas PDF from the current ABC source');
+for(const asset of happyAssets)updates.set(asset.title,asset);
 for(const [filename,title,type,extra] of [
  ['chord-lyrics-above.js','$:/plugins/huwiki/abc/chord-overview.js','application/javascript',{'module-type':'library'}],
  ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}],
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js']
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js','song-views.js']
   .map(filename=>[filename,'$:/plugins/huwiki/abc/'+filename,'application/javascript',{'module-type':'library'}]),
  ['projector-view.js','$:/plugins/huwiki/abc/projector-view.js','application/javascript',{'module-type':'widget'}],
  ['projector.css','$:/musik/projector.css','text/css',{tags:'$:/tags/Stylesheet'}]
@@ -84,10 +91,16 @@ if(process.argv.includes('--preserve-installed')){
  if(!stores.length)throw Error('Missing installed TiddlyWiki store');
  const existing=new Map(stores.flatMap(m=>JSON.parse(m[1])).map(t=>[t.title,t]));
  if(!existing.has('$:/core')||!existing.has('$:/plugins/huwiki/abc'))throw Error('Incomplete installed wiki');
+ if(existing.has('$:/plugins/huwiki/repertoire')){
+  for(const [file,title,kind] of [
+   ['repertoire-model.js','$:/plugins/huwiki/repertoire/model.js','library'],
+   ['repertoire-book-widget.js','$:/plugins/huwiki/repertoire/book-widget.js','widget']
+  ])updates.set(title,{title,type:'application/javascript','module-type':kind,text:await fs.readFile(path.join(source,file),'utf8')});
+ }
  const pending=new Map(updates),edits=[];
  for(let i=0;i<stores.length;i++){
-  const m=stores[i],items=JSON.parse(m[1]);
-  let changed=false;
+  const m=stores[i],originalItems=JSON.parse(m[1]),items=originalItems.filter(t=>!HAPPY_LEGACY.includes(t.title));
+  let changed=items.length!==originalItems.length;
   for(let j=0;j<items.length;j++){
    const replacement=pending.get(items[j].title);
    if(replacement){pending.delete(items[j].title);if(JSON.stringify(items[j])!==JSON.stringify(replacement)){items[j]=replacement;changed=true;}}
