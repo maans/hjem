@@ -49,7 +49,7 @@ exports.mount=function(host,options){
  // the engraving and match visible events to that same performed time.
  var audioVisual=null,scoreProjection=null,viewTimeline=null,lastSoundEvent=null;
  var viewport=null,chordOverview=null,miniMixer=null,mixerButton=null,preparing=false;
- var textFollower=null,followEnabled=true,transportMuted=false,transportAudioMode='sound',transportPosition=0,transportModel=null,transportTimings=null,transportSource=null,transportTempo=0,tempoRevision=0,tempoBusy=false,requestedTempo=null,beatModel=null,beatTimeline=null;
+ var textFollower=null,noteFollower=null,followEnabled=true,transportMuted=false,transportAudioMode='sound',transportPosition=0,transportModel=null,transportTimings=null,transportSource=null,transportTempo=0,tempoRevision=0,tempoBusy=false,requestedTempo=null,beatModel=null,beatTimeline=null;
  // The standard TiddlyWiki ⋯ menu writes only an ephemeral view preference.
  // Visual choices within one arrangement keep its clock. A different
  // arrangement is a different performance and starts paused at its beginning.
@@ -129,6 +129,10 @@ exports.mount=function(host,options){
 
  if(options.follow&&controls&&controls.parentNode===box&&!unifiedViews)box.insertBefore(paper,controls);
  var pager=options.paged?PageView.mount(paper,{interactive:true,bookNavigation:options.bookNavigation,instrumentView:instrumentView,wiki:options.wiki,state:options.state,flexiblePages:!!options.flexiblePages,title:fields.title||"",audio:options.audio!==false,onPageSelect:cuePage,transport:function(){return controls;}}):null;
+ // The score and lyric views share the transport clock. Let the built-in
+ // page reader handle paginated notation; unpaged notes use an anchored
+ // follower that can be paused for manual browsing.
+ if(!pager&&options.audio!==false)noteFollower=TransportFollow.mount(paper,{enabled:followEnabled,onChange:function(value){followEnabled=value;refreshTransport(false);}});
  function show(message,error){
   if(!alive())return;
   if(!message&&arrangementNotice)message=arrangementNotice;
@@ -148,6 +152,7 @@ exports.mount=function(host,options){
  function playing(value){
   if(pager)pager.setPlaying(value);
   if(textFollower)textFollower.setPlaying(value&&!pdfSelected());
+  if(noteFollower)noteFollower.setPlaying(value&&!pdfSelected());
   if(miniMixer)miniMixer.updatePlayback(value);
   box.classList.toggle('huwabc-playing',!!value);if(options.onPlaying)options.onPlaying(value);
   if(playButton){playButton.setAttribute('aria-label',text(value?'Pause':'Afspil'));playButton.setAttribute('title',text(value?'Pause':'Afspil')+' · Shift+Space');playButton.setAttribute('aria-keyshortcuts','Space Shift+Space');}
@@ -315,7 +320,9 @@ exports.mount=function(host,options){
   if(model!==beatTimeline){beatTimeline=model;beatModel=Metronome.build(ABC,audioVisual&&audioVisual._huwabcPerformedSource||Display.presentation(source),model);}
   var isPlaying=!!(controller&&controller.isStarted);
   return {available:!!controller&&!!audioVisual&&!!controller.visualObj&&!renderPending,bpm:actualTempo(),pulse:pulse===.375?'♩.':pulse===.5?'𝅗𝅥':pulse===.125?'♪':'♩',
-   position:Math.max(0,Math.min(ms,duration)),duration:duration,canFollow:!!textFollower&&!pdfSelected(),following:!!textFollower&&!pdfSelected()&&textFollower.isEnabled(),muted:transportMuted,
+   position:Math.max(0,Math.min(ms,duration)),duration:duration,
+   canFollow:!pdfSelected()&&(selectedView().kind==='notation'?!!(pager||noteFollower):!!textFollower),
+   following:!pdfSelected()&&(selectedView().kind==='notation'?(pager?pager.isFollowing():!!(noteFollower&&noteFollower.isEnabled())):!!(textFollower&&textFollower.isEnabled())),muted:transportMuted,
    audioMode:transportAudioMode,playing:isPlaying,beat:Metronome.atTime(beatModel,ms,isPlaying),
    label:at?[(at.section||''),'Takt '+at.bar,(at.occurrence>1?at.occurrence+'. gang':'')].filter(Boolean).join(' · '):'',
    message:model?(model.warnings||[]).join(' · '):''};
@@ -339,6 +346,8 @@ exports.mount=function(host,options){
   if(controller.isLoaded)StartPosition.seek(controller,audioVisual,ms);
   else{pendingStart=ms;controller.setProgress(ms/model.duration,model.duration);}
   if(textFollower){followEnabled=true;textFollower.setEnabled(true);}
+  if(noteFollower)noteFollower.setEnabled(true);
+  if(pager&&pager.resumeFollowing)pager.resumeFollowing();
   var event=eventAt(ms);if(event)follow(Object.assign({},event,{milliseconds:ms,seek:true}));
   refreshTransport(false);return true;
  }
@@ -383,8 +392,16 @@ exports.mount=function(host,options){
    event=visibleEvent(event.milliseconds);
    if(!event)return;
   }
-  if(pager)pager.onEvent(event);
-  if(chordOverview){var target=chordOverview.follow(event);if(textFollower&&!pdfSelected())textFollower.follow(target,event);refreshTransport(false);return;}
+  // A mounted chord overview is not necessarily the currently visible view.
+  // Route the live note to the selected score rather than a hidden text layer.
+  var activeKind=unifiedViews?selectedView().kind:(chordOverview?'lyrics':'notation');
+  if(activeKind==='pdf'){refreshTransport(false);return;}
+  if(pager&&activeKind==='notation')pager.onEvent(event);
+  if(chordOverview&&(activeKind==='lyrics'||activeKind==='chords')){
+   var target=chordOverview.follow(event);
+   if(textFollower)textFollower.follow(target,event);
+   refreshTransport(false);return;
+  }
   (event.elements||[]).forEach(function(group){(Array.isArray(group)?group:[group]).forEach(function(node){
    // ABCJS events can include non-note SVG elements. In the follow camera,
    // never add a highlight class to rectangles/overlays or hidden voices.
@@ -401,6 +418,8 @@ exports.mount=function(host,options){
    visible.forEach(function(node){node.classList.add('huwabc-playing-note');activeNotes.push(node);});
   }
   var note=viewport?viewport.follow(event):visible[0],svg=note&&note.ownerSVGElement;
+  if(noteFollower&&note)noteFollower.follow(note,event);
+  refreshTransport(false);
   if(!svg||!svg.getScreenCTM||!svg.createSVGPoint||!note.getBoundingClientRect)return;
   var rect=note.getBoundingClientRect(),staff=note.closest&&note.closest('.huwabc-tabs-only,.abcjs-staff-wrapper'),staffRect=staff?staff.getBoundingClientRect():rect;
   var ctm=svg.getScreenCTM();if(!ctm)return;
@@ -449,7 +468,13 @@ exports.mount=function(host,options){
    getProjectorSource:function(){return source;},getProjectorFields:function(){return fields;},
    initialTab:chordOverview?'chords':'voices',
    getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,onAudioMode:setTransportAudioMode,
-   onFollow:function(value){followEnabled=!!value;if(textFollower)textFollower.setEnabled(followEnabled);},
+   onFollow:function(value){
+    followEnabled=!!value;
+    if(textFollower)textFollower.setEnabled(followEnabled);
+    if(noteFollower)noteFollower.setEnabled(followEnabled);
+    if(pager&&pager.setFollowEnabled)pager.setFollowEnabled(followEnabled);
+    refreshTransport(false);
+   },
    getInstrumentViews:arrangement.external?undefined:options.getInstrumentViews,onInstrumentViewChange:arrangement.external?undefined:options.onInstrumentViewChange,onEditScore:arrangement.external?undefined:options.onEditScore,
    getScoreView:arrangement.external?undefined:options.getScoreView,cycleScoreView:!arrangement.external&&options.cycleScoreView&&function(key){
     require('$:/plugins/huwiki/abc/mixer-visibility.js').prepareRedraw(controller,longestRenderMs);
@@ -740,6 +765,7 @@ exports.mount=function(host,options){
   if(unbindShortcuts)unbindShortcuts();shortcutHost.removeEventListener('pointerdown',activateByPointer,true);paper.removeEventListener('click',paperClicked);
   if(viewport)viewport.destroy();
   if(textFollower){textFollower.destroy();textFollower=null;}
+  if(noteFollower){noteFollower.destroy();noteFollower=null;}
   if(chordOverview){chordOverview.destroy();chordOverview=null;}
   stopDrone();clearCue();clearFollow();
   if(controller){controller._disposed=true;Playback.unregister(controller);controller.destroy();}
