@@ -68,10 +68,12 @@ function availableViews(wiki,value){
  if(f["repertoire-song-views"]){
   var selected=SongViews.choices(wiki,f);
   selected.forEach(function(view){
+   var arrangement=SongViews.resolve(wiki,f,view);
    var pdf=view.kind==="pdf"?pdfReference(wiki,view.source):"";
    if(view.kind==="pdf"&&!pdf)return;
    out.push({role:view.id,label:view.label,format:view.kind==="pdf"?"pdf":"abc",abc:view.kind!=="pdf",pdf:pdf,
-    sourceTitle:f.title||"",abcLabel:view.label,songView:view.id,songKind:view.kind});
+    sourceTitle:arrangement.sourceTitle,workTitle:f.title||"",abcSourceTitle:arrangement.sourceTitle,
+    songSourceError:arrangement.error,playable:!arrangement.error,abcLabel:view.label,songView:view.id,songKind:view.kind});
   });
   var videoChoice=video(wiki,t);if(videoChoice.id)out.push({role:"youtube",label:"YouTube",format:"youtube",abc:false,pdf:"",sourceTitle:f.title||"",video:videoChoice});
   if(out.length)return out;
@@ -238,10 +240,12 @@ function setNotationSettings(wiki,setlistTitle,itemTitle,value){
 exports.notationSettings=notationSettings;exports.setNotationSettings=setNotationSettings;
 // Read the score header without modifying the original music tiddler.
 // A K: field describes the notated key signature; do not guess a concert key from the title.
-function sourceAgreement(wiki,itemTitle,setlistTitle){
- var item=wiki.getTiddler(itemTitle),canonical=work(wiki,item),fields=canonical&&canonical.fields||{},chosen=presentation(wiki,setlistTitle,itemTitle);
- var source=abcAvailable(canonical)?canonical:wiki.getTiddler(chosen.sourceTitle);
- if(!abcAvailable(source)){var first=availableViews(wiki,canonical).find(function(v){return v.abc;});source=first&&wiki.getTiddler(first.sourceTitle);}
+function sourceAgreement(wiki,itemTitle,setlistTitle,selected){
+ var item=wiki.getTiddler(itemTitle),canonical=work(wiki,item),chosen=selected||presentation(wiki,setlistTitle,itemTitle);
+ var source=chosen.abcSourceTitle?wiki.getTiddler(chosen.abcSourceTitle):abcAvailable(canonical)?canonical:wiki.getTiddler(chosen.sourceTitle);
+ if(!chosen.abcSourceTitle&&!abcAvailable(source)){var first=availableViews(wiki,canonical).find(function(v){return v.abc;});source=first&&wiki.getTiddler(first.sourceTitle);}
+ var fields=chosen.abcSourceTitle?source&&source.fields||{}:canonical&&canonical.fields||{};
+ var sourceTitle=source&&source.fields.title||chosen.abcSourceTitle||canonical&&canonical.fields.title||'',external=!!(chosen.abcSourceTitle&&canonical&&sourceTitle!==canonical.fields.title);
  var abc=source&&(source.fields["abc-source"]||"");
  if(!abc&&source&&source.fields.type==="text/vnd.abc")abc=source.fields.text||"";
  var key="",tempo="",lines=String(abc||"").split(/\r?\n/);
@@ -253,17 +257,20 @@ function sourceAgreement(wiki,itemTitle,setlistTitle){
  key=fields["repertoire-key"]||fields["abc-key"]||key;tempo=fields["repertoire-tempo"]||fields["abc-tempo"]||tempo;
  if(!fields["repertoire-key"]&&/^%%MIDI\s+transpose\s/m.test(abc)){
   var live=require("$:/plugins/huwiki/repertoire/live-score.js"),offset=live.soundingOffset(abc);
-  if(offset)return {key:live.shiftKey(key,offset),writtenKey:key,tempo:tempo};
+  if(offset)return {key:live.shiftKey(key,offset),writtenKey:key,tempo:tempo,sourceTitle:sourceTitle,external:external};
  }
- return {key:key,tempo:tempo};
+ return {key:key,tempo:tempo,sourceTitle:sourceTitle,external:external};
 }
-function baseline(wiki,itemTitle,setlistTitle){
- var item=wiki.getTiddler(itemTitle),f=item&&item.fields||{},source=sourceAgreement(wiki,itemTitle,setlistTitle);
- return {key:f["repertoire-key"]||source.key,tempo:f["repertoire-tempo"]||source.tempo,
+function baseline(wiki,itemTitle,setlistTitle,selected){
+ var item=wiki.getTiddler(itemTitle),f=item&&item.fields||{},source=sourceAgreement(wiki,itemTitle,setlistTitle,selected);
+ // A piece's own defaults describe its original arrangement. Explicit
+ // orchestra/set agreements remain intentional choices for the performance.
+ var scoped=f[KIND]==='orchestra-item'||!source.external;
+ return {key:scoped&&f["repertoire-key"]||source.key,tempo:scoped&&f["repertoire-tempo"]||source.tempo,
   form:f["repertoire-form"]||"",instrumentation:f["repertoire-instrumentation"]||"",cues:f["repertoire-cues"]||""};
 }
-function effective(wiki,setlistTitle,itemTitle){
- var details=baseline(wiki,itemTitle,setlistTitle),setlist=wiki.getTiddler(setlistTitle);
+function effective(wiki,setlistTitle,itemTitle,selected){
+ var details=baseline(wiki,itemTitle,setlistTitle,selected),setlist=wiki.getTiddler(setlistTitle);
  var override=setlist&&overrides(setlist)[itemTitle]||{};
  Object.keys(override).forEach(function(k){
   if(!Object.prototype.hasOwnProperty.call(details,k))return;
