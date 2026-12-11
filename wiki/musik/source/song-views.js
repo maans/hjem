@@ -53,7 +53,7 @@ function choices(wiki,fields){
  readList(fields['repertoire-song-views']).forEach(function(item){
   if(!item||typeof item!=='object'||!Object.prototype.hasOwnProperty.call(labels,item.kind))return;
   var id=value(item.id)||item.kind;if(seen[id]||id.length>120)return;seen[id]=true;
-  result.push({id:id,kind:item.kind,label:value(item.label)||labels[item.kind],source:value(item.source),key:value(item.key)});
+  result.push({id:id,kind:item.kind,label:value(item.label)||labels[item.kind],source:value(item.source),key:value(item.key),abcSource:value(item.abcSource)});
  });
  if(!result.length){
   var kind=fields['repertoire-sheet-format']==='chords'||fields['abc-chords-overview']==='yes'?'chords':'notation';
@@ -65,6 +65,23 @@ function choices(wiki,fields){
   });
  }
  return result;
+}
+function abcSource(fields){
+ fields=fields||{};
+ if(typeof fields['abc-source']==='string'&&fields['abc-source'].trim())return fields['abc-source'];
+ return fields.type==='text/vnd.abc'&&typeof fields.text==='string'?fields.text:'';
+}
+// A visual choice belongs to the song; its clock and notation belong to an
+// arrangement. Never fill a missing linked arrangement with the song's ABC.
+function resolve(wiki,canonical,choice,preparedSource){
+ canonical=canonical||{};choice=choice||{};
+ var canonicalTitle=value(canonical.title),sourceTitle=value(choice.abcSource)||canonicalTitle;
+ var external=sourceTitle!==canonicalTitle,record=external&&wiki&&wiki.getTiddler?wiki.getTiddler(sourceTitle):null;
+ var fields=external?record&&record.fields||{}:canonical;
+ var source=!external&&preparedSource!==undefined?String(preparedSource):abcSource(fields);
+ var error=source.trim()?'':'Nodekilden til denne visning er ikke tilgængelig.';
+ return {canonicalTitle:canonicalTitle,sourceTitle:sourceTitle,viewId:choice.id||'',fields:fields,source:source,external:external,error:error,
+  signature:JSON.stringify([sourceTitle,source,fields['abc-playback-transpose']||'',fields['repertoire-capo']||'',fields['abc-key']||''])};
 }
 function installStyle(host){
  var style=host.ownerDocument.createElement('style');style.textContent=
@@ -114,6 +131,6 @@ function pdf(host,options){
  if(valid){page=Math.max(1,Math.min(count,Number(options.page)||1));if(win.ResizeObserver){resize=new win.ResizeObserver(paint);resize.observe(host);}else win.addEventListener('resize',paint);paint();}
  return api;
 }
-exports.choices=choices;exports.installStyle=installStyle;exports.pdf=pdf;
+exports.choices=choices;exports.resolve=resolve;exports.abcSource=abcSource;exports.installStyle=installStyle;exports.pdf=pdf;
 exports.playbackShift=playbackShift;exports.keyStatus=keyStatus;exports.soundingConfig=soundingConfig;exports.shiftNotes=shiftNotes;exports.soundingAudio=soundingAudio;
 })();

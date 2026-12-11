@@ -54,7 +54,7 @@ function environment(options = {}) {
     const module = { exports: {} }; cache.set(title, module.exports);
     vm.runInNewContext(code, {
       exports: module.exports, module, require: load, window: win, document: doc, console,
-      $tw: { wiki, utils: { parseStringArray: value => String(value || '').split(/\s+/).filter(Boolean) } },
+      $tw: { wiki, Tiddler:function(...records){this.fields=Object.assign({},...records.filter(Boolean).map(record=>record.fields||record));},utils: { parseStringArray: value => String(value || '').split(/\s+/).filter(Boolean) } },
       MutationObserver: win.MutationObserver, requestAnimationFrame: win.requestAnimationFrame.bind(win),
       cancelAnimationFrame: win.cancelAnimationFrame.bind(win), performance: win.performance,
       NodeFilter: win.NodeFilter, navigator: win.navigator,
@@ -128,10 +128,14 @@ function playerEnvironment(extraFields = {}, assets = {}) {
       buffers.push(buffer); return buffer;
     }
   };
-  const ABC = e.abc(), source = fs.readFileSync(path.join(sourceDir, 'happy-xmas-c.abc'), 'utf8');
+  const ABC = e.abc(), source = extraFields['abc-source']||fs.readFileSync(path.join(sourceDir, 'happy-xmas-c.abc'), 'utf8');
   const fields = Object.assign({ title: 'Unit song', 'abc-source': source, 'abc-chords-overview': 'yes', 'abc-chord-lyrics': 'chords-above', 'abc-bars-per-line': '4' }, extraFields);
   const readTiddler = e.wiki.getTiddler;
+  assets[fields.title]=fields;
   e.wiki.getTiddler = title => assets[title] ? {fields: Object.assign({title}, assets[title])} : readTiddler(title);
+  const listeners=new Set();e.wiki.addEventListener=(_event,handler)=>listeners.add(handler);e.wiki.removeEventListener=(_event,handler)=>listeners.delete(handler);
+  e.wiki.addTiddler=record=>{assets[record.fields.title]=record.fields;Promise.resolve().then(()=>listeners.forEach(handler=>handler({[record.fields.title]:{modified:true}})));};
+  e.wiki.allTitles=()=>Object.keys(assets);
   const player = e.load(prefix + 'minimal-player.js').mount(e.host, {
     ABC, source, fields, wiki: e.wiki, follow: true, followChordsOnly: true, mixerButton: true,
     mixerTitle: 'Unit song', floatingMixer: () => true, audio: true
@@ -339,6 +343,71 @@ async function main() {
     const buffer=controller.midiBuffer;controller.pause();const paused=controller.percent;
     e.player.setSongView('lyrics');e.player.setSongView('pdf');await e.settle(5);
     assert.equal(controller.percent,paused);assert.equal(controller.isStarted,false);assert.equal(controller.midiBuffer,buffer);e.close();
+  });
+  function arrangementFixture(defaultView='chart') {
+    const old='X:1\nT:Original test chart\nM:6/8\nL:1/8\nQ:3/8=50\nK:C\nP:Old form\n"^Old words""C"z6 | "F"z6 | "G"z6 | "C"z6 |]';
+    const melody='X:1\nT:Original test melody\nM:12/8\nL:1/8\nQ:3/8=66\nK:C\nP:New form\n"C"C3 E3 G3 c3 | "F"F3 A3 c3 f3 |]\nw: New words follow this mel- o- dy now\n';
+    const pixel='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
+    const assets={
+      'Alternate score':{type:'text/vnd.abc',text:melody,'repertoire-work-title':'Unit song','repertoire-kind':'arrangement','abc-key':'C','abc-playback-transpose':'2','repertoire-capo':'2','abc-accompaniment':JSON.stringify({voiceSettings:{'0':{volume:73}}})},
+      'Alternate PDF':{type:'application/pdf',text:Buffer.from('%PDF-1.4\n%%EOF\n').toString('base64'),'repertoire-pdf-pages':'[[Alternate page]]','repertoire-work-title':'Unit song'},
+      'Alternate page':{type:'image/png',text:pixel}
+    };
+    const e=playerEnvironment({'abc-source':old,'abc-key':'C','abc-playback-transpose':'2','repertoire-capo':'2',
+      'repertoire-audio-lyrics':'[{"text":"Unrelated recording words","start":0}]',
+      'repertoire-song-views':JSON.stringify([{id:'chart',kind:'chords',label:'Chart'},
+        {id:'melody',kind:'notation',label:'Melody',abcSource:'Alternate score'},
+        {id:'melody-pdf',kind:'pdf',label:'Melody PDF',source:'Alternate PDF',key:'D',abcSource:'Alternate score'},
+        {id:'missing',kind:'notation',label:'Missing version',abcSource:'Unavailable score'}]),'repertoire-song-default-view':defaultView},assets);
+    return Object.assign(e,{assets,melody});
+  }
+  await check('changing arrangement stops at its own start and reads its meter, tempo and text while preserving common mix preferences',async()=>{
+    const e=arrangementFixture();await e.settle();
+    e.player.updateConfig({melodyVolume:61,reverb:23,metronomeVolume:45,voiceSettings:{'0':{volume:31}}});
+    const controller=e.player.controller,play=controller.play();await e.settle(30);await play;
+    e.find('sound').click();e.find('sound').click();const starts=e.calls.starts;
+    e.player.setSongView('melody');await e.settle(30);
+    assert.equal(e.player.controller,controller);assert.equal(controller.isStarted,false);assert.equal(controller.percent,0);assert.equal(e.calls.starts,starts);
+    assert.equal(e.find('sound').dataset.audioMode,'metronome');assert.equal(Number(e.find('bpm').value),66);
+    const active=e.player.getArrangement(),mix=JSON.parse(active.fields['abc-accompaniment']);
+    assert.equal(active.sourceTitle,'Alternate score');assert.match(active.source,/M:12\/8/);assert.match(active.source,/w: New words/);
+    assert.equal(active.fields['repertoire-audio-lyrics'],undefined);assert.equal(mix.melodyVolume,61);assert.equal(mix.reverb,23);assert.equal(mix.metronomeVolume,45);assert.equal(mix.voiceSettings['0'].volume,73);
+    assert.equal(e.doc.querySelector('.huwabc-annotation-song'),null,'The old chart text must be removed');
+    assert.match(e.doc.querySelector('.huwabc-song-key-status').textContent,/Greb C · Capo 2 · Klinger D/);e.close();
+  });
+  await check('a linked melody and PDF preserve the exact running clock and metronome while both use the new source',async()=>{
+    const e=arrangementFixture('melody');await e.settle();e.find('sound').click();e.find('sound').click();
+    const controller=e.player.controller,play=controller.play();await e.settle(30);await play;
+    const buffer=controller.midiBuffer,starts=e.calls.starts,position=controller.percent;
+    e.player.setSongView('melody-pdf');await e.settle(10);
+    assert.equal(controller.midiBuffer,buffer);assert.equal(controller.isStarted,true);assert(controller.percent>position);assert.equal(e.calls.starts,starts);
+    assert.equal(e.player.getArrangement().source,e.melody);assert.equal(e.find('sound').dataset.audioMode,'metronome');
+    assert.match(e.doc.querySelector('.huwabc-song-key-status').textContent,/PDF-noder D/);assert.equal(e.player.getPager().info().count,1);
+    e.player.setSongView('melody');await e.settle(5);assert.equal(controller.midiBuffer,buffer);assert.equal(controller.isStarted,true);
+    e.player.setSongView('chart');await e.settle(20);assert.equal(controller.isStarted,false);assert.equal(controller.percent,0);assert.equal(Number(e.find('bpm').value),50);assert.equal(e.find('sound').dataset.audioMode,'metronome');e.close();
+  });
+  await check('arrangement selection cancels an in-flight Play and rapid changes never restart the old source',async()=>{
+    const e=arrangementFixture();await e.settle();e.holdNext();const play=e.player.controller.play();await e.settle(20);assert.equal(e.held.length,1);
+    e.player.setSongView('melody');e.player.setSongView('chart');e.player.setSongView('melody-pdf');
+    e.release();await e.settle(40);await play;
+    assert.equal(e.calls.starts,0);assert.equal(e.player.controller.isStarted,false);assert.equal(e.player.controller.percent,0);assert.equal(e.player.getSongView(),'melody-pdf');assert.equal(Number(e.find('bpm').value),66);e.close();
+  });
+  await check('missing linked ABC fails closed on initial load and can recover to a valid paired PDF without autoplay',async()=>{
+    const e=arrangementFixture('missing');await e.settle();
+    assert.equal(e.player.visual,null);assert.equal(e.player.controller.visualObj,null);assert.equal(e.player.getArrangement().source,'');assert.match(e.doc.querySelector('.huwabc-minimal-status').textContent,/ikke tilgængelig/);
+    e.player.setSongView('melody-pdf');await e.settle(25);assert(e.player.visual);assert.equal(e.player.getArrangement().sourceTitle,'Alternate score');assert.equal(e.calls.starts,0);
+    const play=e.player.controller.play();await e.settle(25);await play;e.player.setSongView('missing');await e.settle(15);
+    assert.equal(e.player.controller.isStarted,false);assert.equal(e.player.controller.visualObj,null);assert.equal(e.player.visual,null);e.close();
+  });
+  await check('linked arrangement mixer edits persist only on its source and source edits refresh its stopped clock',async()=>{
+    const e=arrangementFixture('melody');await e.settle();const before=JSON.stringify(e.assets['Unit song']);
+    const reverb=e.doc.querySelector('.huwabc-mini-mixer-reverb input');reverb.value='38';reverb.dispatchEvent(new e.win.Event('change',{bubbles:true}));await e.settle(20);
+    assert.equal(JSON.stringify(e.assets['Unit song']),before);assert.equal(JSON.parse(e.assets['Alternate score']['abc-accompaniment']).reverb,38);
+    const visual=e.player.visual;
+    e.wiki.addTiddler({fields:Object.assign({title:'Alternate score'},e.assets['Alternate score'],{'repertoire-projector-label':'New arrangement slides'})});await e.settle(10);
+    assert.equal(e.player.getArrangement().fields['repertoire-projector-label'],'New arrangement slides');assert.equal(e.player.visual,visual,'Metadata refresh must keep the same rendered tune');
+    e.wiki.addTiddler({fields:Object.assign({title:'Alternate score'},e.assets['Alternate score'],{text:e.melody.replace('3/8=66','3/8=72')})});await e.settle(25);
+    assert.equal(Number(e.find('bpm').value),72);assert.equal(e.player.controller.isStarted,false);assert.equal(e.calls.starts,0);assert.equal(JSON.stringify(e.assets['Unit song']),before);e.close();
   });
   await check('capo playback shifts every pitched track by two semitones, preserves drums and supports the drone', () => {
     const e=environment(),ABC=e.abc(),Views=e.load(prefix+'song-views.js');

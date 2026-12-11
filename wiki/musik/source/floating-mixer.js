@@ -94,8 +94,8 @@ module-type: library
     var isDanish = !wiki || !wiki.getTiddlerText || /da/i.test(wiki.getTiddlerText('$:/language', 'da'));
     function word(da, en) { return isDanish ? da : en; }
     function node(tag, cls, value) { var e = doc.createElement(tag); if (cls) e.className = cls; if (value !== undefined) e.textContent = value; return e; }
-    var musicTitle=String(options.title||word('Mixer','Mixer'));
-    var caption=displayMusicTitle(wiki,musicTitle);
+    var musicTitle=String(options.stateTitle||options.title||word('Mixer','Mixer'));
+    var caption=displayMusicTitle(wiki,String(options.title||musicTitle));
     // Persist layout by the complete source ID, independently of its caption.
     var storeKey='huwabc-mini-mixer-layout-v3-'+musicTitle;
     function safeState() { try { return JSON.parse(win.sessionStorage.getItem(storeKey) || 'null'); } catch (_) { return null; } }
@@ -125,6 +125,7 @@ module-type: library
     if (!canDock) floating = true; // Published static pages have no TiddlyWiki sidebar.
     var selectedTab = 'voices',projectorMediaMode=false;
     var recordingInfo=typeof MiniRecording.recording==='function'?MiniRecording.recording(wiki,musicTitle):null;
+    if(options.recordingScope==='source'&&recordingInfo&&recordingInfo.workTitle!==musicTitle)recordingInfo=null;
     var hasRecording=!!(recordingInfo&&recordingInfo.src),mediaTab=hasRecording?'recording':'youtube';
     // The projector tab is a view of the current output, not a change of
     // playback source. Retain the media transport when entering its preview.
@@ -240,7 +241,7 @@ module-type: library
       section.id=tabs[index].id+'-panel';section.setAttribute('aria-labelledby',tabs[index].id);
     });
     var projector=Projector.mount(projectorList,{
-      wiki:wiki,ABC:options.ABC,title:musicTitle,source:options.source,language:isDanish?'da':'en',
+      wiki:wiki,ABC:options.ABC,title:options.title||musicTitle,source:options.source,language:isDanish?'da':'en',
       getSource:function(){return options.getProjectorSource?options.getProjectorSource():(lastSource===undefined?options.source:lastSource);},
       getFields:function(){return options.getProjectorFields?options.getProjectorFields():(wiki&&wiki.getTiddler&&wiki.getTiddler(musicTitle)||{}).fields||{};},
       getPerformanceTimeline:options.getPerformanceTimeline,getTransportState:options.getTransportState
