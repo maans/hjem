@@ -46,25 +46,62 @@ try{
  await page.locator('#musik-print-preview button.mp-primary').click();
  assert.equal(await page.evaluate(()=>window._musikPrintSmoke),true,"Native print action did not fire");
  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
- // Open the actual full text renderer and exercise its independent transport.
+ // Open the actual full text renderer and use the native player/clock. The
+ // bundled tiny engine keeps this browser gate independent of soundfont hosts.
  await page.setViewportSize({width:768,height:600});
+ await page.evaluate(()=>{
+  $tw.wiki.addTiddler(new $tw.Tiddler({title:'$:/config/huwiki/abc/audio-engine-mode',text:'tiny'}));
+  const module=$tw.modules.execute('$:/plugins/huwiki/abc/minimal-player.js'),original=module.mount;
+  module.mount=function(host,options){const player=original(host,options);if(options.fields.title==='Happy Xmas (War Is Over) – Sangark')window._musikSongPlayer=player;return player;};
+ });
  await page.getByRole('link',{name:'Sangark – akkorder over teksten',exact:true}).first().click();
  const songFrame=page.locator('.tc-tiddler-frame[data-tiddler-title="Happy Xmas (War Is Over) – Sangark"]');
- const scrollBar=songFrame.locator('.huwabc-autoscroll');
- await scrollBar.waitFor({state:'visible',timeout:30000});
- const scrollButton=scrollBar.locator('button[data-action="toggle"]');
- await scrollButton.scrollIntoViewIfNeeded();
- await page.waitForTimeout(600); // Let TiddlyWiki finish the article-opening scroll.
- const scrollStart=await page.evaluate(()=>document.scrollingElement.scrollTop);
- await scrollButton.click();
- assert.equal(await scrollButton.getAttribute('aria-pressed'),'true','Text scroller did not start');
- await page.waitForFunction(start=>document.scrollingElement.scrollTop>start+2,scrollStart,{timeout:5000});
- await scrollButton.click();
- assert.equal(await scrollButton.getAttribute('aria-pressed'),'false','Text scroller did not pause');
+ await songFrame.locator('.huwabc-annotation-song').waitFor({state:'visible',timeout:30000});
+ assert.equal(await songFrame.locator('.huwabc-autoscroll').count(),0,'Shared playback must not mount a competing pixel scroller');
+ await page.evaluate(()=>window._musikSongPlayer.openMixer());
+ const mixer=page.locator('.huwabc-mini-mixer').filter({has:page.locator('.huwabc-mini-mixer-title').filter({hasText:'Happy Xmas'})}).first();
+ await mixer.waitFor({state:'visible'});
+ if(!await mixer.evaluate(e=>e.classList.contains('huwabc-mini-mixer--floating')))await mixer.locator('.huwabc-mini-mixer-detach').click();
+ await mixer.getByRole('tab',{name:/C7/}).click();
+ assert.equal(await mixer.locator('[data-performed-index]').count(),88,'Happy Xmas needs its second ending pass');
+ assert.equal(await mixer.locator('.huwabc-mini-mixer-section').count(),8,'Verse/chorus and repeated ending must be navigable');
+ const fixedBefore=await mixer.boundingBox();
+ await page.evaluate(()=>window.scrollBy(0,200));
+ const fixedAfter=await mixer.boundingBox();
+ assert.ok(Math.abs(fixedBefore.y-fixedAfter.y)<1,'Floating mixer moved with the song');
+ const play=mixer.locator('.huwabc-mini-mixer-play');
+ await play.click();
+ await page.waitForFunction(()=>window._musikSongPlayer.controller.isStarted,{timeout:30000});
+ await page.waitForFunction(()=>window._musikSongPlayer.controller.percent>0.001,{timeout:5000});
+ await play.click();
+ await page.waitForFunction(()=>!window._musikSongPlayer.controller.isStarted);
+ const paused=await page.evaluate(()=>window._musikSongPlayer.controller.percent);
+ await page.waitForTimeout(180);
+ assert.equal(await page.evaluate(()=>window._musikSongPlayer.controller.percent),paused,'Pause must stop the shared clock');
+ await mixer.locator('.huwabc-mini-mixer-section').filter({hasText:'Omkvæd 2'}).click();
+ assert.equal(await page.evaluate(()=>window._musikSongPlayer.controller.isStarted),false,'A paused seek must stay paused');
+ assert.match(await mixer.locator('.huwabc-transport-section').textContent(),/Omkvæd 2/);
+ const repeat=mixer.locator('[data-bar="73"][data-occurrence="2"] .huwabc-mini-mixer-chord').first();
+ const repeatMs=Number(await repeat.getAttribute('data-milliseconds'));
+ await repeat.click();
+ const sought=await page.evaluate(()=>{const c=window._musikSongPlayer.controller;return c.percent*c.timer.lastMoment;});
+ assert.ok(Math.abs(sought-repeatMs)<1,'Repeat jump must seek the second performed occurrence');
+ const positionBeforeTempo=await page.evaluate(()=>window._musikSongPlayer.controller.percent);
+ await mixer.locator('.huwabc-transport-bpm').fill('60');
+ await mixer.locator('.huwabc-transport-bpm').press('Enter');
+ await page.waitForFunction(()=>{const c=window._musikSongPlayer.controller;return c.currentTempo===60&&!c.isLoading;});
+ assert.equal(await page.evaluate(()=>window._musikSongPlayer.controller.isStarted),false,'Tempo change must keep pause');
+ const positionAfterTempo=await page.evaluate(()=>window._musikSongPlayer.controller.percent);
+ assert.ok(Math.abs(positionBeforeTempo-positionAfterTempo)<.001,'Tempo change moved the musical position');
+ await page.evaluate(()=>window._musikSongPlayer.openMixer());
+ await mixer.locator('.huwabc-transport-follow').click();
+ assert.equal(await mixer.locator('.huwabc-transport-follow').getAttribute('aria-pressed'),'false');
+ await mixer.locator('.huwabc-transport-follow').click();
+ assert.equal(await mixer.locator('.huwabc-transport-follow').getAttribute('aria-pressed'),'true');
  await page.emulateMedia({media:'print'});
- assert.equal(await scrollBar.isVisible(),false,'Autoscroll controls must not be printed');
+ assert.equal(await mixer.isVisible(),false,'Mixer/transport controls must not be printed');
  await page.emulateMedia({media:'screen'});
  const failing=errors.filter(s=>!/AudioContext|soundfont/i.test(s));
  assert.deepEqual(failing,[],"Page JavaScript errors");
- console.log("MusikWiki print smoke passed:",bars,"bars,",systems,"score SVGs, native print called");
+ console.log("MusikWiki browser smoke passed:",bars,"print bars,",systems,"score SVGs, 88 performed bars, fixed mixer, shared play/pause, repeat seek and tempo, native print called");
 }finally{await browser.close();}
