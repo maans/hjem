@@ -17,7 +17,7 @@ const prefix = '$:/plugins/huwiki/abc/';
 const local = new Map([
   ['chord-overview.js', 'chord-lyrics-above.js'], ['transport-controls.js', 'transport-controls.js'],
   ['transport-follow.js', 'transport-follow.js'], ['performance-timeline.js', 'performance-timeline.js'],
-  ['metronome.js', 'metronome.js'], ['projector.js', 'projector.js'], ['projector-sources.js', 'projector-sources.js'],
+  ['song-views.js', 'song-views.js'], ['metronome.js', 'metronome.js'], ['projector.js', 'projector.js'], ['projector-sources.js', 'projector-sources.js'],
   ['minimal-player.js', 'minimal-player.js'], ['floating-mixer.js', 'floating-mixer.js']
 ].map(([title, file]) => [prefix + title, path.join(sourceDir, file)]));
 function environment(options = {}) {
@@ -103,7 +103,7 @@ function mixerEnvironment(legacy = false) {
     setPosition: value => { state = Object.assign({}, state, { position: value }); mixer.updateTransport(); },
     close: () => { mixer.destroy(); closeEnvironment(); } });
 }
-function playerEnvironment() {
+function playerEnvironment(extraFields = {}, assets = {}) {
   const e = environment(), closeEnvironment = e.close;
   e.win.requestAnimationFrame = fn => e.win.setTimeout(() => fn(e.win.performance.now()), 16);
   e.win.cancelAnimationFrame = e.win.clearTimeout;
@@ -129,7 +129,9 @@ function playerEnvironment() {
     }
   };
   const ABC = e.abc(), source = fs.readFileSync(path.join(sourceDir, 'happy-xmas-c.abc'), 'utf8');
-  const fields = { title: 'Unit song', 'abc-source': source, 'abc-chords-overview': 'yes', 'abc-chord-lyrics': 'chords-above', 'abc-bars-per-line': '4' };
+  const fields = Object.assign({ title: 'Unit song', 'abc-source': source, 'abc-chords-overview': 'yes', 'abc-chord-lyrics': 'chords-above', 'abc-bars-per-line': '4' }, extraFields);
+  const readTiddler = e.wiki.getTiddler;
+  e.wiki.getTiddler = title => assets[title] ? {fields: Object.assign({title}, assets[title])} : readTiddler(title);
   const player = e.load(prefix + 'minimal-player.js').mount(e.host, {
     ABC, source, fields, wiki: e.wiki, follow: true, followChordsOnly: true, mixerButton: true,
     mixerTitle: 'Unit song', floatingMixer: () => true, audio: true
@@ -297,6 +299,74 @@ async function main() {
     assert.equal(e.doc.querySelectorAll('.huwabc-mini-mixer-chordbar').length, 4);
     assert.equal(e.doc.querySelector('.huwabc-mini-mixer-timeline-warning'), null);
     assert.equal(e.calls.starts, 0); e.close();
+  });
+  function visualFixture(defaultView = 'lyrics') {
+    const views = [{id:'lyrics',kind:'lyrics',label:'Sangark'},{id:'chords',kind:'chords',label:'Akkordskema'},{id:'pdf',kind:'pdf',label:'PDF',source:'Fixture PDF'}];
+    const pixel = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
+    return playerEnvironment({'repertoire-song-views':JSON.stringify(views),'repertoire-song-default-view':defaultView}, {
+      'Fixture PDF':{type:'application/pdf',text:Buffer.from('%PDF-1.4\n%%EOF\n').toString('base64'),'repertoire-pdf-pages':'[[Fixture page 1]] [[Fixture page 2]]'},
+      'Fixture page 1':{type:'image/png',text:pixel},'Fixture page 2':{type:'image/png',text:pixel}
+    });
+  }
+  await check('one song switches between lyrics, chart and PDF without replacing its running metronome transport', async () => {
+    const e=visualFixture();await e.settle();
+    const originalFields=JSON.stringify(e.fields),controller=e.player.controller;
+    assert.deepEqual(Array.from(e.player.songViews(),v=>v.id),['lyrics','chords','pdf']);
+    assert.equal(e.player.getSongView(),'lyrics');
+    const play=controller.play();await e.settle(30);await play;
+    e.find('sound').click();e.find('sound').click();
+    const buffer=controller.midiBuffer,starts=e.calls.starts,position=controller.percent;
+    assert(e.player.setSongView('pdf'));await e.settle(15);
+    assert.equal(e.player.controller,controller);assert.equal(controller.midiBuffer,buffer);assert.equal(e.calls.starts,starts);
+    assert.equal(controller.isStarted,true);assert(controller.percent>position);assert.equal(e.find('sound').dataset.audioMode,'metronome');
+    assert.equal(e.doc.querySelector('.huwabc-song-pdf-host').hidden,false);
+    assert(e.doc.querySelector('.huwabc-minimal-paper').classList.contains('huwabc-song-paper--background'));
+    assert(e.find('follow').hidden,'PDF has manual pages, never a hidden text scroller');
+    assert.equal(e.player.getPager().info().count,2);e.player.getPager().next();assert.equal(e.player.getPager().info().page,2);
+    assert(e.player.setSongView('chords'));assert(e.doc.querySelector('.huwabc-chord-overview--lyrics-above'));
+    assert(e.doc.querySelectorAll('.huwabc-lyrics-above-lane').length>0,'Chart keeps lyrics above the bars');
+    assert(e.player.setSongView('lyrics'));assert(e.doc.querySelector('.huwabc-annotation-song'));
+    assert(e.player.setSongView('pdf'));assert.equal(e.player.getPager().info().page,2,'PDF page survives a visual round trip');
+    assert.equal(e.player.controller,controller);assert.equal(controller.midiBuffer,buffer);assert.equal(e.calls.starts,starts);
+    assert.equal(JSON.stringify(e.fields),originalFields,'Visual choice does not modify song fields or saved accompaniment');e.close();
+  });
+  await check('opening directly in PDF still prepares the same ABC clock and allows metronome playback', async () => {
+    const e=visualFixture('pdf');await e.settle();
+    assert.equal(e.player.getSongView(),'pdf');assert(e.player.visual);assert(e.player.controller);
+    e.find('sound').click();e.find('sound').click();assert.equal(e.find('sound').dataset.audioMode,'metronome');
+    const controller=e.player.controller,play=controller.play();await e.settle(30);await play;
+    assert.equal(controller.isStarted,true);const position=controller.percent;await e.settle(15);assert(controller.percent>position);
+    const buffer=controller.midiBuffer;controller.pause();const paused=controller.percent;
+    e.player.setSongView('lyrics');e.player.setSongView('pdf');await e.settle(5);
+    assert.equal(controller.percent,paused);assert.equal(controller.isStarted,false);assert.equal(controller.midiBuffer,buffer);e.close();
+  });
+  await check('capo playback shifts every pitched track by two semitones, preserves drums and supports the drone', () => {
+    const e=environment(),ABC=e.abc(),Views=e.load(prefix+'song-views.js');
+    const source='X:1\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\n"C"C4 | "G"G4 |]';
+    const paper=e.doc.createElement('div');e.host.appendChild(paper);
+    const tune=ABC.renderAbc(paper,source,{add_classes:true})[0];
+    e.load(prefix+'accompaniment.js').prepare(ABC,tune,source,{enabled:true,style:'auto',metronome:true},true,{});
+    const base=tune.setUpAudio({}),fields={'abc-key':'C','abc-playback-transpose':'2','repertoire-capo':'2'};
+    Views.soundingAudio(tune,fields);const sounding=tune.setUpAudio({});
+    assert.equal(sounding.totalDuration,base.totalDuration);assert.equal(sounding.tracks.length,base.tracks.length);
+    let pitched=0,percussion=0,metronome=0;
+    base.tracks.forEach((track,index)=>{
+      const out=sounding.tracks[index],unpitched=track.huwabcPart==='drumVolume'||track.huwabcPart==='metronomeVolume'||track.some(event=>event.cmd==='program'&&(Number(event.instrument)===128||event.channel===9));
+      assert.equal(out.huwabcPart,track.huwabcPart);assert.equal(out.huwabcVoice,track.huwabcVoice);
+      track.forEach((event,n)=>{if(event.cmd!=='note')return;
+        assert.equal(out[n].start,event.start);assert.equal(out[n].duration,event.duration);
+        assert.equal(out[n].pitch,event.pitch+(unpitched?0:2));
+        if(unpitched)percussion++;else pitched++;if(track.huwabcPart==='metronomeVolume')metronome++;
+      });
+    });
+    assert(pitched>0&&percussion>0&&metronome>0,'Both pitched backing and click/percussion must be covered');
+    Views.soundingAudio(tune,fields);assert.equal(JSON.stringify(tune.setUpAudio({})),JSON.stringify(sounding),'Decorator is idempotent');
+    Views.soundingAudio(tune,{});assert.equal(JSON.stringify(tune.setUpAudio({})),JSON.stringify(base),'Shift can be removed without changing base sequence');
+    assert.equal(Views.soundingConfig({droneSa:'auto'},fields,source).droneSa,'2');
+    assert.equal(Views.soundingConfig({droneSa:'7'},fields,source).droneSa,'9');
+    assert.equal(Views.keyStatus(source,fields,{kind:'pdf',key:'D'}),'Greb C · Capo 2 · Klinger D · PDF-noder D');
+    assert.equal(Views.keyStatus(source.replace('K:C','K:E'),fields),'Greb E · Capo 2 · Klinger F♯');
+    assert.equal(fields['abc-key'],'C');e.close();
   });
   console.log(`${checks} shared minimixer transport checks passed.`);
 }

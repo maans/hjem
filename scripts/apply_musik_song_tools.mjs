@@ -11,12 +11,14 @@ const sourceDirectory=path.resolve(path.dirname(scriptPath),'../wiki/musik/sourc
 const targets=[
  {title:'$:/plugins/huwiki/abc/chord-overview.js',file:'chord-lyrics-above.js',type:'application/javascript',moduleType:'library'},
  {title:'$:/musik/chord-lyrics-above.css',file:'chord-lyrics-above.css',type:'text/css'},
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js'].map(file=>({
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js','song-views.js'].map(file=>({
   title:'$:/plugins/huwiki/abc/'+file,file,type:'application/javascript',moduleType:'library',allowCreate:true
  })),
  {title:'$:/plugins/huwiki/abc/projector-view.js',file:'projector-view.js',type:'application/javascript',moduleType:'widget',allowCreate:true},
  {title:'$:/plugins/huwiki/abc/projector-window',file:'projector-window.tid',type:'text/vnd.tiddlywiki',tidHeader:true,allowCreate:true},
- {title:'$:/musik/projector.css',file:'projector.css',type:'text/css',metadata:{tags:'$:/tags/Stylesheet'},allowCreate:true}
+ {title:'$:/musik/projector.css',file:'projector.css',type:'text/css',metadata:{tags:'$:/tags/Stylesheet'},allowCreate:true},
+ {title:'$:/plugins/huwiki/repertoire/model.js',file:'repertoire-model.js',type:'application/javascript',moduleType:'library',allowCreate:true,requiresPlugin:'$:/plugins/huwiki/repertoire'},
+ {title:'$:/plugins/huwiki/repertoire/book-widget.js',file:'repertoire-book-widget.js',type:'application/javascript',moduleType:'widget',allowCreate:true,requiresPlugin:'$:/plugins/huwiki/repertoire'}
 ];
 const targetTitles=new Set(targets.map(target=>target.title));
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -111,7 +113,7 @@ function inspectWiki(html){
    const entry={record:items[i],start:bodyStart+spans[i].start,end:bodyStart+spans[i].end,store:stores.length};
    records.push(entry);byTitle.set(items[i].title,entry);
   }
-  stores.push({count:items.length,appendAt:bodyStart+(spans.at(-1)?.end??close)});
+  stores.push({count:items.length,bodyStart,bodyEnd:bodyStart+token[3].length,appendAt:bodyStart+(spans.at(-1)?.end??close)});
  }
  if(!stores.length)throw Error('No TiddlyWiki JSON stores found');
  const core=byTitle.get('$:/core')?.record;
@@ -146,7 +148,8 @@ function protectedHtml(html,inspection,addition){
 /** Pure transformation; sourceText is keyed by the whitelisted canonical filenames. */
 export function patchSongToolsHtml(html,sourceText){
  const before=inspectWiki(html),edits=[],changedTitles=[],updatedTitles=[],newRecords=[],sources=[];
- for(const target of targets){
+ const activeTargets=targets.filter(target=>!target.requiresPlugin||before.byTitle.has(target.requiresPlugin));
+ for(const target of activeTargets){
   const rawSource=sourceText[target.file],text=sourceTextFor(target,rawSource),entry=before.byTitle.get(target.title);
   if(!entry&&!target.allowCreate)throw Error('Required existing song-view tiddler is missing: '+target.title);
   if(entry&&(entry.record.type!==target.type||(target.moduleType&&entry.record['module-type']!==target.moduleType)))
@@ -183,7 +186,7 @@ export function patchSongToolsHtml(html,sourceText){
   throw Error('Protected wiki data or HTML shell changed');
  for(const {record} of before.records){
   const actual=after.byTitle.get(record.title)?.record;
-  const target=targets.find(target=>target.title===record.title);
+  const target=activeTargets.find(target=>target.title===record.title);
   const expected=target?{...record,text:sourceTextFor(target,sourceText[target.file])}:record;
   if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Unexpected record change: '+record.title);
  }
@@ -202,6 +205,10 @@ export function patchSongToolsHtml(html,sourceText){
   protectedDataAndShellUnchanged:true,sources
  }};
 }
+
+// Reuse the validated, lossless TiddlyWiki store parser for explicit content
+// migrations. The code-only installer above never performs those migrations.
+export {inspectWiki,replaceSpans,jsonForScript,sha256};
 
 export async function applySongTools(input,output){
  const inputPath=path.resolve(input),outputPath=path.resolve(output);
