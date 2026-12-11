@@ -365,7 +365,7 @@ try{
   await live.waitForFunction(()=>window.$tw?.wiki&&window.$tw?.rootWidget,{timeout:30000});
   await live.evaluate(async()=>{
     const prefix='$:/plugins/huwiki/abc/',ABC=await $tw.modules.execute(prefix+'loader.js').load();
-    const title='Happy Xmas (War Is Over) – Akkordskema',tiddler=$tw.wiki.getTiddler(title);
+    const title='Happy Xmas (War Is Over)',tiddler=$tw.wiki.getTiddler(title);
     if(!tiddler?.fields['abc-source'])throw new Error('The input wiki has no Happy Xmas ABC edition to verify');
     const fields=tiddler.getFieldStrings(),source=fields['abc-source'];
     $tw.wiki.addTiddler(new $tw.Tiddler({title:'$:/config/huwiki/abc/audio-engine-mode',text:'tiny'}));

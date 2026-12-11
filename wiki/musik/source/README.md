@@ -2,11 +2,25 @@
 
 ## Happy Xmas (War Is Over)
 
-`happy-xmas-c.abc` er den fælles kilde til to versioner: **Sangark** med akkorder over ordene og **Akkordskema** med tekst over fire takter pr. linje. Toneart C-dur, taktart 6/8. Kilden er brugerens korark fra *Julerepertoire m Arosia koret 2019*, side 30–31, sats Bente Laursen; hele kildedokumentet er ikke en del af udgivelsen.
+`happy-xmas-c.abc` er kilden til ét nummer: **Happy Xmas (War Is Over)**. Nummeret har valgbare visninger: **Sangark** med akkorder over ordene, **Akkordskema** med tekst over fire takter pr. linje og **PDF**. Den offentlige PDF er et akkordskema genereret fra samme ABC; den private skolewiki kan desuden tilknytte de originale kornoder i D. Kilden er brugerens korark fra *Julerepertoire m Arosia koret 2019*, side 30–31, sats Bente Laursen; original-PDF'en er ikke en del af dette repository.
 
-Transpositionen er D → C (−2 halvtoner). Kildens C7/F7-overgange i den transponerede udgave, Bb/Gm og slutningens C–Dm–Dm–Dm–G–G–C–C er bevaret. Vers 1 og 3 er ens i dette korark. ABC'en har 80 hele takter med teksten grupperet efter fraser; optakten står som tekst foran første C. Slutningen har et gentagelsestegn.
+De skrevne greb er C, med capo 2 og klingende D. `abc-playback-transpose: 2` flytter den færdige afspilnings pitchede MIDI-events uden at ændre ABC-kildens C-akkorder, metronom eller trommer; `repertoire-capo: 2` angiver den fysiske capo. En kort indikator viser greb, capo, klingende toneart og den valgte PDF's toneart. Med lyd fra kan de samme C-greb bruges uden fysisk capo. `repertoire-key` sættes ikke til D for at simulere denne funktion, da det ville transponere kilden før afspilleren.
 
-Venstreplacerede ABC-tekstannotationer (`"<..."`) er tekst før akkordanslaget; overplacerede (`"^..."`) er tekst ved akkorden. De to visninger bruger feltet `abc-chord-lyrics` med værdierne `chords-above` og `above`. `chord-lyrics-above.js` er en lokal, eksplicit tilvalgt udvidelse af ABC-pluginets akkordoversigt. Andre numre beholder deres hidtidige visning.
+De skrevne akkorder er transponeret D → C (−2 halvtoner). Kildens C7/F7-overgange i denne grebsudgave, Bb/Gm og slutningens C–Dm–Dm–Dm–G–G–C–C er bevaret. Vers 1 og 3 er ens i dette korark. ABC'en har 80 hele takter med teksten grupperet efter fraser; optakten står som tekst foran første C. Slutningen har et gentagelsestegn. Afspilningens +2 flytter akkorderne tilbage til klingende D.
+
+Venstreplacerede ABC-tekstannotationer (`"<..."`) er tekst før akkordanslaget; overplacerede (`"^..."`) er tekst ved akkorden. De to tekstvisninger bruger visningskopier af feltet `abc-chord-lyrics` med værdierne `chords-above` og `above`. `chord-lyrics-above.js` er en lokal, eksplicit tilvalgt udvidelse af ABC-pluginets akkordoversigt. Andre numre beholder deres hidtidige visning.
+
+### Ét nummer med flere visninger
+
+`repertoire-song-views` er en JSON-liste med `{id, kind, label, source?, key?}`. `kind` kan være `lyrics`, `chords`, `notation` eller `pdf`; flere navngivne PDF-/tekstversioner kan tilføjes efterhånden. `repertoire-song-default-view` vælger standarden. PDF-kilder har `repertoire-work-title`, `repertoire-pdf-key`, `repertoire-pdf-pages` og `repertoire-pdf-page-count`. Vedhæftede sider er systemtiddlere og bliver ikke selvstændige repertoireposter.
+
+`song-views.js` og `minimal-player.js` skifter kun det synlige materiale. Den samme AudioController, lydbuffer, position, tempo og lydtilstand fortsætter. I PDF-visning bevares ABC-grundlaget med målbar geometri uden for skærmen; dets tekstscroll suspenderes. Metronom og projektor følger stadig den fælles tidslinje. PDF-vælgeren viser sidetal og Auto/1/2-siders visning. En PDF uden sidebilleder bruger browserens PDF-understøttelse.
+
+Skolewikiens repertoireoverrides følger samme spiller i normal sætlistevisning og fuldskærm. Eksisterende simple numre med både PDF og ABC får også fælles afspilning på tværs af disse visninger. De to repertoireoverrides installeres kun i wikier, der allerede har repertoirepluginnet; den offentlige MusikWiki får ikke et halvt installeret repertoireplugin.
+
+`scripts/build_happy_xmas_pdf.py` genererer `happy-xmas-pdf.json` fra den eksakte C-ABC med 80 skrevne takter. PDF og sidebilleder har en kildechecksum, som build kontrollerer. Reproduktion kræver ReportLab 4.4.9, PyMuPDF 1.26.6 og DejaVu Sans; `--check` kontrollerer det genererede assetsæt. Der er ikke opfundet melodinoder i dette akkordskema.
+
+Den særskilte migration `scripts/consolidate_musik_song.mjs --input old.html --output new.html [--private-assets local.json]` samler de to gamle sangposter, bevarer den redigerede akkompagnementsopsætning og omskriver konkrete henvisninger. Uens ABC-kilder eller modstridende noter/felter stopper migrationen, så indhold ikke tabes. Alle andre poster og HTML-skallen kontrolleres for bevaring. Den private original-PDF leveres kun som en lokal assetfil, aldrig gennem offentlig appkode. Kodeinstalleren ændrer ikke sangidentiteter af sig selv.
 
 ## Lille store verden
 
