@@ -528,7 +528,7 @@ function mount(paper,opts){
  var hasSingerText=lyricRows.length>0||model.chordsAbove&&model.rows.some(function(row){
   return row.bars.some(function(bar){return bar.segments.some(function(segment){return !!(segment.before||segment.text);});});
  });
- if(singer&&hasSingerText){autoScroll=mountAutoScroll(paper,singer,{language:opts.language});if(autoScroll)autoScroll.setVisible(viewMode==='lyrics');}
+ if(singer&&hasSingerText&&!opts.sharedTransport){autoScroll=mountAutoScroll(paper,singer,{language:opts.language});if(autoScroll)autoScroll.setVisible(viewMode==='lyrics');}
  function clear(){
   if(active)active.classList.remove('huwabc-chord-overview-current');
   active=null;
