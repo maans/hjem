@@ -11,7 +11,7 @@ const sourceDirectory=path.resolve(path.dirname(scriptPath),'../wiki/musik/sourc
 const targets=[
  {title:'$:/plugins/huwiki/abc/chord-overview.js',file:'chord-lyrics-above.js',type:'application/javascript',moduleType:'library'},
  {title:'$:/musik/chord-lyrics-above.css',file:'chord-lyrics-above.css',type:'text/css'},
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js'].map(file=>({
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js'].map(file=>({
   title:'$:/plugins/huwiki/abc/'+file,file,type:'application/javascript',moduleType:'library',allowCreate:true
  })),
  {title:'$:/plugins/huwiki/abc/projector-view.js',file:'projector-view.js',type:'application/javascript',moduleType:'widget',allowCreate:true},

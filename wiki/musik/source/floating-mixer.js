@@ -209,7 +209,7 @@ module-type: library
     // Transport remains outside the independently scrolling mixer tabs and
     // keeps its position when the song sheet underneath is scrolled.
     var transport=typeof options.getTransportState==='function'?TransportControls.mount(panel,{
-      language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onMute:options.onMute,onFollow:options.onFollow
+      language:isDanish?'da':'en',getState:options.getTransportState,onSeek:options.onSeek,onTempo:options.onTempo,onMute:options.onMute,onAudioMode:options.onAudioMode,onFollow:options.onFollow
     }):null;
     var content=node('div','huwabc-mini-mixer-content');panel.appendChild(content);
     var tabbar = node('div','huwabc-mini-mixer-tabs');tabbar.setAttribute('role','tablist');
@@ -968,6 +968,7 @@ module-type: library
       if(nextTab==='projector'&&selectedTab!=='projector')projectorMediaMode=selectedTab===mediaTab||hasRecording&&(selectedTab==='chords'||youtube.isPlaying());
       selectedTab=nextTab;
       var backing=selectedTab==='accompaniment',chords=selectedTab==='chords',video=selectedTab===mediaTab,notation=selectedTab==='notation',projection=selectedTab==='projector';
+      panel.classList.toggle('huwabc-mini-mixer--projector',projection);
       list.hidden=backing||chords||video||notation||projection;backingList.hidden=!backing;chordList.hidden=!chords;youtubeList.hidden=!video;projectorList.hidden=!projection;
       if(notationList){notationList.hidden=!notation;if(notation)refreshInstrumentViews();}
       roomRow.hidden=video||notation||projection||!!options.videoOnly;play.hidden=false;play.disabled=mediaSelected()?(hasRecording?false:!MiniYoutube.video(wiki,musicTitle).id):!!options.videoOnly;

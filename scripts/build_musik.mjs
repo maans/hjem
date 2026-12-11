@@ -54,7 +54,7 @@ if(happyVersions.length!==2||happyVersions.some(t=>t['abc-source']!==happySource
 for(const [filename,title,type,extra] of [
  ['chord-lyrics-above.js','$:/plugins/huwiki/abc/chord-overview.js','application/javascript',{'module-type':'library'}],
  ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}],
- ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js']
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js']
   .map(filename=>[filename,'$:/plugins/huwiki/abc/'+filename,'application/javascript',{'module-type':'library'}]),
  ['projector-view.js','$:/plugins/huwiki/abc/projector-view.js','application/javascript',{'module-type':'widget'}],
  ['projector.css','$:/musik/projector.css','text/css',{tags:'$:/tags/Stylesheet'}]

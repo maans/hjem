@@ -10,6 +10,7 @@ on:
       - 'scripts/test_musik_autoscroll.cjs'
       - 'scripts/test_musik_timeline.cjs'
       - 'scripts/test_musik_transport*.cjs'
+      - 'scripts/test_musik_metronome.cjs'
       - 'scripts/test_musik_projector*.cjs'
       - 'scripts/test_musik_projector*.mjs'
       - 'scripts/apply_musik_song_tools.mjs'
@@ -54,6 +55,7 @@ jobs:
           JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_timeline.cjs
           JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_transport_follow.cjs
           JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_transport.cjs
+          JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_metronome.cjs
           JSDOM_MODULE=/tmp/musik-browser/node_modules/jsdom node scripts/test_musik_projector.cjs
           node --test scripts/test_apply_musik_song_tools.mjs
           PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_print.mjs

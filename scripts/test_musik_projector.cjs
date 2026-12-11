@@ -29,7 +29,7 @@ function load(title){
   const text=file&&fs.existsSync(file)?fs.readFileSync(file,'utf8'):record.text;
   const module={exports:{}};cache.set(title,module.exports);
   vm.runInNewContext(text,{exports:module.exports,module,require:load,window:dom.window,document:dom.window.document,
-    console,URL,Map,Set,WeakMap,setTimeout,clearTimeout,$tw:{wiki,utils:{parseStringArray:x=>String(x||'').split(/\s+/).filter(Boolean)}}},{filename:title});
+    console,URL,Map,Set,WeakMap,setTimeout,clearTimeout,$tw:{wiki,utils:{parseStringArray:x=>Array.from(String(x||'').matchAll(/\[\[([\s\S]*?)\]\]|([^\s]+)/g),m=>m[1]||m[2])}}},{filename:title});
   cache.set(title,module.exports);return module.exports;
 }
 const projector=load(prefix+'projector.js');
@@ -88,6 +88,49 @@ try{
     assert.match(host.textContent,/<strong>literal text<\/strong>/);assert.equal(host.querySelector('strong'),null);
     projector.renderSlide(host,slide,{blank:true,language:'da'});
     assert.doesNotMatch(host.textContent,/literal text|A new morning/);host.remove();
+  });
+  check('PDF page editions keep their ordered image references without copying binary data into state',()=>{
+    const pdf='Projector test sheet.pdf',pages=['Projector sheet page 1','Projector sheet page 2'];
+    const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
+    pages.forEach(title=>fixture.set(title,{title,type:'image/png',text:image}));
+    fixture.set(pdf,{title:pdf,type:'application/pdf',text:'JVBERi0xLjQ=',
+      'repertoire-work-title':'Projector test','repertoire-pdf-pages':pages.map(t=>'[['+t+']]').join(' ')});
+    const result=projector.buildDeck({wiki,title:'Projector test',source:'',fields:{},sourceId:'pdf:'+pdf,timeline,language:'da'});
+    assert.equal(result.followable,false);assert.equal(result.slides.length,2);
+    assert.deepEqual(Array.from(result.slides,s=>s.imageTitle),pages);
+    assert.equal(JSON.stringify(result).includes(image),false,'PDF images must remain references, not duplicate temporary payloads');
+    const host=dom.window.document.createElement('div');
+    projector.renderSlide(host,result.slides[0],{wiki,language:'da'});
+    assert.match(host.querySelector('img')?.src||'',/^data:image\/png;base64,/);
+  });
+  check('line-level highlighting is explicit and pause output contains no lyric text',()=>{
+    const host=dom.window.document.createElement('div'),slide={id:'line-sync',label:'Verse',lines:['First test line.','Second test line.']};
+    projector.renderSlide(host,slide,{wiki,activeLine:1,language:'da'});
+    const active=host.querySelectorAll('.huwabc-projector-line.is-active');
+    assert.equal(active.length,1);assert.equal(active[0].textContent,'Second test line.');
+    assert.equal(host.querySelectorAll('.huwabc-projector-word').length,0,'No word timing may be invented from line anchors');
+    projector.renderSlide(host,slide,{wiki,pause:true,title:'Projector test',language:'da'});
+    assert.match(host.textContent,/pause/i);assert.doesNotMatch(host.textContent,/First test line|Second test line/);
+  });
+  check('chart rows form complete verses with real line cues and separate performed repeat visits',()=>{
+    const overview=load(prefix+'chord-overview.js'),describe=overview.describe;
+    const bars=(start,parts)=>parts.map((line,i)=>({number:start+i,annotations:line?[line]:[]}));
+    overview.describe=()=>({rows:[
+      {name:'Verse',bars:bars(1,['First half.','Second half.'])},
+      {name:'Verse',bars:bars(3,['Next line.',''])},
+      {name:'Chorus',bars:bars(5,['All together.',''])}
+    ]});
+    const order=[1,2,3,4,5,6,1,2,3,4],visits={};
+    const clock={ok:true,duration:10000,entries:order.map((bar,i)=>({bar,occurrence:visits[bar]=(visits[bar]||0)+1,
+      milliseconds:i*1000,endMilliseconds:(i+1)*1000,duration:1000,performedIndex:i,writtenIndex:bar-1}))};
+    try{
+      const result=projector.buildDeck({wiki,title:'Section test',source:'',fields:{},sourceId:'text',timeline:clock,language:'da'});
+      assert.equal(result.followable,true);assert.equal(result.slides.length,3);
+      assert.deepEqual(Array.from(result.slides[0].lines),['First half. Second half.','Next line.']);
+      assert.deepEqual(Array.from(result.slides[0].lineCues,c=>c.startMilliseconds),[0,2000]);
+      assert.equal(result.slides[2].occurrence,2);assert.equal(result.slides[2].startMilliseconds,6000);
+      assert.deepEqual(Array.from(result.slides[2].lineCues,c=>c.startMilliseconds),[6000,8000]);
+    }finally{overview.describe=describe;}
   });
   console.log(`${checks} projector data checks passed.`);
 }finally{dom.window.close();}
