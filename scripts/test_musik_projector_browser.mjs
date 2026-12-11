@@ -49,6 +49,11 @@ try{
     const fieldsA={title:titleA,'abc-source':source,'abc-chord-lyrics':'chords-above','repertoire-projector-slides':JSON.stringify(slides)};
     const fieldsB={title:titleB,'abc-source':source,'abc-chord-lyrics':'chords-above','repertoire-projector-slides':JSON.stringify(slides.map(s=>({...s,lines:s.lines.map(l=>'Other: '+l)})))};
     $tw.wiki.addTiddler(new $tw.Tiddler(fieldsA));$tw.wiki.addTiddler(new $tw.Tiddler(fieldsB));
+    const pdfTitle='Projector test sheet.pdf',pdfPages=['Projector sheet page 1','Projector sheet page 2'];
+    const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=';
+    pdfPages.forEach(title=>$tw.wiki.addTiddler(new $tw.Tiddler({title,type:'image/png',text:image})));
+    $tw.wiki.addTiddler(new $tw.Tiddler({title:pdfTitle,type:'application/pdf',text:'JVBERi0xLjQ=',
+      'repertoire-work-title':titleA,'repertoire-pdf-pages':$tw.utils.stringifyList(pdfPages)}));
     const fixture=document.createElement('main');fixture.id='projector-test-fixture';
     fixture.style.cssText='position:relative;background:white;color:black;z-index:2000;padding:16px;display:grid;grid-template-columns:350px 350px;gap:12px';
     document.body.prepend(fixture);
@@ -63,7 +68,7 @@ try{
     const originalDispatch=$tw.rootWidget.dispatchEvent;
     $tw.rootWidget.dispatchEvent=function(event){messages.push(event.type);return originalDispatch.apply(this,arguments);};
     const persistent=()=>JSON.stringify($tw.wiki.filterTiddlers($tw.wiki.getTiddlerText('$:/config/SaverFilter')).sort().map(title=>[$tw.wiki.getTiddler(title)?.fields]));
-    window.__projectorTest={module,ABC,source,timeline,slides,fieldsA,fieldsB,first,second,saveCalls,messages,persistent,
+    window.__projectorTest={module,ABC,source,timeline,slides,fieldsA,fieldsB,pdfTitle,pdfPages,image,first,second,saveCalls,messages,persistent,
       setFirst(ms){firstState={...firstState,position:ms};first.updateTransport(firstState);},
       setSecond(ms){secondState={...secondState,position:ms};second.updateTransport(secondState);},
       restore(){first.destroy();second.destroy();$tw.saverHandler.saveWiki=originalSave;$tw.rootWidget.dispatchEvent=originalDispatch;}
@@ -220,6 +225,58 @@ try{
     await page.evaluate(()=>{window.__projectorTest.referenced.destroy();window.__projectorTest.referenceHost.remove();});
   });
 
+  await check('PDF selection prepares a separate edition; page navigation and pause preserve the musical position',async()=>{
+    [popup]=await Promise.all([page.waitForEvent('popup'),action(first,'show').click()]);
+    await popup.waitForFunction(()=>document.body.textContent.includes('Our voices carry.'));
+    const before=await state(),pdfTitle=await page.evaluate(()=>window.__projectorTest.pdfTitle);
+    await action(first,'source').selectOption('pdf:'+pdfTitle);
+    await current(first).locator('img').waitFor();
+    assert.match(await popup.locator('body').innerText(),/Our voices carry/,'Choosing a source must only prepare it');
+    assert.equal((await state()).index,before.index);
+    await action(first,'show').click();
+    await popup.locator('.huwabc-projector-output img').waitFor();
+    let active=await state();
+    assert.equal(active.slides[active.index].imageTitle,'Projector sheet page 1');
+    assert.equal(JSON.stringify(active).includes(await page.evaluate(()=>window.__projectorTest.image)),false,'Temporary output must not duplicate PDF image bytes');
+    await action(first,'next').click();
+    await page.waitForFunction(()=>JSON.parse($tw.wiki.getTiddlerText(window.__projectorTest.module.STATE_TITLE)).index===1);
+    active=await state();assert.equal(active.slides[1].imageTitle,'Projector sheet page 2');
+    assert.equal(await action(first,'follow').isDisabled(),true,'PDF page navigation has no guessed lyric timing');
+    await action(first,'pause').click();
+    await popup.waitForFunction(()=>/pause/i.test(document.body.textContent));
+    const paused=await state();assert.equal(paused.pause,true);assert.equal(paused.index,1);
+    await page.evaluate(()=>window.__projectorTest.setFirst(4200));
+    await page.waitForFunction(()=>$tw.wiki.getSizeOfTiddlerEventQueue()===0);
+    assert.equal((await state()).pause,true);assert.equal((await state()).index,1);
+    await action(first,'pause').click();
+    await popup.locator('.huwabc-projector-output img').waitFor();
+    assert.equal((await state()).index,1,'Returning from the break screen must keep the chosen PDF page');
+    await closePopup(popup);
+  });
+
+  await check('a song without projector lyrics can choose a PDF or show a break screen',async()=>{
+    await page.evaluate(()=>{
+      const t=window.__projectorTest,host=document.createElement('section');host.id='projector-test-no-lyrics';
+      document.getElementById('projector-test-fixture').appendChild(host);
+      t.emptyHost=host;t.empty=t.module.mount(host,{wiki:$tw.wiki,ABC:t.ABC,title:'Instrumental test',
+        source:'X:9\nT:Instrumental test\nM:4/4\nL:1/4\nQ:1/4=120\nK:C\nC4 |]',getFields:()=>({title:'Instrumental test'}),
+        getPerformanceTimeline:()=>t.timeline,getTransportState:()=>({available:true,position:0,duration:6000}),language:'da'});
+    });
+    const empty=page.locator('#projector-test-no-lyrics');
+    assert.equal(await action(empty,'show').isDisabled(),true);
+    const pdfTitle=await page.evaluate(()=>window.__projectorTest.pdfTitle);
+    assert.equal(await action(empty,'source').locator('option').filter({hasText:pdfTitle}).count(),1);
+    await action(empty,'pause').click();assert.equal(await action(empty,'show').isDisabled(),false);
+    [popup]=await Promise.all([page.waitForEvent('popup'),action(empty,'show').click()]);
+    await popup.waitForFunction(()=>/pause/i.test(document.body.textContent));
+    await action(empty,'source').selectOption('pdf:'+pdfTitle);
+    await current(empty).locator('img').waitFor();
+    assert.match(await popup.locator('body').innerText(),/pause/i,'Preparing the PDF must keep the audience break screen');
+    await action(empty,'show').click();await popup.locator('.huwabc-projector-output img').waitFor();
+    await closePopup(popup);
+    await page.evaluate(()=>{window.__projectorTest.empty.destroy();window.__projectorTest.emptyHost.remove();});
+  });
+
   // The actual mixer integration is tested independently of playback hardware:
   // changing its tab or slide must never call the musician's stop/seek actions.
   await check('the actual mixer projector tab preserves playing state and never seeks from a slide selection',async()=>{
@@ -300,6 +357,144 @@ try{
   });
 
   await page.evaluate(()=>{window.__projectorTest.mixer.destroy();window.__projectorTest.restore();});
+
+  // Use the real song already present in the input wiki. Its lyrics are never
+  // copied into this test or into a synthetic fixture.
+  const live=await context.newPage();
+  await live.goto(pathToFileURL(wikiFile).href,{waitUntil:'domcontentloaded'});
+  await live.waitForFunction(()=>window.$tw?.wiki&&window.$tw?.rootWidget,{timeout:30000});
+  await live.evaluate(async()=>{
+    const prefix='$:/plugins/huwiki/abc/',ABC=await $tw.modules.execute(prefix+'loader.js').load();
+    const title='Happy Xmas (War Is Over) – Akkordskema',tiddler=$tw.wiki.getTiddler(title);
+    if(!tiddler?.fields['abc-source'])throw new Error('The input wiki has no Happy Xmas ABC edition to verify');
+    const fields=tiddler.getFieldStrings(),source=fields['abc-source'];
+    $tw.wiki.addTiddler(new $tw.Tiddler({title:'$:/config/huwiki/abc/audio-engine-mode',text:'tiny'}));
+    $tw.wiki.addTiddler(new $tw.Tiddler({title:'$:/state/sidebar',text:'yes'}));
+    const style=document.createElement('style');style.textContent=
+      '.tc-sidebar-scrollable{position:fixed!important;top:0!important;right:0!important;left:auto!important;width:350px!important;height:100vh!important;padding:0!important;z-index:3000!important;overflow:auto!important}'+
+      '.tc-sidebar-header{box-sizing:border-box!important;height:240px!important;min-height:240px!important;max-height:240px!important;overflow:hidden!important;margin:0!important;padding-top:8px!important}'+
+      '.tc-show-sidebar-btn{display:none!important}';document.head.appendChild(style);
+    const host=document.createElement('section');host.id='projector-live-song';document.body.prepend(host);
+    const Native=$tw.modules.execute(prefix+'reserve-mixer.js'),create=Native.createMixer,configs=new WeakMap();
+    Native.createMixer=function(abc,getConfig,...args){const buffer=create.call(this,abc,getConfig,...args);configs.set(buffer,getConfig);return buffer;};
+    const Floating=$tw.modules.execute(prefix+'floating-mixer.js'),mount=Floating.mount;
+    Floating.mount=function(options){const mixer=mount.call(this,options);if(host.contains(options.host))mixer.element.id='projector-live-mixer';return mixer;};
+    const player=$tw.modules.execute(prefix+'minimal-player.js').mount(host,{
+      ABC,source,fields,wiki:$tw.wiki,follow:true,followChordsOnly:true,mixerButton:true,mixerTitle:title,audio:true,floatingMixer:()=>false
+    });
+    window.__liveProjector={player,title,fields,host,style,buffer:null,
+      config(){return configs.get(player.controller.midiBuffer)?.();},
+      destroy(){player.destroy();host.remove();style.remove();Native.createMixer=create;}};
+    player.openMixer();Floating.mount=mount;
+  });
+  const liveMixer=live.locator('#projector-live-mixer');
+
+  await check('native three-state audio uses one running buffer and retains 6/8 position, pause and tempo',async()=>{
+    const play=liveMixer.locator('.huwabc-mini-mixer-play'),sound=liveMixer.locator('.huwabc-transport-sound');
+    await play.click();
+    await live.waitForFunction(()=>window.__liveProjector.player.controller.isStarted&&window.__liveProjector.player.controller.percent>.001,{timeout:30000});
+    await live.evaluate(()=>{const t=window.__liveProjector;t.buffer=t.player.controller.midiBuffer;t.lastPercent=t.player.controller.percent;});
+    for(const label of ['Lyd fra','Metronom','Lyd til']){
+      await sound.click();
+      assert.equal(await liveMixer.locator('.huwabc-transport-sound-label').textContent(),label);
+      const state=await live.evaluate(()=>{
+        const t=window.__liveProjector,c=t.player.controller,result={running:c.isStarted,sameBuffer:c.midiBuffer===t.buffer,previous:t.lastPercent,percent:c.percent,config:t.config()};t.lastPercent=c.percent;return result;
+      });
+      assert.equal(state.running,true);assert.equal(state.sameBuffer,true,'Audio mode must not replace/restart the running buffer');
+      assert(state.percent>=state.previous-.0001,'Audio mode moved playback backwards');
+      if(label==='Lyd fra')assert.equal(state.config.melodyVolume,0);
+      if(label==='Metronom'){assert.equal(state.config.melodyVolume,0);assert.equal(state.config.metronome,true);assert(state.config.metronomeVolume>0);}
+    }
+    const beats=liveMixer.locator('.huwabc-transport-beats');
+    assert.equal(await beats.getAttribute('data-meter'),'6/8');
+    assert.equal(await beats.getAttribute('data-beats'),'2');
+    assert.equal(await beats.getAttribute('data-subdivisions'),'3+3');
+    assert.equal(await beats.locator('.huwabc-transport-beat-cell').count(),6);
+    const active=await beats.getAttribute('data-active');
+    await live.waitForFunction(initial=>document.querySelector('#projector-live-mixer .huwabc-transport-beats')?.dataset.active!==initial,active,{timeout:3000});
+    await play.click();await live.waitForFunction(()=>!window.__liveProjector.player.controller.isStarted);
+    const paused=await live.evaluate(()=>({position:window.__liveProjector.player.controller.percent,beat:document.querySelector('#projector-live-mixer .huwabc-transport-beats')?.dataset.active}));
+    await live.waitForTimeout(220);
+    assert.equal(await live.evaluate(()=>window.__liveProjector.player.controller.percent),paused.position);
+    const seek=liveMixer.locator('.huwabc-transport-seek');
+    await seek.evaluate(n=>{n.value='5000';n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}));});
+    assert.equal(await live.evaluate(()=>window.__liveProjector.player.controller.isStarted),false);
+    const position=await live.evaluate(()=>window.__liveProjector.player.controller.percent);
+    await liveMixer.locator('.huwabc-transport-bpm').fill('60');await liveMixer.locator('.huwabc-transport-bpm').press('Enter');
+    await live.waitForFunction(()=>{const c=window.__liveProjector.player.controller;return c.currentTempo===60&&!c.isLoading;});
+    const after=await live.evaluate(()=>({playing:window.__liveProjector.player.controller.isStarted,position:window.__liveProjector.player.controller.percent,
+      sameFields:JSON.stringify($tw.wiki.getTiddler(window.__liveProjector.title).getFieldStrings())===JSON.stringify(window.__liveProjector.fields)}));
+    assert.equal(after.playing,false);assert(Math.abs(after.position-position)<.001);assert.equal(after.sameFields,true);
+  });
+
+  await check('a real verse fits preview and output while source, window and pause controls stay visible in a short dock',async()=>{
+    await liveMixer.getByRole('tab',{name:/Projektor|Projector/i}).click();
+    assert.equal(await liveMixer.evaluate(n=>n.classList.contains('huwabc-mini-mixer--floating')),false,'This gate must exercise the docked layout');
+    const layout=await liveMixer.evaluate(panel=>{
+      const box=panel.getBoundingClientRect();return {height:box.height,top:box.top,bottom:box.bottom,
+        controls:['show','source','pause'].map(action=>{const n=panel.querySelector('[data-projector-action="'+action+'"]'),r=n.getBoundingClientRect();return {action,top:r.top,bottom:r.bottom,width:r.width};}),viewport:innerHeight};
+    });
+    assert(layout.height>=500&&layout.height<=650,'Expected about 550–650 px of mixer space: '+JSON.stringify(layout));
+    for(const control of layout.controls){assert(control.width>0);assert(control.top>=layout.top-1&&control.bottom<=Math.min(layout.bottom,layout.viewport)+1,'Hidden projector control: '+JSON.stringify(control));}
+    const previewSpace=await liveMixer.evaluate(panel=>{
+      const preview=panel.querySelector('.huwabc-projector-preview-current'),toolbar=panel.querySelector('.huwabc-projector-toolbar');
+      let scroll=preview.parentElement;
+      while(scroll&&scroll!==panel&&!/(auto|scroll)/.test(getComputedStyle(scroll).overflowY))scroll=scroll.parentElement;
+      return {viewport:scroll?.clientHeight||0,toolbar:toolbar.getBoundingClientRect().height,preview:preview.getBoundingClientRect().height};
+    });
+    assert(previewSpace.viewport-previewSpace.toolbar>=previewSpace.preview-1,'Sticky controls leave no position where the full preview can be seen: '+JSON.stringify(previewSpace));
+    const initialPreview=await liveMixer.evaluate(panel=>{const p=panel.querySelector('.huwabc-projector-preview-current').getBoundingClientRect(),t=panel.querySelector('.huwabc-projector-toolbar').getBoundingClientRect(),b=panel.getBoundingClientRect();return {top:p.top,bottom:p.bottom,toolbarBottom:t.bottom,panelBottom:Math.min(b.bottom,innerHeight)};});
+    assert(initialPreview.top>=initialPreview.toolbarBottom-1&&initialPreview.bottom<=initialPreview.panelBottom+1,'The initial projector view must show the whole preview without scrolling: '+JSON.stringify(initialPreview));
+    const choices=await action(liveMixer,'select').locator('option').evaluateAll(nodes=>nodes.map(n=>({value:n.value,text:n.textContent})));
+    const verse=choices.filter(x=>/\bVers 1\b/i.test(x.text));
+    assert.equal(verse.length,1,'One performed verse must not be split into one slide per chart row');
+    await action(liveMixer,'select').selectOption(verse[0].value);
+    [popup]=await Promise.all([live.waitForEvent('popup'),action(liveMixer,'show').click()]);
+    await popup.waitForSelector('.huwabc-projector-line');
+    await popup.setViewportSize({width:1280,height:720});
+    async function fit(target,selector){return target.locator(selector).evaluate(host=>{
+      const content=host.querySelector('.huwabc-projector-slide-content'),r=content.getBoundingClientRect();
+      const lines=Array.from(host.querySelectorAll('.huwabc-projector-line')).map(n=>{const b=n.getBoundingClientRect(),style=getComputedStyle(n);return {top:b.top,bottom:b.bottom,left:b.left,right:b.right,scrollWidth:n.scrollWidth,clientWidth:n.clientWidth,rows:Math.round(b.height/parseFloat(style.lineHeight))};});
+      return {bounds:{top:r.top,bottom:r.bottom,left:r.left,right:r.right},lines,active:host.querySelectorAll('.huwabc-projector-line.is-active').length};
+    });}
+    const geometries=[await fit(liveMixer,'.huwabc-projector-preview-current'),await fit(popup,'.huwabc-projector-output')];
+    for(const geometry of geometries){
+      assert(geometry.lines.length>=4,'A complete verse should contain its full set of lyric lines');
+      for(const line of geometry.lines){assert(line.top>=geometry.bounds.top-1&&line.bottom<=geometry.bounds.bottom+1,'Verse overflows vertically');assert(line.left>=geometry.bounds.left-1&&line.right<=geometry.bounds.right+1&&line.scrollWidth<=line.clientWidth+1,'Verse overflows horizontally');}
+    }
+    assert.deepEqual(geometries[0].lines.map(n=>n.rows),geometries[1].lines.map(n=>n.rows),'Preview and projector must wrap each lyric line identically');
+    const cueData=await live.evaluate(verseIndex=>{
+      const state=JSON.parse($tw.wiki.getTiddlerText('$:/temp/huwabc/projector'));
+      return {index:Number(verseIndex),cues:state.slides[Number(verseIndex)].lineCues,duration:window.__liveProjector.player.controller.timer.lastMoment};
+    },verse[0].value);
+    assert(cueData.cues.length>=4,'A verse needs real per-line anchors to claim line following');
+    async function seekCue(ms){await liveMixer.locator('.huwabc-transport-seek').evaluate((n,value)=>{n.value=String(value);n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new Event('change',{bubbles:true}));},(ms+50)/cueData.duration*10000);}
+    await seekCue(cueData.cues[0].startMilliseconds);await action(liveMixer,'follow').click();
+    await live.waitForFunction(index=>{const s=JSON.parse($tw.wiki.getTiddlerText('$:/temp/huwabc/projector'));return s.index===index&&s.activeLine===0;},cueData.index);
+    await seekCue(cueData.cues[1].startMilliseconds);
+    await live.waitForFunction(index=>{const s=JSON.parse($tw.wiki.getTiddlerText('$:/temp/huwabc/projector'));return s.index===index&&s.activeLine===1;},cueData.index);
+    await popup.waitForFunction(()=>Array.from(document.querySelectorAll('.huwabc-projector-line')).findIndex(n=>n.classList.contains('is-active'))===1);
+    if(process.env.PROJECTOR_SCREENSHOT_DIR){
+      await fs.mkdir(process.env.PROJECTOR_SCREENSHOT_DIR,{recursive:true});
+      await liveMixer.screenshot({path:path.join(process.env.PROJECTOR_SCREENSHOT_DIR,'projector-real-song-docked-initial.png')});
+    }
+    const visiblePreview=await liveMixer.evaluate(async panel=>{
+      const preview=panel.querySelector('.huwabc-projector-preview-current'),toolbar=panel.querySelector('.huwabc-projector-toolbar');
+      let scroll=preview.parentElement;
+      while(scroll&&scroll!==panel&&!/(auto|scroll)/.test(getComputedStyle(scroll).overflowY))scroll=scroll.parentElement;
+      for(let i=0;i<2;i++){scroll.scrollTop+=preview.getBoundingClientRect().top-toolbar.getBoundingClientRect().bottom-6;await new Promise(requestAnimationFrame);}
+      const p=preview.getBoundingClientRect(),t=toolbar.getBoundingClientRect(),s=scroll.getBoundingClientRect(),box=panel.getBoundingClientRect();
+      return {top:p.top,bottom:p.bottom,toolbarBottom:t.bottom,availableBottom:Math.min(s.bottom,box.bottom,innerHeight)};
+    });
+    assert(visiblePreview.top>=visiblePreview.toolbarBottom-1&&visiblePreview.bottom<=visiblePreview.availableBottom+1,'The full preview must be reachable while controls remain sticky: '+JSON.stringify(visiblePreview));
+    if(process.env.PROJECTOR_SCREENSHOT_DIR){
+      await fs.mkdir(process.env.PROJECTOR_SCREENSHOT_DIR,{recursive:true});
+      await liveMixer.screenshot({path:path.join(process.env.PROJECTOR_SCREENSHOT_DIR,'projector-real-song-docked.png')});
+      await popup.screenshot({path:path.join(process.env.PROJECTOR_SCREENSHOT_DIR,'projector-real-verse-popup.png')});
+    }
+    await closePopup(popup);
+  });
+  await live.evaluate(()=>window.__liveProjector.destroy());await live.close();
 
   await check('native TiddlyWiki save and reload retain every original tiddler and exclude projector state',async()=>{
     const records=html=>[...html.matchAll(/<script\b[^>]*class="tiddlywiki-tiddler-store"[^>]*>([\s\S]*?)<\/script>/g)].flatMap(m=>JSON.parse(m[1]));

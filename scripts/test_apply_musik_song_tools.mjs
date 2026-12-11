@@ -8,7 +8,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import test from 'node:test';
 import {patchSongToolsHtml} from './apply_musik_song_tools.mjs';
 
-const moduleFiles=['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','projector.js','projector-view.js'];
+const moduleFiles=['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js','metronome.js','projector.js','projector-sources.js','projector-view.js'];
 const moduleTitle=file=>'$:/plugins/huwiki/abc/'+file;
 const moduleType=file=>file==='projector-view.js'?'widget':'library';
 const overviewTitle=moduleTitle('chord-overview.js'),cssTitle='$:/musik/chord-lyrics-above.css';
@@ -56,9 +56,9 @@ test('adds only the approved transport and projector tiddlers without changing p
  const stores=fixtureStores(),html=makeWiki(stores),result=patchSongToolsHtml(html,sources());
  const after=readStores(result.html),byTitle=new Map(after.flat().map(record=>[record.title,record]));
  assert.deepEqual(result.report.sourceStoreCounts,[6,71]);
- assert.deepEqual(result.report.outputStoreCounts,[6,80]);
+ assert.deepEqual(result.report.outputStoreCounts,[6,82]);
  assert.equal(result.report.sourceTiddlers,77);
- assert.equal(result.report.outputTiddlers,86);
+ assert.equal(result.report.outputTiddlers,88);
  assert.equal(result.report.unchangedTiddlers,75);
  assert.deepEqual(result.report.addedTitles,newTitles);
  assert.deepEqual(result.report.updatedTitles,[overviewTitle,cssTitle]);
@@ -92,8 +92,8 @@ test('a repeated installation is byte-identical and does not add duplicate overr
  assert.equal(second.report.sourceSha256,second.report.outputSha256);
  assert.deepEqual(second.report.addedTitles,[]);
  assert.deepEqual(second.report.changedTitles,[]);
- assert.deepEqual(second.report.outputStoreCounts,[6,80]);
- assert.equal(second.report.unchangedTiddlers,86);
+ assert.deepEqual(second.report.outputStoreCounts,[6,82]);
+ assert.equal(second.report.unchangedTiddlers,88);
 });
 
 test('partially installed modules are updated in place with all unknown metadata preserved',()=>{
@@ -101,7 +101,7 @@ test('partially installed modules are updated in place with all unknown metadata
  stores[0].push({title,type:'application/javascript','module-type':'library',text:jsSource(title,'previous'),creator:'school',custom:'retain me'});
  const result=patchSongToolsHtml(makeWiki(stores),sources()),after=readStores(result.html);
  assert.deepEqual(result.report.sourceStoreCounts,[7,71]);
- assert.deepEqual(result.report.outputStoreCounts,[7,79]);
+ assert.deepEqual(result.report.outputStoreCounts,[7,81]);
  assert.deepEqual(result.report.addedTitles,newTitles.slice(1));
  assert.equal(after[0].filter(record=>record.title===title).length,1);
  assert.deepEqual(after[0].at(-1),{...stores[0].at(-1),text:sources()[moduleFiles[0]]});
@@ -111,7 +111,7 @@ test('partially installed modules are updated in place with all unknown metadata
 test('an empty last store receives additions while earlier stores retain their counts',()=>{
  const stores=[...fixtureStores(),[]],html=makeWiki(stores);
  const result=patchSongToolsHtml(html,sources());
- assert.deepEqual(result.report.outputStoreCounts,[6,71,9]);
+ assert.deepEqual(result.report.outputStoreCounts,[6,71,11]);
  assert.equal(shell(result.html),shell(html));
  assertStrings(readStores(result.html));
  assert.equal(patchSongToolsHtml(result.html,sources()).html,result.html);
@@ -190,7 +190,7 @@ test('file installation leaves the input intact, requires fresh output, and reje
  await assert.rejects(applySongTools(input,hardlink),/same file/);
  await assert.rejects(applySongTools(input,symlink),/same file/);
  const report=await applySongTools(input,output);
- assert.equal(report.sourceTiddlers,77);assert.equal(report.outputTiddlers,86);
+ assert.equal(report.sourceTiddlers,77);assert.equal(report.outputTiddlers,88);
  assert.deepEqual(await fs.readFile(input),original);
  assert.equal((await fs.stat(output)).mode&0o777,0o600);
  const saved=await fs.readFile(output);

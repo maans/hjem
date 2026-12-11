@@ -13,7 +13,7 @@ ProjectorView.prototype.render=function(parent,nextSibling){
  this.parentDomNode=parent;this.computeAttributes();this.execute();
  var host=this.document.createElement('div');host.className='huwabc-projector-output';
  var state=Projector.readState(this.wiki,this.stateTitle);
- Projector.renderSlide(host,state&&state.slides[state.index],{blank:!!(state&&state.blank),language:state&&state.language||'da'});
+ Projector.renderSlide(host,state&&state.slides[state.index],{wiki:this.wiki,blank:!!(state&&state.blank),pause:!!(state&&state.pause),pauseSlide:state&&state.pauseSlide,title:state&&state.title,activeLine:state&&state.activeLine,language:state&&state.language||'da'});
  parent.insertBefore(host,nextSibling);this.domNodes.push(host);
 };
 ProjectorView.prototype.execute=function(){this.stateTitle=this.getAttribute('state',Projector.STATE_TITLE);};
