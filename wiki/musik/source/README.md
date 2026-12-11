@@ -28,4 +28,18 @@ De lokale overrides i `minimal-player.js`, `floating-mixer.js`, `performance-tim
 
 Publiceringsworkflowet tester den faktiske ABCJS-tidslinje, gentagelser/voltaer, tekstfølgerens scrollcontainere, transportens knapper samt rigtig browseropstart, udskrift og fælles afspilning.
 
-En selvstændig wiki på Drev opdateres med `node scripts/apply_musik_song_tools.mjs --input /sti/til/eksisterende.html --output /sti/til/opdateret.html`. Programmet opdaterer kun de to eksisterende kodetiddlere og de fem udtrykkeligt godkendte moduler; manglende moduler tilføjes som almindelige library-tiddlere. Alle sangposter, plugins, PDF-filer, øvrige felter og resten af HTML-filen kontrolleres for bytebevarelse. Originalfilen bevares. Den opdaterede fil skal testes med TiddlyWikis opstartsindlæsning før installation i samme Drive-fil-ID.
+En selvstændig wiki på Drev opdateres med `node scripts/apply_musik_song_tools.mjs --input /sti/til/eksisterende.html --output /sti/til/opdateret.html`. Programmet opdaterer kun den udtrykkelige liste over sangvisnings-, transport- og projektortiddlere. Manglende moduler, projektorskabelon og projektorstylesheet tilføjes med deres deklarerede typer. Alle sangposter, plugins, PDF-filer, øvrige felter og resten af HTML-filen kontrolleres for bytebevarelse. Originalfilen bevares. Den opdaterede fil skal testes med TiddlyWikis opstartsindlæsning før installation i samme Drive-fil-ID.
+
+## Projektor fra minimixeren
+
+Projektor-fanen viser tekstslides med samme renderer som publikumsvisningen. Den åbner et navngivet vindue gennem TiddlyWikis `tm-open-window`; ét vindue genbruges gennem sættet. Hovedwikien skal blive åben. På en computer kan vinduet flyttes til den eksterne skærm. Separat output fra iPad via AirPlay skal afprøves på den faktiske enhed; et fungerende browservindue er ikke i sig selv en AirPlay-test.
+
+At åbne fanen klargør kun en lokal visning. Den aktuelle sang overtager først projektoren ved en eksplicit visningshandling. Manuel næste/forrige eller valg af slide fastholder det valgte slide, mens musikken fortsætter. **Følg igen** kobler projektoren til den fælles, udførte tidslinje; et klik på en slide søger ikke i lyden. Sort skærm styres uafhængigt. Den midlertidige projektortilstand ligger under `$:/temp/huwabc/projector` og skal ikke udløse gemning af wikien.
+
+Åbning af Projektor-fanen bevarer ABC-afspilningen. Hvis man kommer fra YouTube-/optagelsesfanen, bevares dens afspilning og transport i previewfanen. Denne tekstprototype sender endnu ikke en YouTube-video til projektorvinduet.
+
+Som udgangspunkt bruges sangens eksisterende tekst fra akkordarket, tydeligt mærket **Tekst fra akkordarket**. Udførte gentagelser får egne tidspositioner. En særlig slideversion kan angives i `repertoire-projector-slides` som en JSON-liste eller `{ "label": "Min slideudgave", "slides": [...] }`. Alternativt kan `repertoire-projector-slides-source` henvise til en JSON-tiddler med samme struktur. En slide kan have `id`, `label`, `lines` eller `text`, og et kontrolleret anker som `bar` og `occurrence`. Uankrede versioner kan bladres manuelt; de får ingen gættet tidsstyring.
+
+`repertoire-projector-external-url` og `repertoire-projector-external-label` giver en separat kildeknap til eksempelvis skolens officielle sangslides. Kildeknappen ændrer ikke, hvilken tekst der vises i det indbyggede preview, og lover ingen synkronisering med en ekstern afspiller. Skolens adgangskoder og licensmateriale skal forblive uden for dette offentlige repository.
+
+`scripts/test_musik_projector_browser.mjs` tester den faktiske TiddlyWiki-core, vinduesgenbrug, opdatering, ejerskab, manuel/følg, sort skærm og betjening under musikafspilning. Den kan også køres mod en privat opdateringskopi via `MUSIK_HTML=/sti/til/kopi.html`. `scripts/test_musik_projector.cjs` kontrollerer slideankre, tempo, gentagelser og kildeangivelser med syntetisk testtekst.
