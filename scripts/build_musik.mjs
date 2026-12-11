@@ -2,7 +2,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {assembleHtml,loadEdition} from '../.forge-source/assembler/assemble.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const forge=path.join(root,'.forge-source');
@@ -22,10 +21,6 @@ async function localFetch(location){
   return {ok:false,status:error.code==='ENOENT'?404:500};
  }
 }
-
-const loaded=await loadEdition('https://local.invalid/forge/editions/music/manifest.json',localFetch);
-if(loaded.manifest.id!=='music'||loaded.manifest.coreVersion!=='5.4.1')
- throw Error('Expected the Forge Music Edition and official TiddlyWiki 5.4.1 core.');
 
 const chordSource=await fs.readFile(path.join(source,'lille-store-verden-em.abc'),'utf8');
 if(!chordSource.includes('K:Em')||!chordSource.includes('"Em"')||
@@ -51,17 +46,61 @@ for(const t of custom){
  seenCustom.add(t.title);
 }
 
-const all=new Map(loaded.tiddlers.map(t=>[t.title,t]));
-const locale=JSON.parse(await fs.readFile(path.join(forge,'languages/da-DK/plugin.json'),'utf8'));
-if(!all.has(locale.title))all.set(locale.title,locale);
-for(const t of custom)all.set(t.title,t);
+const updates=new Map(custom.map(t=>[t.title,t]));
+const happySource=await fs.readFile(path.join(source,'happy-xmas-c.abc'),'utf8');
+const happyVersions=custom.filter(t=>t['abc-source-file']==='happy-xmas-c.abc');
+if(happyVersions.length!==2||happyVersions.some(t=>t['abc-source']!==happySource||t['abc-key']!=='C'))
+ throw Error('Both Happy Xmas views must match the canonical C-major ABC source');
+for(const [filename,title,type,extra] of [
+ ['chord-lyrics-above.js','$:/plugins/huwiki/abc/chord-overview.js','application/javascript',{'module-type':'library'}],
+ ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}]
+])updates.set(title,{title,type,...extra,text:await fs.readFile(path.join(source,filename),'utf8')});
 // This scoped startup bridge repairs printing in both chord and score modes.
 // Forge's shared music plugin remains untouched.
 const printBridge=await fs.readFile(path.join(source,'print-bridge.js'),'utf8');
-all.set('$:/musik/print/startup.js',{
+updates.set('$:/musik/print/startup.js',{
  title:'$:/musik/print/startup.js',type:'application/javascript',
  'module-type':'startup',text:printBridge
 });
+
+// Content updates preserve the currently installed core, plugins, and save fixes.
+// A deliberate full rebuild from Forge remains available without this option.
+if(process.argv.includes('--preserve-installed')){
+ const original=await fs.readFile(path.join(target,'index.html'),'utf8');
+ const stores=[...original.matchAll(/<script\b[^>]*class="tiddlywiki-tiddler-store"[^>]*>([\s\S]*?)<\/script>/g)];
+ if(!stores.length)throw Error('Missing installed TiddlyWiki store');
+ const existing=new Map(stores.flatMap(m=>JSON.parse(m[1])).map(t=>[t.title,t]));
+ if(!existing.has('$:/core')||!existing.has('$:/plugins/huwiki/abc'))throw Error('Incomplete installed wiki');
+ const pending=new Map(updates),edits=[];
+ for(let i=0;i<stores.length;i++){
+  const m=stores[i],items=JSON.parse(m[1]);
+  let changed=false;
+  for(let j=0;j<items.length;j++){
+   const replacement=pending.get(items[j].title);
+   if(replacement){pending.delete(items[j].title);if(JSON.stringify(items[j])!==JSON.stringify(replacement)){items[j]=replacement;changed=true;}}
+  }
+  if(i===stores.length-1&&pending.size){items.push(...pending.values());pending.clear();changed=true;}
+  if(changed){
+   const body=JSON.stringify(items).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+   const start=m.index+m[0].indexOf('>')+1;
+   edits.push({start,end:start+m[1].length,body});
+  }
+ }
+ let html=original;
+ for(const edit of edits.reverse())html=html.slice(0,edit.start)+edit.body+html.slice(edit.end);
+ await fs.writeFile(path.join(target,'index.html'),html);
+ console.log('Updated MusicWiki content:',updates.size,'custom tiddlers; installed core and plugins preserved');
+ process.exit(0);
+}
+
+const {assembleHtml,loadEdition}=await import('../.forge-source/assembler/assemble.mjs');
+const loaded=await loadEdition('https://local.invalid/forge/editions/music/manifest.json',localFetch);
+if(loaded.manifest.id!=='music'||loaded.manifest.coreVersion!=='5.4.1')
+ throw Error('Expected the Forge Music Edition and official TiddlyWiki 5.4.1 core.');
+const all=new Map(loaded.tiddlers.map(t=>[t.title,t]));
+const locale=JSON.parse(await fs.readFile(path.join(forge,'languages/da-DK/plugin.json'),'utf8'));
+if(!all.has(locale.title))all.set(locale.title,locale);
+for(const [title,tiddler] of updates)all.set(title,tiddler);
 for(const required of ['$:/plugins/huwiki/abc','$:/plugins/huwiki/music',
  '$:/languages/da-DK','$:/SiteTitle','Lille store verden'])
  if(!all.has(required))throw Error('Missing component: '+required);

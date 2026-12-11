@@ -19,7 +19,7 @@
     "title": "MusikWiki – Start",
     "type": "text/vnd.tiddlywiki",
     "tags": "Start",
-    "text": "! MusikWiki\n\nDenne redigerbare wiki er lavet som en selvstændig kopi af TiddlyWiki Forges ''Musik Edition''.\n\n!! Akkordark\n\n* [[Lille store verden]] – fra Efterskolesangbogen nr. 128, transponeret fra F#m til Em.\n\n''Akkordarket indeholder ikke en gættet melodi.'' Taktstreger og akkordplaceringer følger det håndskrevne ark (34 takter), med fire takter pr. linje. Akkordvarighederne inde i hver takt er en øvefordeling.\n\nDu kan redigere ABC-akkorderne, vælge visning og prøve afspilning med værktøjerne i nodevinduet. Ændringer på den offentlige side gemmes ikke automatisk til serveren; brug TiddlyWikis ''Gem'' for at hente en personlig kopi.\n\n[[Forge Musik Edition|https://forge.måns.dk/demo/?edition=music&lang=da]] · [[ABC-nodeværksted|HUWiki ABC – Nodeværksted]] · [[Musikbibliotek|HUWiki Musik – Bibliotek]]\n\n!! Udskrivning\n\nÅbn [[Lille store verden]]. Vælg ''Udskriv akkordark'' eller ''Udskriv nodeark''. Hvis din iPad ikke åbner printerdialogen, kan du åbne PDF-udgaverne direkte: [[Akkordark (PDF)|https://måns.dk/wiki/musik/print/lille-store-verden-em-akkorder.pdf]] · [[Nodeark (PDF)|https://måns.dk/wiki/musik/print/lille-store-verden-em-noder.pdf]].\n"
+    "text": "! MusikWiki\n\nDenne redigerbare wiki er lavet som en selvstændig kopi af TiddlyWiki Forges ''Musik Edition''.\n\n!! Happy Xmas (War Is Over) · C-dur\n\n* [[Sangark – akkorder over teksten|Happy Xmas (War Is Over) – Sangark]]\n* [[Akkordskema – tekst over takterne|Happy Xmas (War Is Over) – Akkordskema]]\n\n!! Akkordark\n\n* [[Lille store verden]] – fra Efterskolesangbogen nr. 128, transponeret fra F#m til Em.\n\n''Akkordarket indeholder ikke en gættet melodi.'' Taktstreger og akkordplaceringer følger det håndskrevne ark (34 takter), med fire takter pr. linje. Akkordvarighederne inde i hver takt er en øvefordeling.\n\nDu kan redigere ABC-akkorderne, vælge visning og prøve afspilning med værktøjerne i nodevinduet. Ændringer på den offentlige side gemmes ikke automatisk til serveren; brug TiddlyWikis ''Gem'' for at hente en personlig kopi.\n\n[[Forge Musik Edition|https://forge.måns.dk/demo/?edition=music&lang=da]] · [[ABC-nodeværksted|HUWiki ABC – Nodeværksted]] · [[Musikbibliotek|HUWiki Musik – Bibliotek]]\n\n!! Udskrivning\n\nÅbn [[Lille store verden]]. Vælg ''Udskriv akkordark'' eller ''Udskriv nodeark''. Hvis din iPad ikke åbner printerdialogen, kan du åbne PDF-udgaverne direkte: [[Akkordark (PDF)|https://måns.dk/wiki/musik/print/lille-store-verden-em-akkorder.pdf]] · [[Nodeark (PDF)|https://måns.dk/wiki/musik/print/lille-store-verden-em-noder.pdf]].\n"
   },
   {
     "title": "Lille store verden",
@@ -34,5 +34,47 @@
     "abc-chords-overview": "yes",
     "abc-accompaniment": "{\"enabled\":true,\"style\":\"auto\"}",
     "music-template": "on"
+  },
+  {
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Musik ABC Julesange",
+    "abc-source": "X:1\nT:Happy Xmas (War Is Over)\nC:John Lennon & Yoko Ono\nS:Efter brugerens Arosia-korark (2019), sats Bente Laursen.\nN:Transponeret fra D-dur til C-dur. Vers 1 og 3 er ens i korarket.\nN:Akkordskema uden melodistemme. Teksten er grupperet efter sangens fraser.\nN:Optakt før første C. Break i omkvædets sidste G-takt; derefter næste vers eller slutning.\nM:6/8\nL:1/8\nQ:3/8=50\nK:C\n%%barsperstaff 4\nP:Vers 1\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<and what have you\"\"^done?\"\"Dm\"z6 | \"Dm\"z6 |\n\"<another year\"\"^over\"\"G\"z6 | \"G\"z6 | \"<a new one just\"\"^begun.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<we hope you have\"\"^fun\"\"Gm\"z6 | \"Gm\"z6 |\n\"<the near and the\"\"^dear ones,\"\"C\"z6 | \"C\"z6 | \"<the old and the\"\"^young.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 1\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Vers 2\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<for weak and for\"\"^strong,\"\"Dm\"z6 | \"Dm\"z6 |\n\"<the rich and the\"\"^poor ones,\"\"G\"z6 | \"G\"z6 | \"<the road is so\"\"^long.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<for black and for\"\"^white,\"\"Gm\"z6 | \"Gm\"z6 |\n\"<for yellow and\"\"^red ones,\"\"C\"z6 | \"C\"z6 | \"<let's stop all the\"\"^fight.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 2\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Vers 3\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<and what have you\"\"^done?\"\"Dm\"z6 | \"Dm\"z6 |\n\"<another year\"\"^over\"\"G\"z6 | \"G\"z6 | \"<a new one just\"\"^begun.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<we hope you have\"\"^fun\"\"Gm\"z6 | \"Gm\"z6 |\n\"<the near and the\"\"^dear ones,\"\"C\"z6 | \"C\"z6 | \"<the old and the\"\"^young.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 3\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Slutning – gentag efter behov\n|: \"^War is\"\"C\"z6 | \"^over\"\"Dm\"z6 | \"^if you\"\"Dm\"z6 | \"^want it,\"\"Dm\"z6 |\n\"^war is\"\"G\"z6 | \"^over\"\"G\"z6 | \"^now.\"\"C\"z6 | \"C\"z6 :|\n",
+    "abc-source-file": "happy-xmas-c.abc",
+    "abc-key": "C",
+    "abc-meter": "6/8",
+    "abc-view": "chords",
+    "abc-bars-per-line": "4",
+    "abc-print-bars-per-line": "4",
+    "abc-chords-overview": "yes",
+    "abc-chords-style": "standard",
+    "abc-accompaniment": "{\"enabled\":true,\"style\":\"auto\"}",
+    "music-template": "on",
+    "created": "20261211094942556",
+    "modified": "20261211094942556",
+    "title": "Happy Xmas (War Is Over) – Sangark",
+    "caption": "Sangark · akkorder over teksten",
+    "abc-chord-lyrics": "chords-above",
+    "text": "''C-dur · 6/8'' · John Lennon & Yoko Ono.\n\n[[Sangark – akkorder over teksten|Happy Xmas (War Is Over) – Sangark]] · [[Akkordskema – tekst over takterne|Happy Xmas (War Is Over) – Akkordskema]]\n\nEfter Arosia-korarket: vers 1 og 3 har samme tekst. Slutningen gentages efter behov.\n\n[ext[Hent ABC-kilde|https://xn--mns-ula.dk/wiki/musik/source/happy-xmas-c.abc]]"
+  },
+  {
+    "type": "text/vnd.tiddlywiki",
+    "tags": "Musik ABC Julesange",
+    "abc-source": "X:1\nT:Happy Xmas (War Is Over)\nC:John Lennon & Yoko Ono\nS:Efter brugerens Arosia-korark (2019), sats Bente Laursen.\nN:Transponeret fra D-dur til C-dur. Vers 1 og 3 er ens i korarket.\nN:Akkordskema uden melodistemme. Teksten er grupperet efter sangens fraser.\nN:Optakt før første C. Break i omkvædets sidste G-takt; derefter næste vers eller slutning.\nM:6/8\nL:1/8\nQ:3/8=50\nK:C\n%%barsperstaff 4\nP:Vers 1\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<and what have you\"\"^done?\"\"Dm\"z6 | \"Dm\"z6 |\n\"<another year\"\"^over\"\"G\"z6 | \"G\"z6 | \"<a new one just\"\"^begun.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<we hope you have\"\"^fun\"\"Gm\"z6 | \"Gm\"z6 |\n\"<the near and the\"\"^dear ones,\"\"C\"z6 | \"C\"z6 | \"<the old and the\"\"^young.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 1\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Vers 2\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<for weak and for\"\"^strong,\"\"Dm\"z6 | \"Dm\"z6 |\n\"<the rich and the\"\"^poor ones,\"\"G\"z6 | \"G\"z6 | \"<the road is so\"\"^long.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<for black and for\"\"^white,\"\"Gm\"z6 | \"Gm\"z6 |\n\"<for yellow and\"\"^red ones,\"\"C\"z6 | \"C\"z6 | \"<let's stop all the\"\"^fight.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 2\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Vers 3\n\"<And so this is\"\"^Christmas\"\"C\"z6 | \"C\"z6 | \"<and what have you\"\"^done?\"\"Dm\"z6 | \"Dm\"z6 |\n\"<another year\"\"^over\"\"G\"z6 | \"G\"z6 | \"<a new one just\"\"^begun.\"\"C\"z6 | \"C7\"z6 |\n\"<And so happy\"\"^Christmas\"\"F\"z6 | \"F\"z6 | \"<we hope you have\"\"^fun\"\"Gm\"z6 | \"Gm\"z6 |\n\"<the near and the\"\"^dear ones,\"\"C\"z6 | \"C\"z6 | \"<the old and the\"\"^young.\"\"F\"z6 | \"F7\"z6 ||\nP:Omkvæd 3\n\"<A very merry\"\"^Christmas,\"\"Bb\"z6 | \"Bb\"z6 | \"<and a happy new\"\"^year,\"\"C\"z6 | \"C\"z6 |\n\"<let's hope it's a\"\"^good one,\"\"Gm\"z6 | \"^without any\"\"Bb\"z6 | \"^fear.\"\"F\"z6 | \"G\"z6 ||\nP:Slutning – gentag efter behov\n|: \"^War is\"\"C\"z6 | \"^over\"\"Dm\"z6 | \"^if you\"\"Dm\"z6 | \"^want it,\"\"Dm\"z6 |\n\"^war is\"\"G\"z6 | \"^over\"\"G\"z6 | \"^now.\"\"C\"z6 | \"C\"z6 :|\n",
+    "abc-source-file": "happy-xmas-c.abc",
+    "abc-key": "C",
+    "abc-meter": "6/8",
+    "abc-view": "chords",
+    "abc-bars-per-line": "4",
+    "abc-print-bars-per-line": "4",
+    "abc-chords-overview": "yes",
+    "abc-chords-style": "standard",
+    "abc-accompaniment": "{\"enabled\":true,\"style\":\"auto\"}",
+    "music-template": "on",
+    "created": "20261211094942556",
+    "modified": "20261211094942556",
+    "title": "Happy Xmas (War Is Over) – Akkordskema",
+    "caption": "Akkordskema · tekst over takterne",
+    "abc-chord-lyrics": "above",
+    "text": "''C-dur · 6/8'' · John Lennon & Yoko Ono.\n\n[[Sangark – akkorder over teksten|Happy Xmas (War Is Over) – Sangark]] · [[Akkordskema – tekst over takterne|Happy Xmas (War Is Over) – Akkordskema]]\n\nEfter Arosia-korarket: vers 1 og 3 har samme tekst. Slutningen gentages efter behov.\n\n[ext[Hent ABC-kilde|https://xn--mns-ula.dk/wiki/musik/source/happy-xmas-c.abc]]"
   }
 ]

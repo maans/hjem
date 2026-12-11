@@ -1,0 +1,39 @@
+X:1
+T:Happy Xmas (War Is Over)
+C:John Lennon & Yoko Ono
+S:Efter brugerens Arosia-korark (2019), sats Bente Laursen.
+N:Transponeret fra D-dur til C-dur. Vers 1 og 3 er ens i korarket.
+N:Akkordskema uden melodistemme. Teksten er grupperet efter sangens fraser.
+N:Optakt før første C. Break i omkvædets sidste G-takt; derefter næste vers eller slutning.
+M:6/8
+L:1/8
+Q:3/8=50
+K:C
+%%barsperstaff 4
+P:Vers 1
+"<And so this is""^Christmas""C"z6 | "C"z6 | "<and what have you""^done?""Dm"z6 | "Dm"z6 |
+"<another year""^over""G"z6 | "G"z6 | "<a new one just""^begun.""C"z6 | "C7"z6 |
+"<And so happy""^Christmas""F"z6 | "F"z6 | "<we hope you have""^fun""Gm"z6 | "Gm"z6 |
+"<the near and the""^dear ones,""C"z6 | "C"z6 | "<the old and the""^young.""F"z6 | "F7"z6 ||
+P:Omkvæd 1
+"<A very merry""^Christmas,""Bb"z6 | "Bb"z6 | "<and a happy new""^year,""C"z6 | "C"z6 |
+"<let's hope it's a""^good one,""Gm"z6 | "^without any""Bb"z6 | "^fear.""F"z6 | "G"z6 ||
+P:Vers 2
+"<And so this is""^Christmas""C"z6 | "C"z6 | "<for weak and for""^strong,""Dm"z6 | "Dm"z6 |
+"<the rich and the""^poor ones,""G"z6 | "G"z6 | "<the road is so""^long.""C"z6 | "C7"z6 |
+"<And so happy""^Christmas""F"z6 | "F"z6 | "<for black and for""^white,""Gm"z6 | "Gm"z6 |
+"<for yellow and""^red ones,""C"z6 | "C"z6 | "<let's stop all the""^fight.""F"z6 | "F7"z6 ||
+P:Omkvæd 2
+"<A very merry""^Christmas,""Bb"z6 | "Bb"z6 | "<and a happy new""^year,""C"z6 | "C"z6 |
+"<let's hope it's a""^good one,""Gm"z6 | "^without any""Bb"z6 | "^fear.""F"z6 | "G"z6 ||
+P:Vers 3
+"<And so this is""^Christmas""C"z6 | "C"z6 | "<and what have you""^done?""Dm"z6 | "Dm"z6 |
+"<another year""^over""G"z6 | "G"z6 | "<a new one just""^begun.""C"z6 | "C7"z6 |
+"<And so happy""^Christmas""F"z6 | "F"z6 | "<we hope you have""^fun""Gm"z6 | "Gm"z6 |
+"<the near and the""^dear ones,""C"z6 | "C"z6 | "<the old and the""^young.""F"z6 | "F7"z6 ||
+P:Omkvæd 3
+"<A very merry""^Christmas,""Bb"z6 | "Bb"z6 | "<and a happy new""^year,""C"z6 | "C"z6 |
+"<let's hope it's a""^good one,""Gm"z6 | "^without any""Bb"z6 | "^fear.""F"z6 | "G"z6 ||
+P:Slutning – gentag efter behov
+|: "^War is""C"z6 | "^over""Dm"z6 | "^if you""Dm"z6 | "^want it,""Dm"z6 |
+"^war is""G"z6 | "^over""G"z6 | "^now.""C"z6 | "C"z6 :|
