@@ -46,6 +46,24 @@ try{
  await page.locator('#musik-print-preview button.mp-primary').click();
  assert.equal(await page.evaluate(()=>window._musikPrintSmoke),true,"Native print action did not fire");
  await page.locator("#musik-print-preview button").filter({hasText:"Luk"}).click();
+ // Open the actual full text renderer and exercise its independent transport.
+ await page.setViewportSize({width:768,height:600});
+ await page.getByRole('link',{name:'Sangark – akkorder over teksten',exact:true}).first().click();
+ const songFrame=page.locator('.tc-tiddler-frame[data-tiddler-title="Happy Xmas (War Is Over) – Sangark"]');
+ const scrollBar=songFrame.locator('.huwabc-autoscroll');
+ await scrollBar.waitFor({state:'visible',timeout:30000});
+ const scrollButton=scrollBar.locator('button[data-action="toggle"]');
+ await scrollButton.scrollIntoViewIfNeeded();
+ await page.waitForTimeout(600); // Let TiddlyWiki finish the article-opening scroll.
+ const scrollStart=await page.evaluate(()=>document.scrollingElement.scrollTop);
+ await scrollButton.click();
+ assert.equal(await scrollButton.getAttribute('aria-pressed'),'true','Text scroller did not start');
+ await page.waitForFunction(start=>document.scrollingElement.scrollTop>start+2,scrollStart,{timeout:5000});
+ await scrollButton.click();
+ assert.equal(await scrollButton.getAttribute('aria-pressed'),'false','Text scroller did not pause');
+ await page.emulateMedia({media:'print'});
+ assert.equal(await scrollBar.isVisible(),false,'Autoscroll controls must not be printed');
+ await page.emulateMedia({media:'screen'});
  const failing=errors.filter(s=>!/AudioContext|soundfont/i.test(s));
  assert.deepEqual(failing,[],"Page JavaScript errors");
  console.log("MusikWiki print smoke passed:",bars,"bars,",systems,"score SVGs, native print called");
