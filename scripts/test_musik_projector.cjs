@@ -63,6 +63,65 @@ try{
     ],{},doubled);
     assert.equal(result.followable,true);assert.deepEqual(Array.from(result.slides,s=>s.startMilliseconds),[0,8000]);
   });
+  check('note anchors locate pickup lines inside the correct prepared bar and repeat visit',()=>{
+    const clock={...timeline,entries:timeline.entries.map((entry,index)=>({...entry,timingEvents:[
+      {milliseconds:entry.milliseconds,startChar:10+index*10},
+      {milliseconds:entry.milliseconds+375,startChar:11+index*10},
+      {milliseconds:entry.milliseconds+900,startCharArray:[12+index*10]}
+    ]}))};
+    // The repeated bar contains the same written character offsets on its
+    // second visit. The occurrence selects the current transport events.
+    clock.entries[2].timingEvents=clock.entries[0].timingEvents.map(event=>({...event,milliseconds:event.milliseconds+4000}));
+    const slides=[
+      {id:'one',lines:['Opening pickup.','Next line.'],bar:1,occurrence:1,sourceChar:11,lineAnchors:[
+        {line:0,bar:1,occurrence:1,sourceChar:11},{line:1,bar:1,occurrence:1,sourceChar:12}]},
+      {id:'two',lines:['Repeated pickup.'],bar:1,occurrence:2,sourceChar:11,lineAnchors:[
+        {line:0,bar:1,occurrence:2,sourceChar:11}]}
+    ];
+    const result=deck(slides,{},clock);
+    assert.equal(result.followable,true);
+    assert.deepEqual(Array.from(result.slides,s=>s.startMilliseconds),[375,4375]);
+    assert.deepEqual(Array.from(result.slides[0].lineCues,c=>c.startMilliseconds),[375,900]);
+    const slower={...clock,duration:clock.duration*1.6,entries:clock.entries.map(entry=>({...entry,
+      milliseconds:entry.milliseconds*1.6,endMilliseconds:entry.endMilliseconds*1.6,
+      timingEvents:entry.timingEvents.map(event=>({...event,milliseconds:event.milliseconds*1.6}))}))};
+    const updated=deck(slides,{},slower);
+    assert.equal(updated.followable,true);
+    assert.deepEqual(Array.from(updated.slides,s=>s.startMilliseconds),[600,7000]);
+    assert.deepEqual(Array.from(updated.slides[0].lineCues,c=>c.startMilliseconds),[600,1440]);
+  });
+  check('invalid, missing and ambiguous note anchors remain manual without bar-start fallback',()=>{
+    const clock={...timeline,entries:timeline.entries.map(entry=>({...entry,timingEvents:[
+      {milliseconds:entry.milliseconds+375,startChar:11},
+      {milliseconds:entry.milliseconds+900,startChar:12,startCharArray:[12]}
+    ]}))};
+    for(const sourceChar of [99,null,-1,1.5,'11']){
+      const result=deck([{text:'Exact pickup required.',bar:1,occurrence:1,sourceChar}],{},clock);
+      assert.equal(result.followable,false,`Unexpected fallback for ${sourceChar}`);
+      assert.equal(result.slides[0].startMilliseconds,null);
+    }
+    const missing=deck([{text:'Unavailable events.',bar:1,occurrence:1,sourceChar:11}],{},timeline);
+    assert.equal(missing.followable,false);
+    const duplicate={...clock,entries:clock.entries.map(entry=>({...entry,timingEvents:entry.timingEvents.concat({milliseconds:entry.milliseconds+600,startChar:11})}))};
+    assert.equal(deck([{text:'Ambiguous pickup.',bar:1,occurrence:1,sourceChar:11}],{},duplicate).followable,false);
+    const wrongLine=deck([{lines:['Opening.','Missing line.'],bar:1,occurrence:1,sourceChar:11,lineAnchors:[
+      {line:0,bar:1,occurrence:1,sourceChar:11},{line:1,bar:1,occurrence:1,sourceChar:99}]}],{},clock);
+    assert.equal(wrongLine.followable,false);assert.equal(wrongLine.slides[0].startMilliseconds,null);
+    assert.equal(wrongLine.slides[0].lineCues.length,0);
+    // A real source character from another performed bar is not a match.
+    const wrongBar={...clock,entries:clock.entries.map((entry,index)=>({...entry,timingEvents:index===1?[{milliseconds:2375,startChar:77}]:entry.timingEvents}))};
+    assert.equal(deck([{text:'Wrong bar.',bar:1,occurrence:1,sourceChar:77}],{},wrongBar).followable,false);
+  });
+  check('source-bound note metadata becomes manual after the ABC source changes',()=>{
+    const source='X:1\nM:4/4\nK:C\nC4|',slides=[{text:'A sourced line.',bar:1,occurrence:1,sourceChar:11}];
+    const clock={...timeline,entries:timeline.entries.map(entry=>({...entry,timingEvents:[{milliseconds:entry.milliseconds+375,startChar:11}]}))};
+    const options={wiki,title:'Bound source',source,fields:{'repertoire-projector-slides':JSON.stringify({sourceAbc:source,slides})},timeline:clock,language:'da'};
+    assert.equal(projector.buildDeck(options).followable,true);
+    const changed=projector.buildDeck({...options,source:source.replace('C4','D4')});
+    assert.equal(changed.followable,false);assert.equal(changed.slides.length,1);
+    assert.equal(changed.slides[0].startMilliseconds,null);assert.equal(changed.anchorSourceMismatch,true);
+    assert(changed.warnings.some(w=>w.includes('anden ABC-kilde')));
+  });
   check('unanchored imported slides remain manually usable without invented timings',()=>{
     const result=deck([{id:'a',text:'A new morning.\nLight over water.'},{id:'b',text:'Together we sing.'}]);
     assert.equal(result.slides.length,2);assert.equal(result.followable,false);

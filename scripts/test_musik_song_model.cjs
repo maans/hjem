@@ -65,6 +65,30 @@ try{
   assert.deepEqual(plain(model.availableViews(wiki,'Legacy song').map(view=>view.role)),['chord-stabs','pdf']);
   assert.deepEqual(plain(load('$:/plugins/huwiki/abc/song-views.js').choices(wiki,wiki.getTiddler('Legacy song').fields).map(view=>view.kind)),['chords','pdf']);
  });
+ check('a legacy PDF-only song keeps its own key and tempo without an ABC fallback',()=>{
+  add({title:'PDF only',type:'application/pdf',text:'JVBERg==','repertoire-key':'D','repertoire-tempo':'90'});
+  const details=model.effective(wiki,'','PDF only');assert.equal(details.key,'D');assert.equal(details.tempo,'90');
+ });
+ check('linked ABC and PDF share one arrangement without inheriting the song clock or recording text',()=>{
+  const views=load('$:/plugins/huwiki/abc/song-views.js');
+  const melody='X:1\nT:Original synthetic melody\nM:12/8\nL:1/8\nQ:3/8=66\nK:C\nC3 E3 G3 c3 |]\nw: One two three four\n';
+  add({title:'Arranged song','repertoire-kind':'piece','abc-source':abc,'abc-key':'G','repertoire-tempo':'1/4=50','repertoire-audio-lyrics':'["Old text"]',
+   'repertoire-song-views':JSON.stringify([{id:'chart',kind:'chords'},{id:'melody',kind:'notation',abcSource:'Arrangement'},{id:'melody-pdf',kind:'pdf',source:'Melody PDF',abcSource:'Arrangement',key:'D'},{id:'missing',kind:'notation',abcSource:'Missing arrangement'}])});
+  add({title:'Arrangement',type:'text/vnd.abc',text:melody,'repertoire-work-title':'Arranged song','repertoire-kind':'arrangement','abc-key':'C','abc-playback-transpose':'2','repertoire-capo':'2'});
+  add({title:'Melody PDF',type:'application/pdf',text:'JVBERg==','repertoire-work-title':'Arranged song'});
+  const choices=views.choices(wiki,wiki.getTiddler('Arranged song').fields),notation=views.resolve(wiki,wiki.getTiddler('Arranged song').fields,choices[1]),pdf=views.resolve(wiki,wiki.getTiddler('Arranged song').fields,choices[2]);
+  assert.equal(notation.signature,pdf.signature);assert.equal(notation.source,melody);assert.equal(notation.fields['repertoire-audio-lyrics'],undefined);assert.equal(notation.fields['repertoire-tempo'],undefined);
+  assert.equal(model.availableViews(wiki,'Arranged song')[1].sourceTitle,'Arrangement');assert.equal(model.availableViews(wiki,'Arranged song')[2].abcSourceTitle,'Arrangement');
+  assert.equal(model.songs(wiki).filter(t=>t.fields.title==='Arrangement').length,0);
+  const selected=model.availableViews(wiki,'Arranged song')[1];
+  assert.equal(model.effective(wiki,'','Arranged song',selected).tempo,'3/8=66');assert.equal(model.effective(wiki,'','Arranged song',selected).key,'C');
+ });
+ check('an unavailable explicit arrangement never falls back to the canonical ABC',()=>{
+  const views=load('$:/plugins/huwiki/abc/song-views.js'),fields=wiki.getTiddler('Arranged song').fields,selected=views.choices(wiki,fields).find(v=>v.id==='missing');
+  const resolved=views.resolve(wiki,fields,selected);
+  assert.equal(resolved.source,'');assert.equal(resolved.sourceTitle,'Missing arrangement');assert(resolved.error);
+  const view=model.availableViews(wiki,'Arranged song').find(v=>v.role==='missing');assert.equal(view.playable,false);assert.equal(view.sourceTitle,'Missing arrangement');
+ });
  let book,draws=0,modeChanges=0,current='pdf-original';
  check('Book view selection uses the same mounted song player',()=>{
   const host=dom.window.document.createElement('section');

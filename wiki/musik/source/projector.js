@@ -14,6 +14,8 @@ var owners=new WeakMap(),serial=0;
 function english(language){return /^(?:en(?:-|$)|\$:\/languages\/en(?:-|$))/i.test(String(language||''));}
 function text(value){return typeof value==='string'?value:'';}
 function integer(value){var n=Number(value);return Number.isInteger(n)&&n>0?n:null;}
+function hasSourceChar(value){return !!value&&Object.prototype.hasOwnProperty.call(value,'sourceChar');}
+function sourceChar(value){return Number.isInteger(value)&&value>=0?value:null;}
 function readText(wiki,title){return wiki&&typeof wiki.getTiddlerText==='function'?wiki.getTiddlerText(title,''):'';}
 function httpsUrl(value){
  value=text(value).trim();
@@ -36,34 +38,59 @@ function timelineValid(timeline){
 function anchorSlides(slides,timeline){
  if(!timelineValid(timeline))return false;
  var anchors=Object.create(null),previous=-1;
- timeline.entries.forEach(function(entry){anchors[entry.bar+':'+entry.occurrence]=entry;});
+ timeline.entries.forEach(function(entry,index){anchors[entry.bar+':'+entry.occurrence]={entry:entry,end:index+1<timeline.entries.length?timeline.entries[index+1].milliseconds:timeline.duration};});
+ function resolve(cue){
+  var found=anchors[cue.bar+':'+cue.occurrence];if(!found)return null;
+  if(!hasSourceChar(cue))return found.entry.milliseconds;
+  var character=sourceChar(cue.sourceChar);if(character===null)return null;
+  // The prepared transport already contains the exact note onsets, including
+  // tempo changes and repeated visits. Never interpolate a lyric within a bar.
+  var events=(found.entry.timingEvents||[]).filter(function(event){
+   return event&&(event.startChar===character||(event.startCharArray||[]).indexOf(character)>=0);
+  });
+  if(events.length!==1)return null;
+  var when=events[0].milliseconds;
+  return Number.isFinite(when)&&when>=found.entry.milliseconds&&when<found.end?when:null;
+ }
+ function clearAnchors(){slides.forEach(function(slide){slide.startMilliseconds=null;slide.endMilliseconds=null;slide.lineCues=[];});}
  var valid=slides.length>0&&slides.every(function(slide){
-  var entry=anchors[slide.bar+':'+slide.occurrence];
-  if(!entry||entry.milliseconds<=previous)return false;
-  slide.startMilliseconds=entry.milliseconds;previous=entry.milliseconds;return true;
+  var when=resolve(slide);
+  if(when===null||when<=previous)return false;
+  slide.startMilliseconds=when;previous=when;return true;
  });
- if(!valid){slides.forEach(function(slide){slide.startMilliseconds=null;slide.endMilliseconds=null;});return false;}
+ if(!valid){clearAnchors();return false;}
+ var invalidNoteCue=false;
  slides.forEach(function(slide,index){
   slide.endMilliseconds=index+1<slides.length?slides[index+1].startMilliseconds:timeline.duration;
   var cues=slide.lineAnchors||[],last=-1;
   var valid=cues.length===slide.lines.length&&cues.every(function(cue,i){
-   var entry=anchors[cue.bar+':'+cue.occurrence];
-   if(cue.line!==i||!entry||entry.milliseconds<slide.startMilliseconds||entry.milliseconds>=slide.endMilliseconds||entry.milliseconds<=last)return false;
-   cue.startMilliseconds=entry.milliseconds;last=entry.milliseconds;return true;
+   var when=resolve(cue);
+   if(cue.line!==i||when===null||when<slide.startMilliseconds||when>=slide.endMilliseconds||when<=last)return false;
+   cue.startMilliseconds=when;last=when;return true;
   });
+  if(!valid&&cues.some(hasSourceChar))invalidNoteCue=true;
   slide.lineCues=valid?cues.map(function(cue,i){return {line:cue.line,startMilliseconds:cue.startMilliseconds,endMilliseconds:i+1<cues.length?cues[i+1].startMilliseconds:slide.endMilliseconds};}):[];
  });
+ if(invalidNoteCue){clearAnchors();return false;}
  return true;
 }
 function emptySlide(id,label,lines,bar,occurrence){
  return {id:id,label:label,lines:lines,image:'',alt:'',bar:bar||null,occurrence:occurrence||null,startMilliseconds:null,endMilliseconds:null};
 }
-function customSlides(value,deck,isEnglish){
+function customSlides(value,deck,isEnglish,source){
  var parsed;
  try{parsed=JSON.parse(value);}catch(ignore){deck.warnings.push(isEnglish?'The selected slide source is not valid JSON.':'Den valgte slidekilde er ikke gyldig JSON.');return;}
  var items=Array.isArray(parsed)?parsed:parsed&&parsed.slides;
  if(!Array.isArray(items)){deck.warnings.push(isEnglish?'The selected source must contain a slides array.':'Den valgte kilde skal indeholde en liste med slides.');return;}
  if(parsed&&!Array.isArray(parsed)&&text(parsed.label).trim())deck.versionLabel=parsed.label.trim();
+ // Character positions belong to one precise ABC source. An optional source
+ // snapshot prevents stale positions from following different notes after an
+ // edit or a source transposition; the text remains available as manual slides.
+ if(parsed&&!Array.isArray(parsed)&&Object.prototype.hasOwnProperty.call(parsed,'sourceAbc')&&
+  (typeof parsed.sourceAbc!=='string'||parsed.sourceAbc.replace(/\r\n?/g,'\n')!==String(source||'').replace(/\r\n?/g,'\n'))){
+  deck.anchorSourceMismatch=true;
+  deck.warnings.push(isEnglish?'Manual slides: these note anchors belong to a different ABC source.':'Manuelle slides: disse noteankre tilhører en anden ABC-kilde.');
+ }
  var ids=Object.create(null);
  items.forEach(function(item,index){
   if(!item||typeof item!=='object'||Array.isArray(item)){deck.warnings.push((isEnglish?'Invalid slide ':'Ugyldigt slide ')+(index+1)+'.');return;}
@@ -75,7 +102,12 @@ function customSlides(value,deck,isEnglish){
   if(!image&&!lines.some(function(line){return line.trim();})){deck.warnings.push((isEnglish?'Empty slide ':'Tomt slide ')+(index+1)+'.');return;}
   if(ids[id])id+='-'+(index+1);ids[id]=true;
   var slide=emptySlide(id,text(item.label).trim()||'Slide '+(index+1),lines,integer(item.bar),integer(item.occurrence));
-  if(Array.isArray(item.lineAnchors))slide.lineAnchors=item.lineAnchors.map(function(cue){return {line:Number(cue&&cue.line),bar:integer(cue&&cue.bar),occurrence:integer(cue&&cue.occurrence)};});
+  if(hasSourceChar(item))slide.sourceChar=sourceChar(item.sourceChar);
+  if(Array.isArray(item.lineAnchors))slide.lineAnchors=item.lineAnchors.map(function(cue){
+   var anchor={line:Number(cue&&cue.line),bar:integer(cue&&cue.bar),occurrence:integer(cue&&cue.occurrence)};
+   if(hasSourceChar(cue))anchor.sourceChar=sourceChar(cue.sourceChar);
+   return anchor;
+  });
   slide.image=image;slide.alt=text(item.alt);deck.slides.push(slide);
  });
 }
@@ -95,10 +127,10 @@ function buildDeck(options){
  if(inline||reference){
   deck.sourceKind=inline?'custom-inline':'custom-tiddler';deck.sourceRef=inline?'':reference;
   deck.versionLabel=text(fields['repertoire-projector-label']).trim();
-  customSlides(inline||readText(options.wiki,reference),deck,isEnglish);
+  customSlides(inline||readText(options.wiki,reference),deck,isEnglish,options.source);
   deck.sourceLabel=[isEnglish?'Own slides':'Egne slides',deck.versionLabel,deck.sourceRef].filter(Boolean).join(' · ');
-  deck.followable=anchorSlides(deck.slides,timeline);
-  if(deck.slides.length&&!deck.followable)deck.warnings.push(isEnglish?'Manual slides: each slide needs an exact bar and occurrence in the prepared music timeline to follow.':'Manuelle slides: hvert slide skal have en præcis takt og gentagelse i musikkens klargjorte tidslinje for at følge.');
+  deck.followable=!deck.anchorSourceMismatch&&anchorSlides(deck.slides,timeline);
+  if(deck.slides.length&&!deck.followable&&!deck.anchorSourceMismatch)deck.warnings.push(isEnglish?'Manual slides: the slide and line anchors must match the prepared music timeline exactly.':'Manuelle slides: slide- og linjeankrene skal passe præcist til musikkens klargjorte tidslinje.');
   return deck;
  }
  var resolved=Object.assign({},fields),draftRef=text(fields['repertoire-lyrics-draft-source']).trim();

@@ -13,6 +13,7 @@ on:
       - 'scripts/test_musik_metronome.cjs'
       - 'scripts/test_musik_song*.cjs'
       - 'scripts/test_musik_song*.mjs'
+      - 'scripts/test_musik_arrangements_browser.mjs'
       - 'scripts/consolidate_musik_song.mjs'
       - 'scripts/test_consolidate_musik_song.mjs'
       - 'scripts/build_happy_xmas_pdf.py'
@@ -67,6 +68,7 @@ jobs:
           node --test scripts/test_consolidate_musik_song.mjs
           PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_print.mjs
           PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_projector_browser.mjs
+          PLAYWRIGHT_MODULE=/tmp/musik-browser/node_modules/playwright-core CHROME_BIN=/usr/bin/google-chrome node scripts/test_musik_arrangements_browser.mjs
       - name: Validate published wiki
         run: |
           test -s wiki/musik/index.html
