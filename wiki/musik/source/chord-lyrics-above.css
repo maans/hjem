@@ -201,3 +201,29 @@
   color:#000;
  }
 }
+/* One fixed minimixer owns song progress, tempo and text following. */
+.huwabc-transport{flex:0 0 auto;min-width:0;padding:6px 8px 7px;border-bottom:1px solid #c7d9cd;background:#edf5ef;color:#284f41;font:12px/1.3 system-ui,sans-serif;touch-action:manipulation}
+.huwabc-transport-position{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px}
+.huwabc-transport-section{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
+.huwabc-transport-time{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:10px}
+.huwabc-transport input.huwabc-transport-seek,.huwabc-transport input.huwabc-transport-tempo-wheel{display:block;width:100%;height:28px;min-height:28px;padding:0;margin:0;box-sizing:border-box;accent-color:#28755c}
+.huwabc-transport-actions,.huwabc-transport-tempo{display:flex;align-items:center;gap:4px;min-width:0}
+.huwabc-transport-actions{margin-bottom:4px}
+.huwabc-transport button{box-sizing:border-box;min-height:34px;border:1px solid #b1cdbd;border-radius:6px;padding:4px 8px;font:650 11px/1.2 system-ui,sans-serif;background:#fff;color:#2d6550;cursor:pointer;touch-action:manipulation}
+.huwabc-transport button[aria-pressed=true]{background:#28755c;border-color:#28755c;color:white}
+.huwabc-transport button:disabled,.huwabc-transport input:disabled{opacity:.45;cursor:default}
+.huwabc-transport-follow{flex:1}.huwabc-transport-sound{flex:1}
+.huwabc-transport-tempo-label{display:flex;align-items:center;gap:4px;flex:1;min-width:0;margin:0;font-size:11px}
+.huwabc-transport-unit{font-size:17px}
+.huwabc-transport input.huwabc-transport-bpm{box-sizing:border-box;width:58px;min-width:45px;padding:4px;min-height:34px;border:1px solid #b1cdbd;border-radius:5px;font:650 13px/1.2 system-ui,sans-serif;color:inherit;background:white;font-variant-numeric:tabular-nums}
+.huwabc-transport-tempo button{min-width:34px}
+.huwabc-transport-tempo button.huwabc-transport-tap{min-width:48px}
+.huwabc-transport-message{font-size:10px;padding-top:3px;color:#7e4c30}
+.huwabc-transport [hidden]{display:none!important}
+.huwabc-mini-mixer--collapsed .huwabc-transport-details{display:none}
+.huwabc-mini-mixer button.huwabc-mini-mixer-section{grid-column:1/-1;min-width:0;border:0;border-top:1px solid #bbd2c4;background:#e8f2eb;color:#255943;padding:7px 5px;text-align:left;font:700 12px/1.25 system-ui,sans-serif;cursor:pointer}
+.huwabc-mini-mixer-timeline-warning{grid-column:1/-1;margin:0;padding:5px;font-size:11px;color:#8a4c30}
+.huwabc-mini-mixer .huwabc-mini-mixer-chordbar--active{background:#dcefe2;outline:1px solid #43886b;outline-offset:-1px}
+.huwabc-mini-mixer button.huwabc-mini-mixer-barnum{background:transparent;border:0;cursor:pointer;padding:3px 1px;color:#5c796a;font:600 10px/1 system-ui,sans-serif;min-width:19px}
+@media(pointer:coarse){.huwabc-transport button,.huwabc-transport input.huwabc-transport-bpm{min-height:40px}.huwabc-transport input.huwabc-transport-seek,.huwabc-transport input.huwabc-transport-tempo-wheel{height:36px}}
+@media print{.huwabc-transport{display:none!important}}

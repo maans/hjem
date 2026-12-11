@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Apply only MusicWiki's two song-view source tiddlers to a separate HTML copy. */
+/** Apply only the explicitly listed MusicWiki source overrides to a separate HTML copy. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -10,7 +10,10 @@ const scriptPath=fileURLToPath(import.meta.url);
 const sourceDirectory=path.resolve(path.dirname(scriptPath),'../wiki/musik/source');
 const targets=[
  {title:'$:/plugins/huwiki/abc/chord-overview.js',file:'chord-lyrics-above.js',type:'application/javascript',moduleType:'library'},
- {title:'$:/musik/chord-lyrics-above.css',file:'chord-lyrics-above.css',type:'text/css'}
+ {title:'$:/musik/chord-lyrics-above.css',file:'chord-lyrics-above.css',type:'text/css'},
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js'].map(file=>({
+  title:'$:/plugins/huwiki/abc/'+file,file,type:'application/javascript',moduleType:'library',allowCreate:true
+ }))
 ];
 const targetTitles=new Set(targets.map(target=>target.title));
 const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
@@ -55,7 +58,7 @@ function objectSpans(source){
   if(source[at]===','){at++;whitespace();}
   else if(source[at]!==']')throw Error('Invalid tiddler separator');
  }
- return spans;
+ return {objects:spans,close:at};
 }
 
 function inspectWiki(html){
@@ -87,13 +90,13 @@ function inspectWiki(html){
    byTitle.set(record.title,{record});
   }
   const bodyStart=token.index+token[1].length+token[2].length+2;
-  const spans=objectSpans(token[3]);
+  const {objects:spans,close}=objectSpans(token[3]);
   if(spans.length!==items.length)throw Error('Tiddler span count differs from the JSON array');
   for(let i=0;i<items.length;i++){
-   const entry={record:items[i],start:bodyStart+spans[i].start,end:bodyStart+spans[i].end};
+   const entry={record:items[i],start:bodyStart+spans[i].start,end:bodyStart+spans[i].end,store:stores.length};
    records.push(entry);byTitle.set(items[i].title,entry);
   }
-  stores.push({count:items.length});
+  stores.push({count:items.length,appendAt:bodyStart+(spans.at(-1)?.end??close)});
  }
  if(!stores.length)throw Error('No TiddlyWiki JSON stores found');
  const core=byTitle.get('$:/core')?.record;
@@ -110,46 +113,78 @@ function replaceSpans(html,edits){
  return html;
 }
 
-function protectedHtml(html,inspection){
- return replaceSpans(html,inspection.records.filter(entry=>targetTitles.has(entry.record.title)).map(entry=>({...entry,text:''})));
+function protectedHtml(html,inspection,addition){
+ const addedTitles=new Set(addition?.titles||[]);
+ const edits=inspection.records.filter(entry=>targetTitles.has(entry.record.title)&&!addedTitles.has(entry.record.title))
+  .map(entry=>({...entry,text:''}));
+ if(addition?.titles.length){
+  const first=inspection.byTitle.get(addition.titles[0]),last=inspection.byTitle.get(addition.titles.at(-1));
+  // Appending adds exactly one comma before the first new record if the store
+  // was nonempty. Remove that prefix with the new records for the byte check.
+  const start=first.start-(addition.hadRecords?1:0);
+  if(addition.hadRecords&&html[start]!==',')throw Error('Unexpected added-tiddler separator');
+  edits.push({start,end:last.end,text:''});
+ }
+ return replaceSpans(html,edits);
 }
 
-/** Pure transformation; sourceText is keyed by the two canonical source filenames. */
+/** Pure transformation; sourceText is keyed by the whitelisted canonical filenames. */
 export function patchSongToolsHtml(html,sourceText){
- const before=inspectWiki(html),edits=[],changedTitles=[],sources=[];
+ const before=inspectWiki(html),edits=[],changedTitles=[],updatedTitles=[],newRecords=[],sources=[];
  for(const target of targets){
   const text=sourceText[target.file],entry=before.byTitle.get(target.title);
   if(typeof text!=='string'||!text.trim())throw Error('Missing source: '+target.file);
-  if(!entry)throw Error('Required existing song-view tiddler is missing: '+target.title);
-  if(entry.record.type!==target.type||(target.moduleType&&entry.record['module-type']!==target.moduleType))
+  if(!entry&&!target.allowCreate)throw Error('Required existing song-view tiddler is missing: '+target.title);
+  if(entry&&(entry.record.type!==target.type||(target.moduleType&&entry.record['module-type']!==target.moduleType)))
    throw Error('Unexpected song-view tiddler metadata: '+target.title);
   if(target.moduleType){
    if(/^title:\s*(.+)$/m.exec(text)?.[1]?.trim()!==target.title||
+      /^type:\s*(.+)$/m.exec(text)?.[1]?.trim()!==target.type||
       /^module-type:\s*(.+)$/m.exec(text)?.[1]?.trim()!==target.moduleType)
     throw Error('Canonical JavaScript headers do not match the target tiddler');
    new vm.Script(text,{filename:target.file});
   }
   sources.push({file:target.file,sha256:sha256(text)});
-  if(entry.record.text!==text){
+  if(!entry){
+   newRecords.push({title:target.title,type:target.type,'module-type':target.moduleType,text});
+   changedTitles.push(target.title);
+  }else if(entry.record.text!==text){
    // Preserve every known and unknown metadata field; change only source text.
    edits.push({start:entry.start,end:entry.end,text:jsonForScript({...entry.record,text})});
    changedTitles.push(target.title);
+   updatedTitles.push(target.title);
   }
  }
+ const addedTitles=newRecords.map(record=>record.title),lastStore=before.stores.at(-1);
+ if(newRecords.length){
+  // Insert after the last original object, retaining the original trailing
+  // whitespace. Existing store objects, including plugin JSON, stay untouched.
+  edits.push({start:lastStore.appendAt,end:lastStore.appendAt,
+   text:(lastStore.count?',':'')+newRecords.map(jsonForScript).join(',')});
+ }
  const output=replaceSpans(html,edits),after=inspectWiki(output);
- if(before.records.length!==after.records.length||before.stores.length!==after.stores.length||
-    protectedHtml(html,before)!==protectedHtml(output,after))throw Error('Protected wiki data or HTML shell changed');
+ if(before.records.length+newRecords.length!==after.records.length||before.stores.length!==after.stores.length||
+    before.stores.some((store,i)=>after.stores[i].count!==store.count+(i===before.stores.length-1?newRecords.length:0))||
+    protectedHtml(html,before)!==protectedHtml(output,after,{titles:addedTitles,hadRecords:lastStore.count>0}))
+  throw Error('Protected wiki data or HTML shell changed');
  for(const {record} of before.records){
   const actual=after.byTitle.get(record.title)?.record;
   const target=targets.find(target=>target.title===record.title);
   const expected=target?{...record,text:sourceText[target.file]}:record;
   if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Unexpected record change: '+record.title);
  }
+ for(const record of newRecords){
+  const entry=after.byTitle.get(record.title);
+  if(entry?.store!==before.stores.length-1||JSON.stringify(entry.record)!==JSON.stringify(record))
+   throw Error('Unexpected added record: '+record.title);
+ }
  return {html:output,report:{
   sourceSha256:sha256(html),outputSha256:sha256(output),
   sourceBytes:Buffer.byteLength(html),outputBytes:Buffer.byteLength(output),
   stores:before.stores.length,tiddlers:before.records.length,
-  changedTitles,unchangedTiddlers:before.records.length-changedTitles.length,
+  sourceTiddlers:before.records.length,outputTiddlers:after.records.length,
+  sourceStoreCounts:before.stores.map(store=>store.count),outputStoreCounts:after.stores.map(store=>store.count),
+  changedTitles,updatedTitles,addedTitles,unchangedTiddlers:before.records.length-updatedTitles.length,
   protectedDataAndShellUnchanged:true,sources
  }};
 }

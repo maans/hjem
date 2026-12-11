@@ -53,7 +53,9 @@ if(happyVersions.length!==2||happyVersions.some(t=>t['abc-source']!==happySource
  throw Error('Both Happy Xmas views must match the canonical C-major ABC source');
 for(const [filename,title,type,extra] of [
  ['chord-lyrics-above.js','$:/plugins/huwiki/abc/chord-overview.js','application/javascript',{'module-type':'library'}],
- ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}]
+ ['chord-lyrics-above.css','$:/musik/chord-lyrics-above.css','text/css',{tags:'$:/tags/Stylesheet'}],
+ ...['minimal-player.js','floating-mixer.js','performance-timeline.js','transport-follow.js','transport-controls.js']
+  .map(filename=>[filename,'$:/plugins/huwiki/abc/'+filename,'application/javascript',{'module-type':'library'}])
 ])updates.set(title,{title,type,...extra,text:await fs.readFile(path.join(source,filename),'utf8')});
 // This scoped startup bridge repairs printing in both chord and score modes.
 // Forge's shared music plugin remains untouched.
