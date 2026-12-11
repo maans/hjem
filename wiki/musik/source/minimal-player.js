@@ -394,6 +394,7 @@ exports.mount=function(host,options){
  function ensureMiniMixer(){
   if(miniMixer)return miniMixer;
   miniMixer=FloatingMixer.mount({ABC:ABC,source:source,host:box,wiki:options.wiki,title:options.mixerTitle,
+   getProjectorSource:function(){return source;},getProjectorFields:function(){return fields;},
    initialTab:chordOverview?'chords':'voices',
    getTransportState:transportState,getPerformanceTimeline:performanceModel,onSeek:seekTransport,onTempo:setTransportTempo,onMute:setTransportMute,
    onFollow:function(value){followEnabled=!!value;if(textFollower)textFollower.setEnabled(followEnabled);},
