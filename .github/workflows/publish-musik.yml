@@ -34,8 +34,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build a separate editable TiddlyWiki with ABC score
-        run: node scripts/build_musik.mjs
+      - name: Update the editable MusicWiki while preserving its installed plugins
+        run: node scripts/build_musik.mjs --preserve-installed
       - name: Build A4 PDF sheets from exactly the published ABC source
         run: |
           python -m pip install --disable-pip-version-check reportlab==4.4.0
