@@ -15,3 +15,11 @@ Kilde: Efterskolesangbogen nr. 128 (foto indsendt af brugeren). Original F#m, tr
 Udgivelse af indholdsrettelser: `node scripts/build_musik.mjs --preserve-installed` fra `maans/hjem`. Det bevarer den installerede kerne, plugins og eksisterende rettelser. En bevidst fuld genopbygning kan stadig udføres med `node scripts/build_musik.mjs` og `maans/huwiki-forge` hentet under `.forge-source`. Forge Music Edition / TiddlyWiki 5.4.1. Den resulterende wiki ligger på https://måns.dk/wiki/musik/.
 
 Fremtidige rettelser: Opdatér `.abc` og `tiddlers.json` sammen. `index.html` er en selvstændig kopi, ikke en ændring af Forge-demoen eller andre wikier. Browserredigering gemmer ikke automatisk til GitHub.
+
+## Autoscroll på sangark
+
+Tekstvisninger med akkorder over ordene har **Autoscroll**, **Pause**, **Hastighed** og **Til start**. Rulningen startes manuelt, virker uden lyd og stopper ved sangarkets slutning. Manuelle bevægelser, skift væk fra tekstvisningen eller et skjult faneblad pauser rulningen. Rene akkordskemaer beholder deres eksisterende afspiller.
+
+Koden ligger i den samme `chord-lyrics-above.js` og `.css`, så den eksisterende publiceringsproces bygger den offentlige wiki. `scripts/test_musik_autoscroll.cjs` tester både dokumentrulning, rulning i en afgrænset nodevisning og den faktiske sangark-renderer med jsdom. Publiceringsworkflowet kører testen før udgivelse.
+
+En selvstændig wiki på Drev opdateres med `node scripts/apply_musik_song_tools.mjs --input /sti/til/eksisterende.html --output /sti/til/opdateret.html`. Programmet udskifter kun de to kodetiddlere og bevarer alle sangposter, plugins, PDF-filer og øvrige felter. Originalfilen skal bevares, og den opdaterede fil skal kontrolleres med TiddlyWikis opstartsindlæsning før installation i det samme Drive-fil-ID.

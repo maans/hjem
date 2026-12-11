@@ -172,6 +172,184 @@ function describe(ABC,source,barsPerLine,fields){
  if(annotations){model.annotationMode=mode;model.lyricsAbove=mode==='above';model.chordsAbove=mode==='chords-above';}
  return model;
 }
+var autoScrollDocuments=new WeakMap();
+// Text scrolling is independent of audio, chord following and saved wiki data.
+function mountAutoScroll(paper,singer,options){
+ options=options||{};
+ var doc=paper.ownerDocument,win=doc&&doc.defaultView;
+ if(!doc||!win)return null;
+ var language=options.language;
+ if(!language&&typeof $tw!=='undefined'&&$tw.wiki)language=$tw.wiki.getTiddlerText('$:/language');
+ var english=/^(?:en(?:-|$)|\$:\/languages\/en(?:-|$))/i.test(String(language||''));
+ var shared=autoScrollDocuments.get(doc);
+ if(!shared){shared={active:null,owner:null};autoScrollDocuments.set(doc,shared);}
+ function node(tag,cls,text){var n=doc.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;}
+ var bar=node('div','huwabc-autoscroll'),space=node('div','huwabc-autoscroll-space');
+ bar.setAttribute('role','group');bar.setAttribute('aria-label',english?'Automatic text scrolling':'Automatisk rulning af sangtekst');
+ space.setAttribute('aria-hidden','true');
+ var toggle=node('button','huwabc-autoscroll-toggle','Autoscroll');toggle.type='button';toggle.setAttribute('data-action','toggle');
+ var label=node('label','huwabc-autoscroll-speed');label.appendChild(node('span','',english?'Speed':'Hastighed'));
+ var slider=node('input','huwabc-autoscroll-range');slider.type='range';slider.min='1';slider.max='10';slider.step='1';
+ slider.setAttribute('aria-label',english?'Scrolling speed':'Hastighed');
+ var output=node('output','huwabc-autoscroll-value');output.setAttribute('aria-hidden','true');
+ label.appendChild(slider);label.appendChild(output);
+ var top=node('button','huwabc-autoscroll-top',english?'To start':'Til start');top.type='button';top.setAttribute('data-action','top');
+ bar.appendChild(toggle);bar.appendChild(label);bar.appendChild(top);
+ var running=false,visible=true,destroyed=false,connectedOnce=false,engaged=false,floating=false;
+ var speed=2,target=null,frameId=null,lastTime=null,fraction=0,expectedTop=0,restoreBehavior=null,observer=null;
+ function connected(n){return n.isConnected!==undefined?n.isConnected:!!(doc.documentElement&&doc.documentElement.contains(n));}
+ function mountControls(){
+  if(destroyed)return;
+  if(!bar.parentNode&&paper.parentNode){paper.parentNode.insertBefore(space,paper);paper.parentNode.insertBefore(bar,paper);}
+  if(connected(paper)&&connected(singer)&&connected(bar))connectedOnce=true;
+ }
+ function available(){
+  if(destroyed||!visible||doc.hidden||!connected(paper)||!connected(singer)||!connected(bar))return false;
+  if(singer.closest&&singer.closest('[hidden]'))return false;
+  var style=win.getComputedStyle(singer),rect=singer.getBoundingClientRect();
+  return style.display!=='none'&&style.visibility!=='hidden'&&rect.bottom>rect.top;
+ }
+ function scrollElement(){
+  var fallback=doc.scrollingElement||doc.documentElement||doc.body;
+  for(var n=singer.parentElement;n&&n!==fallback;n=n.parentElement){
+   var style=win.getComputedStyle(n);
+   if(/^(auto|scroll|overlay)$/.test(style.overflowY||style.overflow)&&n.scrollHeight>n.clientHeight+1)return n;
+  }
+  return fallback;
+ }
+ function position(){return Math.max(0,Number(target&&target.scrollTop)||0);}
+ function viewport(){
+  var documentTarget=target===(doc.scrollingElement||doc.documentElement||doc.body);
+  return {top:documentTarget?0:target.getBoundingClientRect().top+(target.clientTop||0),
+   height:documentTarget?(win.innerHeight||doc.documentElement.clientHeight||target.clientHeight):target.clientHeight};
+ }
+ function limits(){
+  var view=viewport(),rect=singer.getBoundingClientRect(),at=position();
+  var maximum=Math.max(0,target.scrollHeight-view.height);
+  return {start:Math.max(0,Math.min(maximum,at+rect.top-view.top)),
+   end:Math.floor(Math.max(0,Math.min(maximum,at+rect.bottom-view.top-view.height+24))),view:view,rect:rect};
+ }
+ function undock(){
+  if(!floating)return;
+  floating=false;space.style.height='';bar.classList.remove('huwabc-autoscroll--floating');
+  ['top','left','width'].forEach(function(name){bar.style.removeProperty(name);});
+ }
+ function dockControls(){
+  if(!engaged||shared.owner!==api||!available()||!target){undock();return;}
+  var bounds=limits(),box=bar.getBoundingClientRect(),height=box.height||box.bottom-box.top||44;
+  var anchor=(floating?space:bar).getBoundingClientRect(),offset=Math.max(8,bounds.view.top+8);
+  var paperBox=paper.getBoundingClientRect(),windowWidth=win.innerWidth||doc.documentElement.clientWidth;
+  // An overflow ancestor can trap CSS sticky even when it does not scroll.
+  // Keep the last-used controls reachable, within this song's visible bounds.
+  if(anchor.top<offset-1&&bounds.rect.bottom>offset+height+8&&bounds.rect.top<bounds.view.top+bounds.view.height&&paperBox.width>0){
+   if(!floating){
+    var style=win.getComputedStyle(bar);
+    space.style.height=(height+(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0))+'px';
+    floating=true;bar.classList.add('huwabc-autoscroll--floating');
+   }
+   var width=Math.min(paperBox.width,Math.max(0,windowWidth-16));
+   bar.style.top=offset+'px';bar.style.left=Math.max(8,Math.min(paperBox.left,windowWidth-width-8))+'px';bar.style.width=width+'px';
+  }else undock();
+ }
+ function updateButton(){
+  toggle.textContent=running?(english?'Pause':'Pause'):'Autoscroll';
+  toggle.setAttribute('aria-pressed',String(running));
+  toggle.title=running?(english?'Pause scrolling':'Sæt rulningen på pause'):(english?'Start automatic scrolling':'Start automatisk rulning');
+ }
+ function pause(){
+  running=false;
+  if(frameId!==null){win.cancelAnimationFrame(frameId);frameId=null;}
+  lastTime=null;fraction=0;
+  if(restoreBehavior){restoreBehavior();restoreBehavior=null;}
+  if(shared.active===api)shared.active=null;
+  updateButton();
+ }
+ function releaseDock(){engaged=false;if(shared.owner===api)shared.owner=null;undock();}
+ function scrollOwnerChanged(){
+  var next=scrollElement();
+  if(target&&next!==target){pause();releaseDock();target=next;return true;}
+  return false;
+ }
+ function tick(time){
+  frameId=null;if(!running)return;
+  if(!available()){pause();undock();return;}
+  // Fullscreen and nodepult can change the scroll owner without resizing.
+  if(scrollOwnerChanged())return;
+  var bounds=limits(),at=position();
+  if(at>=bounds.end-0.01){pause();dockControls();return;}
+  if(lastTime===null)lastTime=time;
+  var elapsed=Math.max(0,Math.min(100,time-lastTime));lastTime=time;
+  fraction+=speed*5*elapsed/1000;
+  var pixels=Math.floor(fraction);
+  if(pixels){
+   fraction-=pixels;target.scrollTop=Math.min(bounds.end,at+pixels);expectedTop=position();
+   dockControls();
+   if(expectedTop>=bounds.end-0.01){pause();return;}
+  }
+  frameId=win.requestAnimationFrame(tick);
+ }
+ function start(){
+  mountControls();
+  if(running)return true;
+  if(!available()||typeof win.requestAnimationFrame!=='function')return false;
+  target=scrollElement();if(!target||position()>=limits().end-0.01)return false;
+  if(shared.active&&shared.active!==api)shared.active.pause();
+  if(shared.owner&&shared.owner!==api)shared.owner.releaseDock();
+  shared.active=api;shared.owner=api;engaged=true;
+  var style=target.style,oldValue=style.getPropertyValue('scroll-behavior'),oldPriority=style.getPropertyPriority('scroll-behavior');
+  style.setProperty('scroll-behavior','auto','important');
+  restoreBehavior=function(){if(oldValue)style.setProperty('scroll-behavior',oldValue,oldPriority);else style.removeProperty('scroll-behavior');};
+  running=true;expectedTop=position();lastTime=null;fraction=0;updateButton();dockControls();
+  frameId=win.requestAnimationFrame(tick);return true;
+ }
+ function setSpeed(value){
+  speed=Math.max(1,Math.min(10,Math.round(Number(value)||2)));slider.value=String(speed);output.textContent=String(speed);
+  slider.setAttribute('aria-valuetext',speed+(english?' of 10':' af 10'));
+ }
+ function toStart(){
+  pause();if(!available())return;
+  target=scrollElement();var bounds=limits(),box=bar.getBoundingClientRect();
+  target.scrollTop=Math.max(0,bounds.start-(box.height||44)-16);expectedTop=position();dockControls();
+ }
+ function setVisible(show){
+  pause();visible=!!show;bar.hidden=!visible;
+  if(!visible)releaseDock();else mountControls();
+ }
+ function manual(event){if(running&&!bar.contains(event.target))pause();}
+ function key(event){
+  if(/^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/.test(event.key||''))manual(event);
+ }
+ function scrolled(event){
+  if(running&&(event.target===target||event.target===doc)&&Math.abs(position()-expectedTop)>1)pause();
+  if(engaged)dockControls();
+ }
+ function visibility(){if(doc.hidden)pause();dockControls();}
+ function resize(){if(running&&!available())pause();if(target&&scrollOwnerChanged())return;dockControls();}
+ function destroy(){
+  if(destroyed)return;pause();releaseDock();destroyed=true;
+  doc.removeEventListener('wheel',manual,true);doc.removeEventListener('touchstart',manual,true);
+  doc.removeEventListener('keydown',key,true);doc.removeEventListener('scroll',scrolled,true);
+  doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('resize',resize);
+  if(observer)observer.disconnect();
+  if(bar.parentNode)bar.parentNode.removeChild(bar);if(space.parentNode)space.parentNode.removeChild(space);
+ }
+ var api={root:bar,start:start,pause:pause,setVisible:setVisible,setSpeed:setSpeed,toStart:toStart,destroy:destroy,
+  releaseDock:releaseDock,getState:function(){return {running:running,speed:speed,pixelsPerSecond:speed*5,scrollTarget:target};}};
+ toggle.addEventListener('click',function(){if(running)pause();else start();});
+ slider.addEventListener('input',function(){setSpeed(slider.value);});slider.addEventListener('change',function(){setSpeed(slider.value);});
+ top.addEventListener('click',toStart);
+ doc.addEventListener('wheel',manual,{capture:true,passive:true});doc.addEventListener('touchstart',manual,{capture:true,passive:true});
+ doc.addEventListener('keydown',key,true);doc.addEventListener('scroll',scrolled,{capture:true,passive:true});
+ doc.addEventListener('visibilitychange',visibility);win.addEventListener('resize',resize);
+ if(win.MutationObserver&&doc.documentElement){
+  observer=new win.MutationObserver(function(){
+   if(connectedOnce&&(!connected(paper)||!connected(singer)||!connected(bar))){destroy();return;}
+   mountControls();if(running&&!available()){pause();undock();}
+  });
+  observer.observe(doc.documentElement,{childList:true,subtree:true});
+ }
+ setSpeed(2);updateButton();mountControls();return api;
+}
 function mount(paper,opts){
  opts=opts||{};var doc=paper.ownerDocument||document;
  var model=describe(opts.ABC,opts.source,opts.barsPerLine,opts.fields),active=null,buttons=[],annotationButtons=[];
@@ -186,12 +364,13 @@ function mount(paper,opts){
  // A transcript belongs in one full-width lyric view, never repeated in bars.
  // Even a legacy chord-format song must not hide the recording's lyrics.
  var showAsLyrics=lyricRows.length>0||!!model.chordsAbove;
- var singer=null,rhythmContainer=null,viewMode=showAsLyrics?'lyrics':'chords';
+ var singer=null,rhythmContainer=null,viewMode=showAsLyrics?'lyrics':'chords',autoScroll=null;
  function chooseView(next){
   viewMode=next==='chords'?'chords':'lyrics';
   if(singer)singer.style.display=viewMode==='lyrics'?'':'none';
   if(rhythmContainer&&showAsLyrics)rhythmContainer.open=viewMode==='chords';
   if(model.lyricsAbove)root.classList.toggle('huwabc-chord-overview--hide-lyrics',viewMode==='chords');
+  if(autoScroll)autoScroll.setVisible(viewMode==='lyrics');
  }
  if(lyricRows.length){
   singer=node('section','huwabc-chord-overview-text huwabc-song-lyrics');
@@ -346,6 +525,10 @@ function mount(paper,opts){
   rhythmContainer.appendChild(section);
  });
  paper.appendChild(root);
+ var hasSingerText=lyricRows.length>0||model.chordsAbove&&model.rows.some(function(row){
+  return row.bars.some(function(bar){return bar.segments.some(function(segment){return !!(segment.before||segment.text);});});
+ });
+ if(singer&&hasSingerText){autoScroll=mountAutoScroll(paper,singer,{language:opts.language});if(autoScroll)autoScroll.setVisible(viewMode==='lyrics');}
  function clear(){
   if(active)active.classList.remove('huwabc-chord-overview-current');
   active=null;
@@ -356,13 +539,14 @@ function mount(paper,opts){
   if(active!==target){clear();active=target;target.classList.add('huwabc-chord-overview-current');}
   return target;
  }
- return {root:root,model:model,clear:clear,follow:follow,setView:chooseView,
+ return {root:root,model:model,clear:clear,follow:follow,setView:chooseView,autoScroll:autoScroll,
   refreshWords:function(marks){
    if(repaintWords&&Recording.downbeatWordAnchors)
     repaintWords(Recording.downbeatWordAnchors(marks,lyricRows));
   },
-  destroy:function(){clear();if(root.parentNode)root.parentNode.removeChild(root);}};
+  destroy:function(){if(autoScroll)autoScroll.destroy();clear();if(root.parentNode)root.parentNode.removeChild(root);}};
 }
 exports.describe=describe;
 exports.mount=mount;
+exports.mountAutoScroll=mountAutoScroll;
 })();
