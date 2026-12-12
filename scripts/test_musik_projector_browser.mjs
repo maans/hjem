@@ -134,8 +134,8 @@ try{
       const t=window.__projectorTest;
       const body=Array.from({length:6},(_,i)=>
        '"^Original line '+(i+1)+'.""C"z4 | "F"z4 | "G"z4 | "C"z4 |'
-      ).join('\\n');
-      const source='X:1\\nT:Long original verse\\nM:4/4\\nL:1/4\\nK:C\\nP:Verse 1\\n'+body;
+      ).join('\n');
+      const source='X:1\nT:Long original verse\nM:4/4\nL:1/4\nK:C\nP:Verse 1\n'+body;
       const fields={title:'Long original verse','abc-source':source,'abc-chord-lyrics':'chords-above'};
       const entries=Array.from({length:24},(_,i)=>({bar:i+1,occurrence:1,writtenIndex:i,performedIndex:i,milliseconds:i*1000,endMilliseconds:(i+1)*1000,duration:1000,section:'Verse 1'}));
       const timeline={ok:true,duration:24000,entries,warnings:[]};
