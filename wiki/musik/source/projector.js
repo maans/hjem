@@ -259,7 +259,8 @@ function mount(host,options){
  source.hidden=true;
  external.target='_blank';external.rel='noopener noreferrer';external.hidden=true;
  var currentLabel=node('div','huwabc-projector-preview-label'),current=node('div','huwabc-projector-preview-current');
- currentLabel.hidden=true;
+ // Keep the slide preview caption visible; on iPad this is the primary
+ // way to tell which source is prepared for the projector.
  current.tabIndex=0;current.setAttribute('aria-label',isEnglish?'Slide preview; arrow keys change slides':'Forhåndsvisning; piletaster skifter slide');
  var controls=node('div','huwabc-projector-controls'),navigation=node('div','huwabc-projector-navigation');
  function button(action,label,parent){var b=node('button','huwabc-projector-'+action,label);b.type='button';b.setAttribute('data-projector-action',action);parent.appendChild(b);return b;}
@@ -274,8 +275,11 @@ function mount(host,options){
  var status=node('p','huwabc-projector-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  var warnings=node('p','huwabc-projector-warnings'),nextLabel=node('div','huwabc-projector-preview-label',isEnglish?'Next slide':'Næste slide'),nextPreview=node('div','huwabc-projector-preview-next');
  var topRow=node('div','huwabc-projector-top');topRow.appendChild(sourceChoice);topRow.appendChild(show);
- [topRow,navigation,controls].forEach(function(n){toolbar.appendChild(n);});
- [status,source,active,warnings,currentLabel,current,external,nextLabel,nextPreview].forEach(function(n){panel.appendChild(n);});
+ // Keep the actual slide preview immediately beneath the source chooser.
+ // Previously it came after navigation, blank/pause controls and status, so
+ // narrow iPad mixer panels clipped it below their scrollable viewport.
+ toolbar.appendChild(topRow);
+ [active,currentLabel,current,status,navigation,controls,warnings,source,external,nextLabel,nextPreview].forEach(function(n){panel.appendChild(n);});
  function owns(){return shared.owner===owner;}
  function windowOpen(){var win=typeof $tw!=='undefined'&&$tw.windows&&$tw.windows[WINDOW_ID];return !!(win&&!win.closed);}
  function getState(){try{return options.getTransportState?options.getTransportState():lastState||{};}catch(ignore){return {};}}
@@ -348,8 +352,19 @@ function mount(host,options){
    if(options.getSource)sourceValue=String(options.getSource()||'');
   }catch(e){error=isEnglish?'The song source could not be refreshed.':'Sangkilden kunne ikke opdateres.';paint();return;}
   choices=Sources.listSources(wiki,fields,options.title||fields.title,options.language);contentOptions();
-  if(!sourceId)sourceId=choices.some(function(choice){return choice.id==='custom';})?'custom':'text';
-  if(!choices.some(function(choice){return choice.id===sourceId;}))sourceId='text';
+  // On chord-only songs an empty text source is not a useful preview.
+  // Default to the SONG'S own linked PDF if there is no text; retain explicit
+  // source selections and never select an unrelated PDF from this wiki.
+  if(!sourceId||!choices.some(function(choice){return choice.id===sourceId;})){
+   sourceId=choices.some(function(choice){return choice.id==='custom';})?'custom':'text';
+   if(sourceId==='text'){
+    var textDeck=buildDeck({wiki:wiki,ABC:options.ABC,title:options.title||fields.title,source:sourceValue,fields:fields,timeline:timeline,language:options.language,sourceId:'text'});
+    if(!textDeck.slides.length){
+     var ownPdf=choices.find(function(choice){return choice.kind==='pdf'&&choice.ref===text(fields['repertoire-pdf']);});
+     if(ownPdf&&Sources.pdfDeck(wiki,ownPdf,options.title||fields.title,options.language).slides.length)sourceId=ownPdf.id;
+    }
+   }
+  }
   var selected=choices.find(function(choice){return choice.id===sourceId;});
   pauseCard=pauseSlide(fields,options.title||fields.title,isEnglish);
   watchedTitles=Object.create(null);
