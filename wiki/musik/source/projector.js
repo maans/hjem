@@ -157,7 +157,8 @@ function buildDeck(options){
    timeline.entries.forEach(function(entry){
     var match=rowByBar[entry.bar];
     if(!match){group=null;return;}
-    if(!group||group.section!==match.row.section||entry.bar<=group.lastBar){
+    if(!group||group.section!==match.row.section||entry.bar<=group.lastBar||
+       (match.line&&group.row!==match.row.index&&group.slide.lines.length>=4)){
      var occurrence=entry.occurrence;
      var label=match.row.label+(occurrence>1?' · '+(isEnglish?'pass '+occurrence:occurrence+'. gang'):'');
      var slide=emptySlide('section-'+match.row.section+'-bar-'+entry.bar+'-visit-'+entry.occurrence,label,[],entry.bar,entry.occurrence);
