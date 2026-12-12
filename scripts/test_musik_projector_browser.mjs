@@ -93,6 +93,42 @@ try{
     assert.equal(await first.locator('.huwabc-projector-source').innerText().then(x=>x.trim().length>0),true,'Selected slide source must be visible');
   });
 
+  await check('iPad projector preview is visible before navigation and buttons',async()=>{
+    const order=await first.evaluate(node=>{
+      const panel=node.querySelector('.huwabc-projector-panel');
+      const current=panel.querySelector('.huwabc-projector-preview-current');
+      const nav=panel.querySelector('.huwabc-projector-navigation');
+      const controls=panel.querySelector('.huwabc-projector-controls');
+      const heading=panel.querySelector('.huwabc-projector-preview-label');
+      return {order:[...panel.children].map(element=>element.className),
+        previewBeforeNav:!!(current.compareDocumentPosition(nav)&Node.DOCUMENT_POSITION_FOLLOWING),
+        previewBeforeControls:!!(current.compareDocumentPosition(controls)&Node.DOCUMENT_POSITION_FOLLOWING),
+        visibleHeading:!heading.hidden,
+        previewHeight:current.getBoundingClientRect().height};
+    });
+    assert(order.previewBeforeNav&&order.previewBeforeControls,JSON.stringify(order.order));
+    assert(order.visibleHeading);
+    assert(order.previewHeight>120,'Current slide must have a readable 16:9 box');
+  });
+
+  await check('chord-only song defaults to its own PDF instead of an empty text preview',async()=>{
+    await page.evaluate(()=>{
+      const t=window.__projectorTest;
+      const title='Chord-only projector regression',source='X:1\\nT:Chord-only projector regression\\nM:4/4\\nL:1/4\\nK:C\\n"C"z4 |]';
+      const fields={title,'abc-source':source,'repertoire-pdf':t.pdfTitle};
+      const host=document.createElement('section');host.id='projector-test-chord-only';
+      document.getElementById('projector-test-fixture').appendChild(host);
+      t.emptyChordSource=t.module.mount(host,{wiki:$tw.wiki,ABC:t.ABC,title,source,
+        getSource:()=>source,getFields:()=>fields,getPerformanceTimeline:()=>null,
+        getTransportState:()=>({available:false,position:0}),language:'da'});
+    });
+    const chordOnly=page.locator('#projector-test-chord-only');
+    assert.match(await chordOnly.locator('.huwabc-projector-source-select').inputValue(),/^pdf:/);
+    assert.equal(await chordOnly.locator('.huwabc-projector-preview-current img').count(),1);
+    assert.equal(await action(chordOnly,'show').isEnabled(),true);
+    await page.evaluate(()=>{window.__projectorTest.emptyChordSource.destroy();document.getElementById('projector-test-chord-only').remove();});
+  });
+
   await check('Show uses the real TiddlyWiki popup and shares its current slide with preview',async()=>{
     [popup]=await Promise.all([page.waitForEvent('popup'),action(first,'show').click()]);
     await popup.waitForLoadState('domcontentloaded');
