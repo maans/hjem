@@ -7,7 +7,7 @@
 .huwabc-projector-source{font-weight:600}
 .huwabc-projector-active{padding:6px 8px;border-left:3px solid #d28d22;background:rgba(210,141,34,.1)}
 .huwabc-projector-external{font-size:12px;text-decoration:underline;align-self:flex-start;overflow-wrap:anywhere}
-.huwabc-projector-preview-current{border-radius:5px;overflow:hidden}
+.huwabc-projector-preview-current{border-radius:5px;overflow:hidden;flex:0 0 auto;width:100%;min-height:0;border:1px solid #aeb8c7;box-shadow:0 1px 5px #00000014}
 .huwabc-projector-preview-current:focus-visible{outline:3px solid #5b94eb;outline-offset:2px}
 .huwabc-projector-preview-next{width:62%;min-width:150px;align-self:flex-end;border-radius:4px;overflow:hidden}
 .huwabc-projector-preview-label{font-weight:600}
