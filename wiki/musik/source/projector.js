@@ -274,7 +274,7 @@ function mount(host,options){
  var follow=button('follow',isEnglish?'Follow again':'Følg igen',controls);
  var status=node('p','huwabc-projector-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
  var warnings=node('p','huwabc-projector-warnings'),nextLabel=node('div','huwabc-projector-preview-label',isEnglish?'Next slide':'Næste slide'),nextPreview=node('div','huwabc-projector-preview-next');
- var topRow=node('div','huwabc-projector-top');topRow.appendChild(sourceChoice);topRow.appendChild(show);
+ var topRow=node('div','huwabc-projector-top');topRow.appendChild(sourceChoice);topRow.appendChild(show);topRow.appendChild(pause);
  // Keep the actual slide preview immediately beneath the source chooser.
  // Previously it came after navigation, blank/pause controls and status, so
  // narrow iPad mixer panels clipped it below their scrollable viewport.
