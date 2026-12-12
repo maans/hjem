@@ -133,7 +133,7 @@ try{
     const result=await page.evaluate(()=>{
       const t=window.__projectorTest;
       const body=Array.from({length:6},(_,i)=>
-       '"^Original line '+(i+1)+'.'+'"C"z4 | "F"z4 | "G"z4 | "C"z4 |'
+       '"^Original line '+(i+1)+'.""C"z4 | "F"z4 | "G"z4 | "C"z4 |'
       ).join('\\n');
       const source='X:1\\nT:Long original verse\\nM:4/4\\nL:1/4\\nK:C\\nP:Verse 1\\n'+body;
       const fields={title:'Long original verse','abc-source':source,'abc-chord-lyrics':'chords-above'};
