@@ -129,6 +129,24 @@ try{
     await page.evaluate(()=>{window.__projectorTest.emptyChordSource.destroy();document.getElementById('projector-test-chord-only').remove();});
   });
 
+  await check('six ABC lyric phrases split into two readable slides on the same timeline',async()=>{
+    const result=await page.evaluate(()=>{
+      const t=window.__projectorTest;
+      const body=Array.from({length:6},(_,i)=>
+       '"^Original line '+(i+1)+'.'+'"C"z4 | "F"z4 | "G"z4 | "C"z4 |'
+      ).join('\\n');
+      const source='X:1\\nT:Long original verse\\nM:4/4\\nL:1/4\\nK:C\\nP:Verse 1\\n'+body;
+      const fields={title:'Long original verse','abc-source':source,'abc-chord-lyrics':'chords-above'};
+      const entries=Array.from({length:24},(_,i)=>({bar:i+1,occurrence:1,writtenIndex:i,performedIndex:i,milliseconds:i*1000,endMilliseconds:(i+1)*1000,duration:1000,section:'Verse 1'}));
+      const timeline={ok:true,duration:24000,entries,warnings:[]};
+      const deck=t.module.buildDeck({wiki:$tw.wiki,ABC:t.ABC,title:fields.title,source,fields,timeline,language:'da',sourceId:'text'});
+      return {follow:deck.followable,lengths:deck.slides.map(s=>s.lines.length),ids:deck.slides.map(s=>s.id)};
+    });
+    assert.equal(result.follow,true);
+    assert.deepEqual(result.lengths,[4,2]);
+    assert.equal(new Set(result.ids).size,2);
+  });
+
   await check('Show uses the real TiddlyWiki popup and shares its current slide with preview',async()=>{
     [popup]=await Promise.all([page.waitForEvent('popup'),action(first,'show').click()]);
     await popup.waitForLoadState('domcontentloaded');
