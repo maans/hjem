@@ -2833,7 +2833,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:77b12bd9-f70e58c9-597",
+          "id": "arrangement:d9ab945c-4e6b8004-604",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2844,7 +2844,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Gadjo%20Cocek%20(Dm%2FIberisk%20A)",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/78c9d587d837da1e2c1f26387b31a3b449d22c9ee006361a70c07b4ff189c47f.json"
+          "abcPath": "abc/54d34110c8dcb9dbecbf765c751fdca631d191d044ee33eea7cdcccf42cc8964.json"
         }
       ]
     },
@@ -3223,7 +3223,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:60c561e7-c2205685-1001",
+          "id": "arrangement:8eb25380-3102d6a2-1023",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -3234,7 +3234,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Hotel%20Nora",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/56ba4f059c1daf9b59ef141e0586577e407a447b6564cdccf542962de811d45d.json"
+          "abcPath": "abc/a69e58e9d3672b3e378113547b2c9abbc8457272dabb851beff56f81b0b533d7.json"
         }
       ]
     },
@@ -4583,7 +4583,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:fb11ea84-43aa99ca-1288",
+          "id": "arrangement:43d20b00-76b2924a-1302",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -4594,7 +4594,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Mita%2C%20Barfly%20(Gm)",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/3f9259cd0d3b535af405cae4425a9a727795c765a641fa4b29405b28b4c94eb4.json"
+          "abcPath": "abc/94567156554a2da7a51c7ec9ff92fd8686f613cf0f3ad6fc7edff274d0924a18.json"
         }
       ]
     },
@@ -6911,7 +6911,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "4fb5e37d49d6e36dbe00e91c2820495860e8ba0551194b2d40395351a27eb6d1"
+      "sha256": "5b22989a2b385452f2155b6b9b40a6a7561c99ae5c9cdce2eaa12c7a9a26ffa8"
     },
     {
       "name": "Akustisk Elektrisk",
