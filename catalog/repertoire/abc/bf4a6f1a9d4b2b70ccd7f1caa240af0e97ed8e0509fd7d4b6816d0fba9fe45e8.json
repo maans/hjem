@@ -13,7 +13,7 @@
   "huwiki-import-range": "1-22",
   "huwiki-import-original-instruments": "Fløjte / Piano / Piano",
   "abc-parts-new-line": "no",
-  "abc-lines-per-page": "2",
+  "abc-lines-per-page": "0",
   "abc-paper-size": "A4",
   "abc-page-margin": "14"
 }
