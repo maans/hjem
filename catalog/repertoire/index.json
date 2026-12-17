@@ -5416,7 +5416,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:6f21e45c-f5c33340-61293",
+          "id": "arrangement:b8ade2a8-9ac292b0-69595",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -5427,7 +5427,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Stolen%20Moments%20%C2%B7%20Bigband-ABC%20(kladde)",
           "originalURL": "",
           "collection": "Birdland",
-          "abcPath": "abc/8126e6c1e260e63c5630d51720d4b6c0b92f980c899a6a3a41856b8ce177164c.json"
+          "abcPath": "abc/e23de1587dd1529ddd116ab544eef97fc2b8a6c2186b177f3c6851f73a021354.json"
         }
       ]
     },
@@ -6968,7 +6968,7 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "8fb34cacd6518100efc17e2658143b33e90cd59844daf401cd796d3fab4736da"
+      "sha256": "f5be4005d7cedf8f96787e751408e930bc43e2cb56a85184462f132739afefed"
     },
     {
       "name": "Birdland · Guitar",
@@ -6988,7 +6988,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "3429c583d446fa5139a10e45337e72ad402677fd8a3e6ef0874c955d9bde9e5c"
+      "sha256": "bbd47436c3f3ce3c1808158abf0a059e74bf5ac1c7e5dd50afc8ca2f5d9591c3"
     },
     {
       "name": "Akustisk Elektrisk",
