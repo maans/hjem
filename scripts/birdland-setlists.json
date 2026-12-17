@@ -237,6 +237,28 @@
           "Santa Baby": "[ext[Partitur og orkesterstemmer (Roger Holmes) i Bjarkes Drev|https://drive.google.com/file/d/15eMoi1GgRWmQjWtPoc6PCjBTWHhdkDIt/view]]. Partitur på PDF-side 2–10. Individuelle stemmer fra side 11."
         }
       },
+      "score_drafts": {
+        "Stolen Moments": {
+          "title": "Stolen Moments · Bigband-ABC (kladde)",
+          "file": "stolen-moments-bigband-draft.abc",
+          "staff_groups": {
+            "version": 1,
+            "assignments": {
+              "AS1": "Saxofoner", "AS2": "Saxofoner", "TS1": "Saxofoner", "TS2": "Saxofoner", "BS": "Saxofoner",
+              "TP1": "Trompeter", "TP2": "Trompeter", "TP3": "Trompeter", "TP4": "Trompeter",
+              "TB1": "Tromboner", "TB2": "Tromboner", "TB3": "Tromboner", "TB4": "Tromboner",
+              "BAS": "Rytmegruppe", "PR": "Rytmegruppe", "DR": "Rytmegruppe"
+            },
+            "groups": {
+              "Saxofoner": {"bracket": true, "barlines": false},
+              "Trompeter": {"bracket": true, "barlines": false},
+              "Tromboner": {"bracket": true, "barlines": false},
+              "Rytmegruppe": {"bracket": false, "barlines": false}
+            },
+            "order": ["Saxofoner", "Trompeter", "Tromboner", "Rytmegruppe"]
+          }
+        }
+      },
       "guitar_charts": {
         "Stolen Moments": {
           "path": "pdf/stolen-moments-guitar.pdf",
@@ -260,7 +282,7 @@
           "[[Fun Time]] · Der er guitarstemme. Det fulde partitur og de øvrige stemmer er ikke fundet i Birdlands delte materiale. [ext[Partitur og stemmer hos Kendor|https://kendormusic.com/product/02350-fun-time-nestico/]]",
           "[[I Left My Heart in San Francisco]] · Partitur som ABC og PDF.",
           "[[For Lena and Lenny]] · Partitur og [ext[separate orkesterstemmer i Drev|https://drive.google.com/drive/folders/1Kog30Z2CYxIrlEBjtVueT4IXxSFjpI9y]].",
-          "[[Stolen Moments]] · Partitur og [ext[separate orkesterstemmer i Drev|https://drive.google.com/drive/folders/1cTTCa03saE-7jm5DpMmEA0neYv32G_5d]]. Oliver Nelsons partitur har ingen guitarstemme.",
+          "[[Stolen Moments]] · Partitur og [ext[separate orkesterstemmer i Drev|https://drive.google.com/drive/folders/1cTTCa03saE-7jm5DpMmEA0neYv32G_5d]]. Oliver Nelsons partitur har ingen guitarstemme. [[Bigband-ABC (kladde)|Stolen Moments · Bigband-ABC (kladde)]].",
           "[[Santa Baby]] · [ext[Roger Holmes’ partitur og stemmer i Drev|https://drive.google.com/file/d/15eMoi1GgRWmQjWtPoc6PCjBTWHhdkDIt/view]] (partitur side 2–10, individuelle stemmer fra side 11). Partituret er scannet på siden.",
           "[[Do Nothin' Till You Hear from Me]] · Leadsheet og guitarstemme. Det fulde partitur er ikke fundet i Birdlands delte materiale. [ext[Shaun Byrnes arrangement med partitur og stemmer|https://www.all-sheetmusic.com/Big-Band/Do-Nothin-Till-You-Hear-From-Me-nr-POW3032.html]].",
           "[[Don't Know Why]] · Guitarstemme. Birdlands fulde partitur er ikke fundet. [ext[Muligt match fra Hal Leonard, i B♭|https://www.halleonard.com/product/7500103/dont-know-why-key-b-flat]].",

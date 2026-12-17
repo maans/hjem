@@ -40,6 +40,30 @@ def add_guitar_abc(index, setlist, item, piece, variants):
     setlist['repertoire-overrides'] = json.dumps(overrides, ensure_ascii=False)
 
 
+def add_score_draft(index, piece, draft):
+    title = draft['title']
+    path = ROOT / 'wiki/birdland' / draft['file']
+    index[title] = {
+        **index.get(title, {}), 'title': title,
+        'type': 'text/vnd.tiddlywiki', 'music-template': 'off',
+        'abc-title': title, 'abc-view': 'minimal',
+        'abc-rhythm-playback': 'written', 'abc-meter': '4/4', 'abc-key': 'Cm',
+        'abc-tempo': '144', 'abc-source': path.read_text(),
+        'abc-accompaniment': json.dumps({'enabled': False, 'melodyInstrument': 'source'}),
+        'abc-staff-groups': json.dumps(draft['staff_groups'], ensure_ascii=False),
+        'text': (
+            "''Kladde fra nodescanning. Noder og rytmer skal korrekturlæses mod [[originalpartituret|Stolen Moments]].''\n\n"
+            'Bas og trommer spiller en enkel øverytme i de åbne solopassager.\n\n'
+            f'<$huwiki-abc tiddler="{title}" view="minimal"/>\n\n'
+            f'[ext[Hent ABC-kladden|https://xn--mns-ula.dk/wiki/birdland/{draft["file"]}]]\n'
+        ),
+    }
+    link = f'[[Åbn bigband-ABC (kladde)|{title}]]'
+    widget, separator, rest = piece['text'].partition('\n\n')
+    if link not in piece['text']:
+        piece['text'] = f'{link}\n\n{widget}{separator}{rest}'
+
+
 def publish_rehearsal(index, event, role):
     date = event['date']
     name = f"{date} · {event['event']}"
@@ -86,6 +110,10 @@ def publish_rehearsal(index, event, role):
         piece = index[title]
         for field in ('text', 'repertoire-original-text'):
             piece[field] = piece[field].replace('Partitur mangler i det delte materiale.', source, 1)
+
+    if role == 'score':
+        for title, draft in event.get('score_drafts', {}).items():
+            add_score_draft(index, index[title], draft)
 
     if role == 'guitar':
         for title, chart in event.get('guitar_charts', {}).items():
