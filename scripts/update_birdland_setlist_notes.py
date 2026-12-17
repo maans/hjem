@@ -43,12 +43,15 @@ def add_guitar_abc(index, setlist, item, piece, variants):
 def add_score_draft(index, piece, draft):
     title = draft['title']
     path = ROOT / 'wiki/birdland' / draft['file']
+    source = path.read_text()
+    if not source.startswith('X:') or '%%score ' not in source:
+        raise ValueError(f'Invalid ABC score: {path.name}')
     index[title] = {
         **index.get(title, {}), 'title': title,
         'type': 'text/vnd.tiddlywiki', 'music-template': 'off',
         'abc-title': title, 'abc-view': 'minimal',
         'abc-rhythm-playback': 'written', 'abc-meter': '4/4', 'abc-key': 'Cm',
-        'abc-tempo': '144', 'abc-source': path.read_text(),
+        'abc-tempo': '144', 'abc-source': source,
         'abc-accompaniment': json.dumps({'enabled': False, 'melodyInstrument': 'source'}),
         'abc-staff-groups': json.dumps(draft['staff_groups'], ensure_ascii=False),
         'text': (
@@ -59,9 +62,8 @@ def add_score_draft(index, piece, draft):
         ),
     }
     link = f'[[Åbn bigband-ABC (kladde)|{title}]]'
-    widget, separator, rest = piece['text'].partition('\n\n')
     if link not in piece['text']:
-        piece['text'] = f'{link}\n\n{widget}{separator}{rest}'
+        piece['text'] = f'{link}\n\n{piece["text"]}'
 
 
 def publish_rehearsal(index, event, role):
