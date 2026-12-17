@@ -2433,9 +2433,9 @@
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Easy%20Money",
       "aliases": [
         "Easy Money",
+        "Easy Money - Partitur",
         "Easy Money · Guitar-ABC",
-        "Easy Money · Leadsheet",
-        "Easy Money - Partitur"
+        "Easy Money · Leadsheet"
       ],
       "collections": [
         "Birdland",
@@ -3492,7 +3492,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#I%20Left%20My%20Heart%20in%20San%20Francisco",
           "originalURL": "",
           "collection": "Birdland",
-          "abcPath": "abc/7cbd2c4d14d88be298d2e5b9553b7bc58399fffec20b48dd1a6af44fec5cfdc1.json"
+          "abcPath": "abc/2e8662f30a272510da6f23ad043d9c8fb2680da286fdbf1a5d85e82398c1ef28.json"
         },
         {
           "id": "chord-stabs:28fddbd-99a10327-1684",
@@ -6968,7 +6968,7 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "707717570cfcf01c19c90620871615e87172ea141fbe14e7cdd0b5f3271ffa26"
+      "sha256": "8fb34cacd6518100efc17e2658143b33e90cd59844daf401cd796d3fab4736da"
     },
     {
       "name": "Birdland · Guitar",
