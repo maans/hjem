@@ -237,6 +237,12 @@
           "Santa Baby": "[ext[Partitur og orkesterstemmer (Roger Holmes) i Bjarkes Drev|https://drive.google.com/file/d/15eMoi1GgRWmQjWtPoc6PCjBTWHhdkDIt/view]]. Partitur på PDF-side 2–10. Individuelle stemmer fra side 11."
         }
       },
+      "guitar_charts": {
+        "Stolen Moments": {
+          "path": "pdf/stolen-moments-guitar.pdf",
+          "note": "Guitarøveark til Birdland med becifringer, form og rytmiske indsatser, udarbejdet efter [ext[klaverstemmen i Drev|https://drive.google.com/file/d/14U86_SEOTZzGiOMCO9lQTDUp_-JiF1O6/view]]."
+        }
+      },
       "sources": {
         "score": [
           "[[Fun Time]] · Der er guitarstemme. Det fulde partitur og de øvrige stemmer er ikke fundet i Birdlands delte materiale. [ext[Partitur og stemmer hos Kendor|https://kendormusic.com/product/02350-fun-time-nestico/]]",
@@ -251,8 +257,8 @@
         "guitar": [
           "[[Fun Time]] · Guitarstemme.",
           "[[I Left My Heart in San Francisco]] · Guitarstemme og ABC.",
-          "[[For Lena and Lenny]] · Guitarstemme.",
-          "[[Stolen Moments]] · Ingen separat guitarstemme fundet. Oliver Nelsons partitur er skrevet uden guitar. [ext[Klavernoder i Drev|https://drive.google.com/file/d/14U86_SEOTZzGiOMCO9lQTDUp_-JiF1O6/view]] kan bruges som reference.",
+          "[[For Lena and Lenny]] · [ext[Åbn guitarstemmen som PDF|https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/for-lena-and-lenny.pdf]].",
+          "[[Stolen Moments]] · [ext[Åbn guitarøvearket som PDF|https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/stolen-moments-guitar.pdf]] med becifringer og rytmiske indsatser.",
           "[[Santa Baby]] · Guitarstemme.",
           "[[Do Nothin' Till You Hear from Me]] · Guitarstemme.",
           "[[Don't Know Why]] · Guitarstemme.",

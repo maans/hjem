@@ -54,6 +54,28 @@ def publish_rehearsal(index, event, role):
         for field in ('text', 'repertoire-original-text'):
             piece[field] = piece[field].replace('Partitur mangler i det delte materiale.', source, 1)
 
+    if role == 'guitar':
+        for title, chart in event.get('guitar_charts', {}).items():
+            piece = index[title]
+            path = chart['path']
+            if not (ROOT / 'wiki/birdland/guitar' / path).is_file():
+                raise ValueError(f'Guitar chart not found: {path}')
+            url = f'https://xn--mns-ula.dk/wiki/birdland/guitar/{path}'
+            piece['repertoire-pdf'] = path
+            piece['repertoire-guitar-pdf'] = url
+            piece['repertoire-sheet-format'] = 'pdf'
+            tags = piece.get('tags', '').split()
+            if 'BirdlandGuitarPDF' not in tags:
+                piece['tags'] = ' '.join([*tags, 'BirdlandGuitarPDF'])
+            source = f"{chart['note']}\n\n[ext[Åbn guitarøvearket som PDF|{url}]]"
+            original = piece.get('repertoire-original-text', '').rstrip()
+            if source not in original:
+                piece['repertoire-original-text'] = '\n\n'.join(filter(None, (original, source)))
+                if '</details>' not in piece['text']:
+                    piece['text'] = f"{piece['text'].rstrip()}\n\n{source}\n"
+                else:
+                    piece['text'] = piece['text'].replace('</details>', f'{source}\n\n</details>', 1)
+
     archive = index['Nodemapper']
     archive_link = f'* [[{name}|{page_title}]]'
     if archive_link not in archive['text']:

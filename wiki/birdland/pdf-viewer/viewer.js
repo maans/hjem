@@ -84,9 +84,10 @@ async function renderPages(resetScroll = false) {
       const page = await documentPdf.getPage(pageNumber);
       if (token !== revision) return;
       let original = page.getViewport({ scale: 1 });
-      // The Birdland scan stores the landscape score sideways on portrait pages.
+      // This duplex scan stores odd and even pages in opposite orientations.
       if (sidewaysScore && original.width < original.height) {
-        original = page.getViewport({ scale: 1, rotation: (page.rotate + 90) % 360 });
+        const rotation = pageNumber % 2 === 0 ? 270 : 90;
+        original = page.getViewport({ scale: 1, rotation: (page.rotate + rotation) % 360 });
       }
       const scale = narrow ? availableWidth / original.width : Math.min(availableWidth / original.width, availableHeight / original.height);
       const viewport = page.getViewport({ scale, rotation: original.rotation });
@@ -247,7 +248,16 @@ try {
   elements.original.href = url.href;
   elements.original.hidden = false;
   const api = await loadPdfApi();
-  loadingTask = api.getDocument({ url: url.href, isEvalSupported: false, enableXfa: false, useSystemFonts: true, useWasm: false, useWorkerFetch: false });
+  loadingTask = api.getDocument({
+    url: url.href,
+    isEvalSupported: false,
+    enableXfa: false,
+    useSystemFonts: true,
+    // The matching JBig2 decoder is also needed for CCITT-scanned pages.
+    useWasm: true,
+    wasmUrl: new URL("./vendor/wasm/", location.href).href,
+    useWorkerFetch: false,
+  });
   loadingTask.onPassword = () => loadingTask.destroy();
   documentPdf = await loadingTask.promise;
   currentPage = spreadStart(parameters.get("page"), documentPdf.numPages, spread);
