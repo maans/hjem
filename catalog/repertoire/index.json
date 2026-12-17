@@ -5325,13 +5325,43 @@
       "title": "Stolen Moments",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Stolen%20Moments",
       "aliases": [
-        "Stolen Moments"
+        "Stolen Moments",
+        "Stolen Moments · Guitar-ABC",
+        "Stolen Moments · Klaver-ABC"
       ],
       "collections": [
         "Birdland",
         "Birdland · Guitar"
       ],
       "variants": [
+        {
+          "id": "full-score:2806c15b-7f11087f-7122",
+          "format": "abc",
+          "role": "full-score",
+          "label": "Partitur (ABC)",
+          "key": "Cm",
+          "meter": "4/4",
+          "composer": "Oliver Nelson",
+          "sourceTitle": "Stolen Moments · Klaver-ABC",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/guitar/#Stolen%20Moments%20%C2%B7%20Klaver-ABC",
+          "originalURL": "",
+          "collection": "Birdland · Guitar",
+          "abcPath": "abc/6b16fd6c66bbc0f2a6e09cc42c6a03d346e8e6fa7a834d26b0c129666cf7b509.json"
+        },
+        {
+          "id": "chord-stabs:3fc69dfd-27b36aef-4281",
+          "format": "abc",
+          "role": "chord-stabs",
+          "label": "Chord stabs (ABC)",
+          "key": "Cm",
+          "meter": "4/4",
+          "composer": "Oliver Nelson",
+          "sourceTitle": "Stolen Moments · Guitar-ABC",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/guitar/#Stolen%20Moments%20%C2%B7%20Guitar-ABC",
+          "originalURL": "",
+          "collection": "Birdland · Guitar",
+          "abcPath": "abc/de89c2e43651696db2b0acf0f51ac6b708964878e7b5edc4ae973a1b75c51745.json"
+        },
         {
           "id": "pdf:ee08d79b-938cae6f-59",
           "format": "pdf",
@@ -5343,6 +5373,26 @@
           "collection": "Birdland"
         },
         {
+          "id": "pdf:341fb56b-2695880d-73",
+          "format": "pdf",
+          "role": "pdf",
+          "label": "Originalnode (PDF)",
+          "sourceTitle": "Stolen Moments",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/guitar/#Stolen%20Moments",
+          "url": "https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/stolen-moments-guitar.pdf",
+          "collection": "Birdland · Guitar"
+        },
+        {
+          "id": "guitar:341fb56b-2695880d-73",
+          "format": "pdf",
+          "role": "guitar",
+          "label": "Guitar (PDF)",
+          "sourceTitle": "Stolen Moments",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/guitar/#Stolen%20Moments",
+          "url": "https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/stolen-moments-guitar.pdf",
+          "collection": "Birdland · Guitar"
+        },
+        {
           "id": "score:ee08d79b-938cae6f-59",
           "format": "pdf",
           "role": "score",
@@ -5351,6 +5401,33 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Stolen%20Moments",
           "url": "https://xn--mns-ula.dk/wiki/birdland/pdf/stolen-moments.pdf",
           "collection": "Birdland"
+        }
+      ]
+    },
+    {
+      "id": "stolenmomentsbigbandabckladde",
+      "title": "Stolen Moments · Bigband-ABC (kladde)",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Stolen%20Moments%20%C2%B7%20Bigband-ABC%20(kladde)",
+      "aliases": [
+        "Stolen Moments · Bigband-ABC (kladde)"
+      ],
+      "collections": [
+        "Birdland"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:6f21e45c-f5c33340-61293",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "Cm",
+          "meter": "4/4",
+          "composer": "Oliver Nelson",
+          "sourceTitle": "Stolen Moments · Bigband-ABC (kladde)",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Stolen%20Moments%20%C2%B7%20Bigband-ABC%20(kladde)",
+          "originalURL": "",
+          "collection": "Birdland",
+          "abcPath": "abc/8126e6c1e260e63c5630d51720d4b6c0b92f980c899a6a3a41856b8ce177164c.json"
         }
       ]
     },
@@ -6891,12 +6968,12 @@
     {
       "name": "Birdland",
       "path": "wiki/birdland/index.html",
-      "sha256": "444785a7807232e49e0bb48286d5a5fc6fb64c67eaed08c589516c4b75395a6d"
+      "sha256": "707717570cfcf01c19c90620871615e87172ea141fbe14e7cdd0b5f3271ffa26"
     },
     {
       "name": "Birdland · Guitar",
       "path": "wiki/birdland/guitar/index.html",
-      "sha256": "29a0f20468dde7d10fe580e7d15e6d9ecd880042d163c095caed755f8159ab63"
+      "sha256": "f46e93ac4b5a2e21540176049fd49b02f024999ce95f4794b765cde7d9709c12"
     },
     {
       "name": "Bjarkes nodepult",
