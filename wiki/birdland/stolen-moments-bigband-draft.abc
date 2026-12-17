@@ -1,11 +1,12 @@
 X:1
+% MuseScore expression
 T:Stolen Moments
 T:Bigband · kladde fra nodescanning
 C:Oliver Nelson
 M:4/4
 L:1/96
 Q:"Medium swing" 1/4=144
-N:Automatisk nodelæsning fra Birdlands partitur. Noder og rytmer kræver korrektur.
+N:Altsax 1 og 2 samt tenorsax 1 er gennemgået takt for takt mod originalstemmerne. De øvrige stemmer afventer korrektur.
 N:Solopassager med slashnotation er åbne. Bas og trommer giver støtte i disse passager.
 U:s=!style=rhythm!
 %%score [AS1 AS2 TS1 TS2 BS] [TP1 TP2 TP3 TP4] [TB1 TB2 TB3 TB4] BAS {PR PL} DR
@@ -37,140 +38,140 @@ V:AS1
 %%MIDI program 65
 [P:1 · Intro] z12 !f!!accent!!crescendo(!c36-c48 !crescendo)! | z12 !accent!!crescendo(!d36-d48 !crescendo)! | z12 !accent!!crescendo(!f36-f48 !crescendo)! | z12 !accent!!crescendo(!d36-d48 !crescendo)! |
 z96 | z96 | z96 | z96 |
-[P:9 · Tema] z3 G9 B12 d12 z3 c12 z24 z9 B12 | c18- c3 =A18 [DF]3 [CA]9 [F,E]12 G9 G24 | z3 G12 B12 d12 z3 c12 z24 z6 B12 | c12 A12- A24 G48 |
-z3 A9 c12 e12 z12 d12 z12 z3 c12 z9 | d12 B12- B24 F12 A12- A24 | z3 E12 G12 B12 z24 z9 G12 z12 | A12 F12 F24 [EG]48 |
-[P:17 · Opbygning] c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 e12 c6 c12 z6 c12 e12 c6 c12 z6 | c12 e12 c6 c12 z6 c12 e12 c9 c12 z3 | c12 e12 c9 c12 z3 [Dc]24 B,24 |
-z96 | z48 G12 A12 G12 z12 | B24 =A18- =A3 G24 G24 G3 | G96 |
-[P:25 · Tema] z3 G9 B12 d12 z3 c12 z24 z9 A12 | c12 A12- A12 z9 [CF]3 E12 z3 G9 G24 | z6 G12 B12 d12 z3 c12 z24 z3 B12 | c12- c3 A9- A24 z48 |
-A12 z3 c9 e12 z3 d12 z24 z3 [Dc]18 | d12 B12- B24 F12 A12- A24 | z3 E12 G12 B12 z3 A12 z9 G24 z9 | A12- A3 F9 F24 E48 |
-[P:33 · Tutti] z96 | z96 | z96 | z72 z3 [CA]18- [CA]3 |
-A12 A12 A12 B12- B24 z9 A12 z3 | A12 A12 z3 A9 B12 z3 G12 =A12 G12 z9 | B24 z3 =A12- =A3 G6 G24 G24 | G96 |
+[P:9 · Tema] z12 "^soli"(G12 B12 d12) z12 c12 z12 B12 | (c12 =A12- A12 F6 C6) (E12 G12- G24) | z12 (G12 B12 d12) z12 c12 z12 B12 | (!glissando(!c12 !glissando)!=A12- A24 G48) |
+z12 (A12 c12 e12) z12 d12 z12 c12 | (d12 B12- B24 F12 A12- A24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!accent!!glissando(!=A12 !glissando)!F12- F24 E48) |
+[P:17 · Opbygning] !p!!crescendo(!c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 !crescendo)!!diminuendo(!e12 c12 c12- | c12 e12 c12 c12-c12 !diminuendo)! z12 z24 |
+z96 | z48 z12 !mf!(G12 =A12 G12) | (!tenuto!B24 =A12 G12-G36) !accent!G12- | !crescendo(!G96 !crescendo)! |
+[P:25 · Tema] !mf!z12 (G12 B12 d12) z12 c12 z12 B12 | (c12 =A12- A12 F6 C6) (E12 G12- G24) | z12 (G12 B12 d12) z12 c12 z12 B12 | (!glissando(!c12 !glissando)!=A12- A24 G48) |
+z12 (A12 c12 e12) z12 d12 z12 c12 | (d12 B12- B24 F12 A12- A24) | !f!z12 (E12 G12 B12) z12 =A12 z12 G12 | (!accent!!glissando(!=A12 !glissando)!F12- F24 E48) |
+[P:33 · Tutti] z96 | z96 | z96 | z48 z24 z12 !ff!!accent!=A12- |
+=A12 _A12 A12 !accent!B12-B24 z12 !accent!A12- | A12 A12 A12 !accent!B12 z12 !f!G12 =A12 G12 | (!tenuto!B24 =A12 G12-G24) z12 !accent!!crescendo(!G12- | G96 !crescendo)! |
 |: [P:41 · Open · trompetsolo] z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 :|
-|: [P:53 · On cue · saxbaggrund] G96 | z96 | G96 | [EG]48 z24 G12 z12 |
-z96 | z96 | G96 | G48 z3 G24 z18 z3 |
+|: [P:53 · On cue · saxbaggrund] "^no vib."!mf!!accent!(G96 | G96 | G96 | G72-G12) z12 |
+!mf!!crescendo(!(c96 | !glissando(!c96 !crescendo)! | !glissando)!!diminuendo(!G96 | G72-G12) !diminuendo)! z12 |
 z96 | z96 | z96 | z96 :|
-|: [P:65 · Open · saxsolo] "^Solo · Cm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 |
-"^Solo · Fm7"z96 | "^Solo · Fm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 |
-"^Solo · D7(b5,9)"z96 | "^Solo · G7(b9,b5)"z96 | "^Solo · Cm7"z96 | "^Solo · Dbmaj7/C"z96 :|
-|: [P:77 · On cue] "^Solo · Cm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 |
-"^Solo · Fm7"z96 | "^Solo · Fm7"z96 | "^Solo · Cm7"z96 | "^Solo · Cm7"z96 |
-"^Solo · D7(b5,9)"z96 | "^Solo · G7(b9,b5)"z96 | [1 "^Solo · Cm7"z96 | "^Solo · Dbmaj7/C"z96 :|
-[2 "^Solo · Cm7"z96 | "^Solo · C#maj7/C"z96 |
-[K:Dm] |: [P:91 · Bolero · guitarsolo] z96 | z96 | z96 | z96 |
-z96 | z96 | z96 | z96 |
-[P:99 · Swing] z96 | z96 | z96 | z96 |
-z96 | z96 |
-[1 [P:105 · 1. volta (trykt form)] z96 | z96 | z96 | z96 :|
-[2 [P:109 · 2. volta] z96 | z96 | z96 | z96 ||
-[P:113 · Dm-blues] z96 | z96 | z96 | z96 |
-z96 | z96 | z96 | z96 |
-z96 | z96 | z96 | z96 |
-[P:125 · Forte] z96 | z96 | z96 | z48 z6 D12 [A,G]12 c18 |
-c96 | c48 z3 A,9 D12 G12 z12 | G96 | G96 |
-z3 e24 z3 e18- e3 [d_e]12 _d6 c6 =B6 _B6 z9 | A6 z3 B3 z9 A18- A48 z9 | z3 A12 A12 A12- A48 z9 | z3 c12 c12 c12- c48 z9 |
-[K:Cm] [P:137 · Tema] z3 G12 B12 d12 c12 z24 B12 z9 | c12- c3 A9- A12 z9 F3 C3 E9 G12 z3 G18- G3 | z3 G12 B12 d12 [Dc]24 z18 z3 B12 | c18 A6- A24 z48 |
-z3 A9 c12 e12 z9 d24 z12 z3 c12 | d12- d3 B9- B24 F12 A12- A24 | z3 E9 G12 B12 z12 F18- F3 A12 z3 G12 | A12 F12- F24 E48 |
-[P:145 · Opbygning] c12 e12 c3 c12 z9 c12 e12 c3 c12 z9 | c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 z3 e9 c3 c12 z9 c12 z36 |
-z96 | z48 G12 z6 A6 G12 z12 | B24 A18 G6 G24 z3 G12- G3 z6 | G96 |
-[P:153 · Tema] z3 G12 B12 d12 z9 c12 z18 B12 z6 | c12 A12- A12 z6 C3 F3 E12 G12 G24 | z3 G12 B12 d12 z6 c12 z24 z3 B12 | c12- c3 A9- A24 G48 |
-z3 A12 c12 e12 z6 d12 z18 [Dc]18- [Dc]3 | d12 B12- B24 F12 A12- A24 | z6 E12 G12 B12 z6 A12 z12 z3 G12 z9 | A12 F12 F24 E48 |
-[P:161 · Tutti] z96 | z96 | z96 | z48 B,24 z6 A12 z6 |
-A12- A3 A9 A12 B12- B24 z12 A12 | A12 A12 A12 B12 z9 G12 A12 G12 z3 | B18- B3 F3 A12 G12 G24 z3 G12 z9 | G48 G12 =A12 z3 G12 z9 |
-[P:169 · Coda] B24 =A12 G12 G24 z3 G12 z9 | G48 z48 | F96 |]
+|: [P:65 · Open · saxsolo] "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"Fm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"D9(b5)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "G7(b9,b5)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dbmaj7/C""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 :|
+|: [P:77 · On cue] "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"Fm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"D9(b5)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "G7(b9,b5)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | [1 "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dbmaj7/C""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 :|
+[2 "Cm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dbmaj7/C""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+[K:Dm] |: [P:91 · Bolero · guitarsolo] "Am7/D""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Cm7/D""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Ebm7/D""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"Bbdim7(addC)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Adim7(addB)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Abdim7(addBb)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Gdim7(addA)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+[P:99 · Swing] "Em7""@-2,0 /"x24 "@-2,0 /"x24 "Gm7""@-2,0 /"x24 "@-2,0 /"x24 | "F#m7""@-2,0 /"x24 "@-2,0 /"x24 "Am7""@-2,0 /"x24 "@-2,0 /"x24 | "Abm7""@-2,0 /"x24 "@-2,0 /"x24 "Bm7""@-2,0 /"x24 "@-2,0 /"x24 | "Bbm7""@-2,0 /"x24 "@-2,0 /"x24 "Dbm7""@-2,0 /"x24 "@-2,0 /"x24 |
+"Cm7""@-2,0 /"x24 "@-2,0 /"x24 "Am7""@-2,0 /"x24 "@-2,0 /"x24 | "F#m7""@-2,0 /"x24 "@-2,0 /"x24 "Ebm7""@-2,0 /"x24 "@-2,0 /"x24 |
+[1 [P:105 · 1. volta (trykt form)] "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 :|
+[2 [P:109 · 2. volta] "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "Em7""@-2,0 /"x24 "@-2,0 /"x24 ||
+[P:113 · Dm-blues] "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"Gm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+"E7(#9,#5)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "A7(b9)""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "Dm7""@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 | "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 "@-2,0 /"x24 |
+[P:125 · Forte] z96 | z96 | z96 | z48 z12 !f!(D12 G12 !accent!c12-) |
+c96- | c48 z12 (A,12 D12 G12-) | G96- | G96 |
+z12 !fff!!accent!(=e18-e12 _e6 d6 _d12 c12 =B6 _B12) | !accent!(A3 B3 A18-A72) | z12 A12 A12 !accent!A12-A48 | z12 c12 c12 !accent!c12-c48 |
+[K:Cm] [P:137 · Tema] !f!z12 "^soli"(G12 B12 d12) z12 c12 z12 B12 | (c12 =A12- A12 F6 C6) (E12 G12- G24) | z12 (G12 B12 d12) z12 c12 z12 B12 | (!glissando(!c12 !glissando)!=A12- A24 G48) |
+z12 (A12 c12 e12) z12 d12 z12 c12 | (d12 B12- B24 F12 A12- A24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!accent!!glissando(!=A12 !glissando)!F12- F24 E48) |
+[P:145 · Opbygning] !p!!crescendo(!c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 !crescendo)!!diminuendo(!e12 c12 c12- | c12 e12 c12 c12-c12 !diminuendo)! z12 z24 |
+z96 | z48 z12 !mf!(G12 =A12 G12) | (!tenuto!B24 =A12 G12-G36) !accent!G12- | !crescendo(!G96 !crescendo)! |
+[P:153 · Tema] !mf!z12 (G12 B12 d12) z12 c12 z12 B12 | (c12 =A12- A12 F6 C6) (E12 G12- G24) | z12 (G12 B12 d12) z12 c12 z12 B12 | (!glissando(!c12 !glissando)!=A12- A24 G48) |
+z12 (A12 c12 e12) z12 d12 z12 c12 | (d12 B12- B24 F12 A12- A24) | !f!z12 (E12 G12 B12) z12 =A12 z12 G12 | (!accent!!glissando(!=A12 !glissando)!F12- F24 E48) |
+[P:161 · Tutti] z96 | z96 | z96 | z48 z24 z12 !ff!!accent!=A12- |
+=A12 _A12 A12 !accent!B12-B24 z12 !accent!A12- | A12 A12 A12 !accent!B12 z12 !f!G12 =A12 G12 | (!tenuto!B24 =A12 G12-G36) !accent!G12- | G48 z12 (G12 =A12 G12) |
+[P:169 · Coda] (!tenuto!B24 =A12 G12-G36) !accent!G12- | !fermata!G48 !shortphrase! z48 | !mp!!fermata!F96 |]
 V:AS2
 %%MIDI program 65
 z12 !f!!accent!!crescendo(!G36-G48 !crescendo)! | z12 !accent!!crescendo(!=A36-A48 !crescendo)! | z12 !accent!!crescendo(!c36-c48 !crescendo)! | z12 !accent!!crescendo(!=A36-A48 !crescendo)! |
 z96 | z96 | z96 | z96 |
-z3 E9 G12 B12 z3 =A12 z24 z9 G12 | =A18- =A3 F18- F3 [CF]9 C12 E9 E24 | z3 E12 G12 B12 z3 A12 z24 z6 G12 | A12 F12- F24 E48 |
-z3 F9 A12 c12 z12 B12 z12 z3 A12 z9 | B12 G12 G24 E12 F12 F24 | z3 C12 E12 G12 z6 [G,F]24 z3 E12 z12 | F12 D12 D24 C48 |
-c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 e12 c6 c12 z6 c12 e12 c6 c12 z6 | c12 e12 c6 c12 z6 B12 e12 c9 c12 z3 | c12 e12 c9 c12 z3 [Dc]24 z24 |
-z96 | z48 E12 F12 E12 z12 | G24 F12 z9 E12 z12 E24 D3 | D96 |
-z3 E9 G12 B12 z3 A12 z24 z9 G12 | A12 F12- F18- F3 [CF]3 C12 z3 E9 E24 | z6 E12 G12 B12 z3 A12 z24 z3 G12 | [FA]12- [FA]3 F9 F24 E48 |
-F12 z3 A9 c12 z3 B24 z12 z3 A12 z6 | B12 G12 G24 [F,E]12 F12 F24 | z3 C12 E12 G12 z3 [G,F]18- [G,F]3 E12 z18 z3 | F12 z3 D9 D24 z48 |
-z96 | z96 | z96 | z72 z3 F18- F3 |
-G12 G12 G12 G12 G24 z9 F12 z3 | F12 F12 F12 G12 z3 E12 F12 E12 z9 | G24 F12 z6 E6 E24 [F,D]24 | D96 |
+z12 "^soli"(E12 G12 B12) z12 =A12 z12 G12 | (=A12 F12-F12 F6 C6) (C12 E12-E24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!glissando(!=A12 !glissando)!F12-F24 =E48) |
+z12 (F12 A12 c12) z12 B12 z12 A12 | (B12 G12-G24 E12 F12-F24) | z12 (C12 E12 G12) z12 F12 z12 E12 | (!accent!!glissando(!F12 !glissando)!D12-D24 C48) |
+!p!!crescendo(!c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 !crescendo)!!diminuendo(!e12 c12 c12- | c12 e12 c12 c12-c12 !diminuendo)! z12 z24 |
+z96 | z48 z12 !mf!(E12 F12 E12) | (!tenuto!G24 F12 E12-E36) !accent!D12- | !crescendo(!D96 !crescendo)! |
+!mf!z12 (E12 G12 B12) z12 =A12 z12 G12 | (=A12 F12-F12 F6 C6) (C12 E12-E24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!glissando(!=A12 !glissando)!F12-F24 =E48) |
+z12 (F12 A12 c12) z12 B12 z12 A12 | (B12 G12-G24 E12 F12-F24) | !f!z12 (C12 E12 G12) z12 F12 z12 E12 | (!accent!!glissando(!F12 !glissando)!D12-D24 C48) |
+z96 | z96 | z96 | z48 z24 z12 !ff!!accent!G12- |
+G12 G12 G12 !accent!G12-G24 z12 !accent!F12- | F12 F12 F12 !accent!G12 z12 !f!E12 F12 E12 | (!tenuto!G24 F12 E12-E24) z12 !accent!!crescendo(!D12- | D96 !crescendo)! |
 |: z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 :|
-|: E96 | F96 | E96 | F48 z24 F12 z12 |
-z96 | B96 | E96 | F48 z3 [G,F]24 z18 z3 |
+|: "^no vib."!mf!!accent!(E96 | F96 | E96 | F72-F12) z12 |
+!mf!!crescendo(!(A96 | !glissando(!B96 !crescendo)! | !glissando)!!diminuendo(!E96 | F72-F12) !diminuendo)! z12 |
 z96 | z96 | z96 | z96 :|
 |: z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 :|
-|: z24 G24 G3 A24 B12 z9 | B24 A24 G48 | z18 z3 G24 [G,G]24 A6 B12 z9 | B24 A24 G48 |
-z24 c24 c9 d12 z3 e12 z12 | e24 d24 c48 | B,12- B,3 z9 G12- G3 z9 G9 A18 B18- B3 | B24 A24 G48 |
+|: "^both times"!mp!z24 .G24 (!accent!G12 =A12) z12 !accent!B12- | B24 .=A24 G48 | z24 .G24 (!accent!G12 =A12) z12 !accent!B12- | B24 .=A24 G48 |
+z24 .c24 (!accent!c12 d12) z12 !accent!e12- | e24 .d24 c48 | z24 .G24 (!accent!G12 =A12) z12 !accent!B12- | B24 .=A24 G48 |
 z96 | z96 | [1 z96 | z96 :|
 [2 z96 | z96 |
-[K:Dm] |: D96 | _E96 | F96 | F48 z24 [G,F]24 |
-A96 | _A96 | G96 | F48 z24 E12 z12 |
-D24 z3 [G,F]18- [G,F]3 F24 z9 E12 z3 | E24 z9 G12 z3 G24 z12 ^F12 | z24 z3 [B,A]18- [B,A]3 A24- A6 [B,_A]18 | A24- A3 D3 =B18- B24- B9 _B12 z3 |
-z36 G12 G24 z12 E12 | E24 z12 z3 E9 D48 |
-[1 c24 z3 d12 z9 d48 | c24 z3 d12 z6 d48 z3 | c24 z3 d12 z6 d48 z3 | c24 z3 d18- d48 z3 :|
-[2 c24 z3 d12- d48 z9 | c24 z3 d12 z6 d48 z3 | c24 z3 c12 z3 d48 z6 | c24 z3 d12 z3 d48 z6 ||
+[K:Dm] |: "^no vib."!mp!(D96 | _E96 | F96 | ^F72-^F12) z12 |
+(A96 | _A96 | G96 | ^F72-^F12) z12 |
+!mf!!accent!D36 !accent!F12-F36 "^cresc. poco a poco"!accent!!crescendo(!E12- | E36 !accent!G12-G36 !accent!^F12 | z24 z12 !accent!A12-A36 !accent!_A12- | _A36 !accent!=B12-B36 !accent!_B12 |
+z24 z12 !accent!G12-G36 !accent!E12- | E36 !accent!_D12-D48 !crescendo)! |
+[1 .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! :|
+[2 .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! | .c24 z12 !accent!!crescendo(!d12-!trill!d48 !crescendo)! ||
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
-z6 G24 G48 z18 | [FA]96 | z96 | z48 z3 A,9 D9 z3 G9 z12 z3 |
-G96 | G48 z3 A,12 D12 G12 z9 | G96 | G48 z6 D12 G12 c12 z6 |
-c96 | c48 z3 A,9 D12 G12 z12 | G96 | G96 |
-z3 B24 z3 B9 [B,A]12 _A12 G6 ^F3 =F6 z3 E6 z9 | [_E=E]3 F6 F3 z9 _E12 z6 =E48 z9 | z3 F12 F12 F12- F48 z9 | z3 G12 G12 G12 z48 z9 |
-[K:Cm] z3 E12 G12 B12 [B,A]24 z12 G18- G3 | A12 z3 F9 F18- F3 [D,F]3 C3 C9 E12 z3 E18- E3 | z3 E12 G12 B12 A12 z24 z9 G12 | A18 F6- F24 E48 |
-z3 F9 A12 c12 z9 B24 z12 z3 A12 | B12- B3 G9 G24 E12 F12 F24 | z3 C9 E12 G12 z24 z9 F6 D18- D3 | F12 D12 D24 z48 |
-c12 e12 c3 c24 z9 e12 c3 c18- c3 | c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 e12 c9 c12 z3 c12 e12 c9 c12 z3 | c12 z3 d9 c3 c12 z9 [Dc]24 z24 |
-z96 | z48 E12 z6 F6 E12 z12 | G24 F12 z6 E6 E24 z3 D12 z9 | D96 |
-z3 E12 G12 B12 z9 [B,A]24 z6 G18 | A12 F12- F12 z6 C3 F3 C12 E12 E24 | z3 E12 G12 B18 A12 z24 z3 G12 | [FA]12- [FA]3 F9 F24 z48 |
-z3 F12 A12 c12 z6 B12 z18 A12 z9 | B12 G12 G24 E12 F12- F24 | z6 C12 E12 G12 z6 [G,F]24 z3 E18- E3 | F12 D12- D24 z48 |
-z96 | z96 | z96 | z72 z6 G12 z6 |
-G12 G12 G12 G12 G24 z12 F12 | F12 F12 F12 G18- G3 E12 F12 E12 z3 | G24 F12 E12 E24 z3 D12 z9 | D48 E12 F12 z3 E12 z9 |
-G24 F12 E12 E24 z3 D12 z9 | D48 z48 | D96 |]
+z12 (!accent!G36-G48 | ^F96) | z96 | z48 z12 !f!(A,12 D12 !accent!G12-) |
+G96- | G48 z12 (A,12 D12 !accent!G12-) | G96- | G48 z12 (D12 G12 !accent!c12-) |
+c96- | c48 z12 (A,12 D12 G12-) | G96- | G96 |
+z12 !fff!!accent!(_B18-B12 A6 _A6 G12 ^F12 =F6 E12) | !accent!(_E3 =E3 _E18-E72) | z12 F12 F12 !accent!F12-F48 | z12 G12 G12 !accent!G12-G48 |
+[K:Cm] !f!z12 "^soli"(E12 G12 B12) z12 =A12 z12 G12 | (=A12 F12-F12 F6 C6) (C12 E12-E24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!glissando(!=A12 !glissando)!F12-F24 =E48) |
+z12 (F12 A12 c12) z12 B12 z12 A12 | (B12 G12-G24 E12 F12-F24) | z12 (C12 E12 G12) z12 F12 z12 E12 | (!accent!!glissando(!F12 !glissando)!D12-D24 C48) |
+!p!!crescendo(!c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 e12 c12 c12- | c12 e12 c12 c12-c12 !crescendo)!!diminuendo(!e12 c12 c12- | c12 e12 c12 c12-c12 !diminuendo)! z12 z24 |
+z96 | z48 z12 !mf!(E12 F12 E12) | (!tenuto!G24 F12 E12-E36) !accent!D12- | !crescendo(!D96 !crescendo)! |
+!mf!z12 (E12 G12 B12) z12 =A12 z12 G12 | (=A12 F12-F12 F6 C6) (C12 E12-E24) | z12 (E12 G12 B12) z12 =A12 z12 G12 | (!glissando(!=A12 !glissando)!F12-F24 =E48) |
+z12 (F12 A12 c12) z12 B12 z12 A12 | (B12 G12-G24 E12 F12-F24) | !f!z12 (C12 E12 G12) z12 F12 z12 E12 | (!accent!!glissando(!F12 !glissando)!D12-D24 C48) |
+z96 | z96 | z96 | z48 z24 z12 !ff!!accent!G12- |
+G12 G12 G12 !accent!G12-G24 z12 !accent!F12- | F12 F12 F12 !accent!G12 z12 !f!E12 F12 E12 | (!tenuto!G24 F12 E12-E36) !accent!D12- | D48 z12 (E12 F12 E12) |
+(!tenuto!G24 F12 E12-E36) !accent!D12- | !fermata!D48 !shortphrase! z48 | !mp!!fermata!D96 |]
 V:TS1
 %%MIDI program 66
 z12 !f!!accent!!crescendo(!F36-F48 !crescendo)! | z12 !accent!!crescendo(!G36-G48 !crescendo)! | z12 !accent!!crescendo(!B36-B48 !crescendo)! | z12 !accent!!crescendo(!G36-G48 !crescendo)! |
 z96 | z96 | z96 | z96 |
-z3 D9 E12 A12 z3 F12 z24 E12 z9 | F18- F3 E18 F3 [CE]9 B,12 D9 D24 | z3 D12 E12 =A12 z3 F24 z18 E12 | F12 E12- E24 C48 |
-z3 E9 G12 A12 z12 =A12- =A3 z12 G12 z9 | A12 E12- E24 C12 C12 C24 | z3 B,12 D12 E12 z6 E12 z12 z3 D24 | E12 B,12 B,24 A,48 |
+z12 "^soli"(D12 E12 =A12) z12 F12 z12 E12 | (F12 =E12-E12 F6 C6) (B,12 D12-D24) | z12 (D12 E12 =A12) z12 F12 z12 E12 | (!glissando(!F12 !glissando)!=E12-E24 C48) |
+z12 (E12 G12 =A12) z12 A12 z12 G12 | (=A12 E12-E24 C12 _D12-D24) | z12 (B,12 D12 E12) z12 =E12 z12 D12 | (!accent!!glissando(!=E12 !glissando)!B,12-B,24 A,48) |
 z96 | z96 | z96 | z96 |
-z96 | z48 D12 E12 D12 z12 | E24 E18- E3 D24 D24 [E,C]3 | C96 |
-z3 D9 E12 A12 z3 F24 z18 z3 E12 | F12 E12- E18 D,3 [E,CF]3 B,12 z3 D9 D24 | z6 D12 E12 =A12 z3 F12 z24 z3 E12 | F12 z3 E9- E24 C48 |
-E12 z3 G9 A12 z3 =A12 z24 z3 G12 z6 | =A12 E12- E24 C9 C12 z3 C24 | z3 B,12 D12 E12 z3 [F,E]18- [F,E]3 D24 z9 | E12 z3 B,9 B,24 A,48 |
-C12 E12 C9 C12 z3 C12 E12 C9 C12 z3 | C12 E12 C3 C12 z9 C12 z3 E12 C6 C12 z3 | C12 E12 C9 C12 z3 C12 E12 C12 C12 | C12 E12 C6 C12 z24 z9 F12 z9 |
-F12 F12 F12 E12- E24 z9 [G,E]12 F3 | E12 E12 E12 F12 z3 D12 =E12 D12 z9 | E24 E18 D6 D24 C12 z12 | C96 |
+z96 | z48 z12 !mf!(D12 =E12 D12) | (!tenuto!E24 =E12 D12-D36) !accent!C12- | !crescendo(!C96 !crescendo)! |
+!mf!z12 (D12 E12 =A12) z12 F12 z12 E12 | (F12 =E12-E12 F6 C6) (B,12 D12-D24) | z12 (D12 E12 =A12) z12 F12 z12 E12 | (!glissando(!F12 !glissando)!=E12-E24 C48) |
+z12 (E12 G12 =A12) z12 A12 z12 G12 | (=A12 E12-E24 C12 _D12-D24) | !f!z12 (B,12 D12 E12) z12 =E12 z12 D12 | (!accent!!glissando(!=E12 !glissando)!B,12-B,24 A,48) |
+"^w. bone 1"C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12 z24 z12 !ff!F12- |
+F12 F12 F12 !accent!E12-E24 z12 !accent!E12- | E12 E12 E12 !accent!F12 z12 !f!D12 =E12 D12 | (!tenuto!E24 =E12 D12-D24) z12 !accent!!crescendo(!C12- | C96 !crescendo)! |
 |: z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 :|
-|: D96 | z96 | D96 | E72 [F,E]24 |
-z96 | A96 | z96 | E48- E3 [F,E]24 z18 z3 |
+|: "^no vib."!mf!!accent!(D96 | E96 | D96 | E72-E12) z12 |
+!mf!!crescendo(!(G96 | !glissando(!A96 !crescendo)! | !glissando)!!diminuendo(!D96 | E72-E12) !diminuendo)! z12 |
 z96 | z96 | z96 | z96 :|
 |: z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 :|
-|: z24 E24 E3 F12 z12 ^F12 z9 | ^F24 =F24 E48 | z18 z3 E24 E6 F12 z12 [A,^F]18- [A,^F]3 | ^F24 =F24 E48 |
-z24 A24 [A,A]9 B12- B3 =B12 z12 | c24 B24 A48 | F,24 E24 E9 F12 z6 [A,^F]18- [A,^F]3 | ^F24 =F24 E48 |
+|: "^both times"!mp!z24 .E24 (!accent!E12 F12) z12 !accent!^F12- | ^F24 .=F24 E48 | z24 .E24 (!accent!E12 F12) z12 !accent!^F12- | ^F24 .=F24 E48 |
+z24 .A24 (!accent!A12 B12) z12 !accent!=B12- | =B24 ._B24 A48 | z24 .E24 (!accent!E12 F12) z12 !accent!^F12- | ^F24 .=F24 E48 |
 z96 | z96 | [1 z96 | z96 :|
 [2 z96 | z96 |
-[K:Dm] |: C96 | C96 | D96 | _E72 [F,E]24 |
-^F96 | F96 | E96 | [DE]48 z24 D12 z12 |
-A,12 z12 z3 [D,C]18- [D,C]3 C24 z9 B,12 z3 | B,24 z9 D12 z3 D24 z12 _D12 | z24 z3 E18- E3- E24- E6 [F,_E]18 | E24 z6 ^F12 z6 F24- F9 =F12- =F3 |
-z36 D12 D24 z12 B,12 | B,24 z12 _A,12 A,48 |
-[1 G24 z3 A18- A3- A48 | G24 z3 A18- A48 z3 | G24 z3 A18- A48 z3 | G24 z3 A18- A48 z3 :|
-[2 G24 z3 A12- A48 z9 | G24 z3 A12 z6 A48 z3 | G24 z3 A12 z3 A48 z6 | G24 z3 A12 z3 A48 z6 ||
+[K:Dm] |: "^no vib."!mp!(C96 | C96 | D96 | _E72-E12) z12 |
+(^F96 | F96 | E96 | _E72-E12) z12 |
+!mf!!accent!A,36 !accent!C12-C36 "^cresc. poco a poco"!accent!!crescendo(!=B,12- | =B,36 !accent!D12-D36 !accent!_D12 | z24 z12 !accent!E12-E36 !accent!_E12- | _E36 !accent!^F12-F36 !accent!=F12 |
+z24 z12 !accent!D12-D36 !accent!=B,12- | =B,36 !accent!_A,12-A,48 !crescendo)! |
+[1 .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! :|
+[2 .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! | .G24 z12 !accent!!crescendo(!A12-!trill!A48 !crescendo)! ||
 z96 | z96 | z96 | z96 |
 z96 | z96 | z96 | z96 |
-z6 C24 C48 z18 | B,96 | z96 | z48 z3 A,9 D12 G12 z12 |
-G96 | G48 z3 A,12 D12 G12 z9 | z96 | G48 z6 D,12 G,12 C12 z6 |
-C96 | C48 z3 A,9 D12 G12 z12 | z96 | z96 |
-z3 _A24 z3 A18- A3 [A,G]12 [F^F]6 E6 _E6 D6 z9 | [E,C]9 D12 C12 z6 C48 z9 | z3 E12 E12 E12- E48 z9 | z3 F12 F12 F12- F48 z9 |
-[K:Cm] z3 D12 E12 A12 F12 z24 E12 z9 | F12 z3 E9- E18- E3 [D,E,F]3 C3 B,9 D12 z3 D18- D3 | z3 D12 E12 =A12 F24 z18 z3 E12 | F12 z6 E6- E24 C48 |
-z3 E9 G12 A12 z9 =A12 z24 z3 [A,G]12 | =A12 z3 E9- E24 C12 C12- C24 | z3 B,9 D12 E12 z24 z9 E12 z3 D12 | E12 B,12 B,24 A,48 |
+z12 (!accent!C36-C48 | B,96) | z96 | z48 z12 !f!(G,12 D12 !accent!G12-) |
+G96- | G48 z12 (G,12 D12 !accent!G12-) | G96- | G48 z12 (D,12 G,12 !accent!C12-) |
+C96- | C48 z12 (G,12 D12 G12-) | G96- | G96 |
+z12 !fff!!accent!(_A18-A12 G6 ^F6 =F12 E12 _E6 D12) | !accent!(E3 D3 C18-C72) | z12 E12 E12 !accent!E12-E48 | z12 F12 F12 !accent!F12-F48 |
+[K:Cm] !f!z12 "^soli"(D12 E12 =A12) z12 F12 z12 E12 | (F12 =E12-E12 F6 C6) (B,12 D12-D24) | z12 (D12 E12 =A12) z12 F12 z12 E12 | (!glissando(!F12 !glissando)!=E12-E24 C48) |
+z12 (E12 G12 =A12) z12 A12 z12 G12 | (=A12 E12-E24 C12 _D12-D24) | z12 (B,12 D12 E12) z12 =E12 z12 D12 | (!accent!!glissando(!=E12 !glissando)!B,12-B,24 A,48) |
 z96 | z96 | z96 | z96 |
-z96 | z48 D12 z6 E6 D12 z12 | E24 E18 D6 D24 z3 C12 z9 | C96 |
-z3 D12 E12 =A12 z9 F24 z6 [F,E]18 | F12 E12- E18 C3 F3 B,12 D12 D24 | z3 D12 E12 =A12 z6 F12 z24 z3 [F,E]12 | F12 z3 E9- E24 C48 |
-z3 E12 G12 A12 z6 A12 z18 [A,G]18- [A,G]3 | A12 E12- E24 C12 C12- C24 | z6 B,12 D12 E12 z6 E12 z12 z3 C12 z9 | E12 B,12 B,24 A,48 |
-C12 E12 C9 C12 z3 C12 E12 C12 C12 | C12 E12 C3 C12 z9 C12 E12 C9 C12 z3 | C12 E12 C6 C12 z6 C12 E12 C3 C12 z9 | C12 E12 C9 C12 z24 z9 F18 |
-F12 F12 F12 E12- E24 z12 [F,E]12 | E12 E12 E12 F12 z9 D12 E12 D12 z3 | E24 E12 D12 D24 z3 C12 z9 | C48 D12 z3 E12 D12 z9 |
-E18- E3 C3 E12 D12 D24 z3 C12 z9 | C48 z48 | C96 |]
+z96 | z48 z12 !mf!(D12 =E12 D12) | (!tenuto!E24 =E12 D12-D36) !accent!C12- | !crescendo(!C96 !crescendo)! |
+!mf!z12 (D12 E12 =A12) z12 F12 z12 E12 | (F12 =E12-E12 F6 C6) (B,12 D12-D24) | z12 (D12 E12 =A12) z12 F12 z12 E12 | (!glissando(!F12 !glissando)!=E12-E24 C48) |
+z12 (E12 G12 =A12) z12 A12 z12 G12 | (=A12 E12-E24 C12 _D12-D24) | !f!z12 (B,12 D12 E12) z12 =E12 z12 D12 | (!accent!!glissando(!=E12 !glissando)!B,12-B,24 A,48) |
+"^w. bone 1"C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12-C12 E12 C12 C12- | C12 E12 C12 C12 z24 z12 !ff!F12- |
+F12 F12 F12 !accent!E12-E24 z12 !accent!E12- | E12 E12 E12 !accent!F12 z12 !f!D12 =E12 D12 | (!tenuto!E24 =E12 D12-D36) !accent!C12- | C48 z12 (D12 =E12 D12) |
+(!tenuto!E24 =E12 D12-D36) !accent!C12- | !fermata!C48 !shortphrase! z48 | !mp!!fermata!C96 |]
 V:TS2
 %%MIDI program 66
 z12 !f!!accent!!crescendo(!E36-E48 !crescendo)! | z12 !accent!!crescendo(!F36-F48 !crescendo)! | z12 !accent!!crescendo(!=A36-A48 !crescendo)! | z12 !accent!!crescendo(!F36-F48 !crescendo)! |

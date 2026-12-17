@@ -241,6 +241,13 @@
         "Stolen Moments": {
           "title": "Stolen Moments · Bigband-ABC (kladde)",
           "file": "stolen-moments-bigband-draft.abc",
+          "proofread": "Altsax 1 og 2 samt tenorsax 1, takt 1–171, er sammenholdt med de originale enkeltstemmer. De øvrige stemmer afventer korrektur.",
+          "voice_volumes": {
+            "AS1": 60, "AS2": 48, "TS1": 52, "TS2": 46, "BS": 46,
+            "TP1": 47, "TP2": 54, "TP3": 40, "TP4": 39,
+            "TB1": 46, "TB2": 43, "TB3": 41, "TB4": 43,
+            "BAS": 63, "PR": 45, "PL": 44, "DR": 40
+          },
           "staff_groups": {
             "version": 1,
             "assignments": {

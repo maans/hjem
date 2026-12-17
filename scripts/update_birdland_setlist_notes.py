@@ -46,16 +46,28 @@ def add_score_draft(index, piece, draft):
     source = path.read_text()
     if not source.startswith('X:') or '%%score ' not in source:
         raise ValueError(f'Invalid ABC score: {path.name}')
+    score = re.search(r'^%%score\s+([^\n]+)', source, re.MULTILINE)
+    voices = re.findall(r'[^\s\[\]{}()|]+', score[1])
+    volumes = draft['voice_volumes']
+    if set(voices) != set(volumes):
+        raise ValueError(f'Provide a mixer volume for every voice in {path.name}')
+    mixer = json.loads(index.get(title, {}).get('abc-accompaniment', '{}'))
+    mixer.setdefault('enabled', False)
+    mixer.setdefault('melodyInstrument', 'source')
+    voice_settings = mixer.setdefault('voiceSettings', {})
+    for position, voice in enumerate(voices):
+        voice_settings.setdefault(str(position), {}).setdefault('volume', volumes[voice])
     index[title] = {
         **index.get(title, {}), 'title': title,
         'type': 'text/vnd.tiddlywiki', 'music-template': 'off',
         'abc-title': title, 'abc-view': 'minimal',
         'abc-rhythm-playback': 'written', 'abc-meter': '4/4', 'abc-key': 'Cm',
         'abc-tempo': '144', 'abc-source': source,
-        'abc-accompaniment': json.dumps({'enabled': False, 'melodyInstrument': 'source'}),
+        'abc-accompaniment': json.dumps(mixer),
         'abc-staff-groups': json.dumps(draft['staff_groups'], ensure_ascii=False),
         'text': (
-            "''Kladde fra nodescanning. Noder og rytmer skal korrekturlæses mod [[originalpartituret|Stolen Moments]].''\n\n"
+            f"''{draft['proofread']}''\n\n"
+            '[[Se originalpartituret|Stolen Moments]].\n\n'
             'Bas og trommer spiller en enkel øverytme i de åbne solopassager.\n\n'
             f'<$huwiki-abc tiddler="{title}" view="minimal"/>\n\n'
             f'[ext[Hent ABC-kladden|https://xn--mns-ula.dk/wiki/birdland/{draft["file"]}]]\n'
@@ -87,7 +99,10 @@ def publish_rehearsal(index, event, role):
         'repertoire-order-status': event['order_status'],
         'repertoire-sections': json.dumps(event['sets'], ensure_ascii=False),
         'description': event['notes'],
-        'list': ' '.join(f'[[{items[title]}]]' for title in ordered_titles),
+        'list': ' '.join(
+            f'[[{item}]]' if any(char.isspace() for char in item) else item
+            for item in (items[title] for title in ordered_titles)
+        ),
     })
     setlist.setdefault('repertoire-source-role', role)
     setlist.setdefault('repertoire-sheet-format', 'pdf')
