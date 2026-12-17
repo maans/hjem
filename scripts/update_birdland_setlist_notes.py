@@ -1,9 +1,74 @@
-"""Update setlist descriptions without rebuilding scores, lists or plugins."""
+"""Update Birdland setlist pages without rebuilding the repertoire or plugins."""
 import json,re
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT=Path(__file__).resolve().parents[1]
 STORE=re.compile(r'(<script\b[^>]*class=["\'][^"\']*\btiddlywiki-tiddler-store\b[^"\']*["\'][^>]*>)([\s\S]*?)(</script>)')
+
+
+def publish_rehearsal(index, event, role):
+    date = event['date']
+    name = f"{date} · {event['event']}"
+    page_title = f'Nodemappe · {name}'
+    set_title = f"Birdland/Nodemapper/{event['id']}"
+    orchestra = 'Repertoire/Orkestre/Start'
+    home_title = {'score': 'Birdlands orkesterwiki', 'guitar': 'Birdland · Guitar'}[role]
+    items = {
+        row['music-title']: row['title'] for row in index.values()
+        if row.get('repertoire-kind') == 'orchestra-item' and row.get('orchestra-title') == orchestra
+    }
+    ordered_titles = [title for section in event['sets'] for title in section['items']]
+    setlist = index.get(set_title, {}).copy()
+    setlist.update({
+        'title': set_title, 'type': 'text/vnd.tiddlywiki', 'text': '',
+        'repertoire-kind': 'setlist', 'orchestra-title': orchestra, 'name': name,
+        'repertoire-event-date': date, 'repertoire-event': event['event'],
+        'repertoire-programme-status': event['programme_status'],
+        'repertoire-order-status': event['order_status'],
+        'repertoire-sections': json.dumps(event['sets'], ensure_ascii=False),
+        'description': event['notes'],
+        'list': ' '.join(f'[[{items[title]}]]' for title in ordered_titles),
+    })
+    setlist.setdefault('repertoire-source-role', role)
+    setlist.setdefault('repertoire-sheet-format', 'pdf')
+    index[set_title] = setlist
+
+    other_wiki = 'https://xn--mns-ula.dk/wiki/birdland/'
+    if role == 'score':
+        other_wiki += 'guitar/'
+    other_label = 'Guitarwikiens øvesæt' if role == 'score' else 'Orkesterwikiens øvesæt'
+    cross_link = f'<a href="{other_wiki}#{quote(page_title)}">{other_label}</a>'
+    source_links = '\n'.join(f'* {row}' for row in event['sources'][role])
+    index[page_title] = {
+        'title': page_title, 'type': 'text/vnd.tiddlywiki', 'tags': 'BirdlandNodemappe',
+        'text': (
+            f"! {name}\n\n{event['notes']}\n\n{cross_link}\n\n"
+            f'<$huwiki-repertoire-book setlist="{set_title}"/>\n\n'
+            f'!! Noder og stemmer\n\n{source_links}\n'
+        ),
+    }
+
+    archive = index['Nodemapper']
+    archive_link = f'* [[{name}|{page_title}]]'
+    if archive_link not in archive['text']:
+        before, separator, after = archive['text'].partition('\n\nNordjysk Bigband Dag')
+        archive['text'] = f'{before.rstrip()}\n{archive_link}{separator}{after}'.rstrip() + '\n'
+
+    home = index[home_title]
+    catalog = '\n\n!! ' + ('Partiturer i Bjarkes drev' if role == 'score' else 'Guitarcharts')
+    header, separator, remainder = home['text'].partition(catalog)
+    navigation, rehearsal_start, _ = header.partition('\n\n<div class="bird-head">')
+    if not separator or not rehearsal_start:
+        raise ValueError(f'Cannot locate the current rehearsal on {home_title}')
+    songs = '\n'.join(f'# [[{title}]]' for title in ordered_titles)
+    home['text'] = (
+        f'{navigation}{rehearsal_start}\n<h2>{event["display_date"]}</h2>\n'
+        f'<p>{event["home_subtitle"]}</p>\n</div>\n\n{songs}\n\n'
+        f'<div class="bird-links">\n[[Åbn øvelistens nodemappe|{page_title}]] · {cross_link}\n</div>'
+        f'{separator}{remainder}'
+    )
+
 
 def update(path,events):
     changed=0
@@ -12,6 +77,8 @@ def update(path,events):
         rows=json.loads(match[2]);before=json.loads(json.dumps(rows));index={r['title']:r for r in rows}
         allowed=set()
         for event in events:
+            if event.get('sources'):
+                continue
             sid='Birdland/Nodemapper/'+event['id']
             if sid not in index:continue
             title='Nodemappe · '+event['date']+' · '+event['event']
@@ -33,6 +100,11 @@ def update(path,events):
             assert old['title']==new['title']
             for field in set(old)|set(new):
                 if (old['title'],field) not in allowed:assert old.get(field)==new.get(field),(old['title'],field)
+        for event in events:
+            if event.get('sources') and 'Nodemapper' in index:
+                role = 'guitar' if path.parent.name == 'guitar' else 'score'
+                publish_rehearsal(index, event, role)
+        rows=list(index.values())
         if rows==before:return match[0]
         changed+=1
         return match[1]+json.dumps(rows,ensure_ascii=False).replace('<','\\u003c')+match[3]

@@ -204,6 +204,56 @@
           ]
         }
       ]
+    },
+    {
+      "id": "2026-12-17-oevelse",
+      "date": "2026-12-17",
+      "event": "Øvelse",
+      "date_status": "relative_date_confirmed_by_message_date",
+      "programme_status": "latest_announced_rehearsal",
+      "order_status": "mail_list_order",
+      "source_date": "2026-12-16",
+      "display_date": "Torsdag 17. december 2026",
+      "home_subtitle": "Øvelse · spilleklar kl. 19.15",
+      "notes": "''Torsdag den 17. december 2026 · spilleklar kl. 19.15.''",
+      "sets": [
+        {
+          "id": "set-1",
+          "title": "Øveliste",
+          "items": [
+            "Fun Time",
+            "I Left My Heart in San Francisco",
+            "For Lena and Lenny",
+            "Stolen Moments",
+            "Santa Baby",
+            "Do Nothin' Till You Hear from Me",
+            "Don't Know Why",
+            "Orange Coloured Sky"
+          ]
+        }
+      ],
+      "sources": {
+        "score": [
+          "[[Fun Time]] · Der er guitarstemme. Det fulde partitur og de øvrige stemmer er ikke fundet i Birdlands delte materiale. [ext[Partitur og stemmer hos Kendor|https://kendormusic.com/product/02350-fun-time-nestico/]]",
+          "[[I Left My Heart in San Francisco]] · Partitur som ABC og PDF.",
+          "[[For Lena and Lenny]] · Partitur og [ext[separate orkesterstemmer i Drev|https://drive.google.com/drive/folders/1Kog30Z2CYxIrlEBjtVueT4IXxSFjpI9y]].",
+          "[[Stolen Moments]] · Partitur og [ext[separate orkesterstemmer i Drev|https://drive.google.com/drive/folders/1cTTCa03saE-7jm5DpMmEA0neYv32G_5d]]. Oliver Nelsons partitur har ingen guitarstemme.",
+          "[[Santa Baby]] · [ext[Roger Holmes’ partitur og stemmer i Drev|https://drive.google.com/file/d/15eMoi1GgRWmQjWtPoc6PCjBTWHhdkDIt/view]] (partitur side 2–10, individuelle stemmer fra side 11). Partituret er scannet på siden.",
+          "[[Do Nothin' Till You Hear from Me]] · Leadsheet og guitarstemme. Birdlands fulde partitur er ikke fundet.",
+          "[[Don't Know Why]] · Guitarstemme. Birdlands fulde partitur er ikke fundet.",
+          "[[Orange Coloured Sky]] · Guitarstemme og soloark. Birdlands fulde partitur er ikke fundet."
+        ],
+        "guitar": [
+          "[[Fun Time]] · Guitarstemme.",
+          "[[I Left My Heart in San Francisco]] · Guitarstemme og ABC.",
+          "[[For Lena and Lenny]] · Guitarstemme.",
+          "[[Stolen Moments]] · Ingen separat guitarstemme fundet. Oliver Nelsons partitur er skrevet uden guitar. [ext[Klavernoder i Drev|https://drive.google.com/file/d/14U86_SEOTZzGiOMCO9lQTDUp_-JiF1O6/view]] kan bruges som reference.",
+          "[[Santa Baby]] · Guitarstemme.",
+          "[[Do Nothin' Till You Hear from Me]] · Guitarstemme.",
+          "[[Don't Know Why]] · Guitarstemme.",
+          "[[Orange Coloured Sky]] · Håndskrevet guitarstemme og soloark. Enkelte blyantsmarkeringer er svage."
+        ]
+      }
     }
   ],
   "pending_events": [

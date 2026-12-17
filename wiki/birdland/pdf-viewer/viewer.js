@@ -6,6 +6,7 @@ const embedded = window.parent !== window;
 const bookEmbedded = embedded && parameters.get("fullscreen-owner") === "book";
 if (bookEmbedded) document.documentElement.classList.add("book-embedded");
 let documentPdf = null;
+let sidewaysScore = false;
 let loadingTask = null;
 let currentPage = 1;
 let spread = normalizeSpread(parameters.get("spread"));
@@ -82,9 +83,13 @@ async function renderPages(resetScroll = false) {
     await Promise.all(selected.map(async pageNumber => {
       const page = await documentPdf.getPage(pageNumber);
       if (token !== revision) return;
-      const original = page.getViewport({ scale: 1 });
+      let original = page.getViewport({ scale: 1 });
+      // The Birdland scan stores the landscape score sideways on portrait pages.
+      if (sidewaysScore && original.width < original.height) {
+        original = page.getViewport({ scale: 1, rotation: (page.rotate + 90) % 360 });
+      }
       const scale = narrow ? availableWidth / original.width : Math.min(availableWidth / original.width, availableHeight / original.height);
-      const viewport = page.getViewport({ scale });
+      const viewport = page.getViewport({ scale, rotation: original.rotation });
       const figure = document.createElement("figure");
       figure.className = "sheet";
       figure.style.width = `${viewport.width}px`;
@@ -235,6 +240,7 @@ window.addEventListener("pagehide", () => { revision++; for (const task of rende
 
 try {
   const url = resolvePdfUrl(parameters.get("file"), location.href);
+  sidewaysScore = url.pathname === "/wiki/birdland/pdf/stolen-moments.pdf";
   const title = parameters.get("title") || decodeURIComponent(url.pathname.split("/").at(-1)).replace(/\.pdf$/i, "").replaceAll("-", " ");
   elements.title.textContent = title;
   document.title = `${title} · Birdland`;
