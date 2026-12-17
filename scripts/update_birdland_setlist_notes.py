@@ -49,6 +49,11 @@ def publish_rehearsal(index, event, role):
         ),
     }
 
+    for title, source in event.get('piece_sources', {}).get(role, {}).items():
+        piece = index[title]
+        for field in ('text', 'repertoire-original-text'):
+            piece[field] = piece[field].replace('Partitur mangler i det delte materiale.', source, 1)
+
     archive = index['Nodemapper']
     archive_link = f'* [[{name}|{page_title}]]'
     if archive_link not in archive['text']:
