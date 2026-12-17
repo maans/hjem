@@ -1,0 +1,106 @@
+X:1
+T:Stolen Moments
+T:Klaver · højre og venstre hånd
+C:Oliver Nelson
+M:4/4
+L:1/8
+Q:"Medium swing" 1/4=144
+N:Birdlands markerede klaverstemme: guitarsolo i 91, spring over trykt første volta 105–108.
+N:Gentagelser i de åbne soloafsnit afspilles to gange som udgangspunkt.
+U:s=!style=rhythm!
+%%score { RH LH }
+V:RH clef=treble name="Klaver"
+V:LH clef=bass name=""
+K:Cm
+[V:RH]
+%%MIDI program 0
+[P:1 · Intro] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:9 · Tema] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:17 · Pianofiguren] z8 | z8 | z8 | z7 !accent![F,C]- |
+[F,C]3 !accent![^F,C]-[^F,C]3 !accent![G,C]- | [G,C]3 !accent![A,C] z4 | z8 | z8 |
+[P:25 · Tema] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:33 · Tutti] !f!!accent![F,C]3 !accent![^F,C]-[^F,C]3 !accent![G,C]- | [G,C]3 !accent![A,C]-[A,C]3 !accent![=A,C]- | [=A,C]3 !accent![_A,C]-[_A,C]3 !accent![G,C]- | [G,C]3 !accent![_G,C] z3 !ff!!accent![CF=Ac]- |
+[CF=Ac]3 !accent![EB]-[EB]3 !accent![_D_A]- | [_D_A]3 !accent![CGB] z4 | z8 | z8 |
+|: [P:41 · Open] "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 |
+"Fm7"sB2 sB2 sB2 sB2 | "Fm6"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 |
+"D7(b5,9)"sB2 sB2 sB2 sB2 | "G7(b9,b5)"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Dbmaj7/C"sB2 sB2 sB2 sB2 :|
+|: [P:53 · On cue] "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 |
+"Fm7"sB2 sB2 sB2 sB2 | "Fm6"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Cm6"sB2 sB2 sB2 sB2 |
+"D7(b5,9)"sB2 sB2 sB2 sB2 | "G7(b9,b5)"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Dbmaj7/C"sB2 sB2 sB2 sB2 :|
+|: [P:65 · Open] "Cm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"Fm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"D7(b5,9)"sB2 sB2 sB2 sB2 | "G7(b9,b5)"sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | "Dbmaj7/C"sB2 sB2 sB2 sB2 :|
+|: [P:77 · On cue] "Cm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"Fm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | "Cm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"D7(b5,9)"sB2 sB2 sB2 sB2 | "G7(b9,b5)"sB2 sB2 sB2 sB2 |
+[1 "Cm7"sB2 sB2 sB2 sB2 | "Dbmaj7/C"sB2 sB2 sB2 sB2 :|
+[2 "Cm7"sB2 sB2 sB2 sB2 | "C#maj7/C"sB2 sB2 sB2 sB2 |
+[K:Dm] |: [P:91 · Bolero / guitarsolo] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:99 · Swing] "Em7"sB3 "Gm7"sB-sB3 "F#m7"sB- | sB3 "Am7"sB-sB3 "Abm7"sB- | sB3 "Bm7"sB-sB3 "Bbm7"sB- | sB3 "C#m7"sB-sB3 "Cm7"sB- |
+sB3 "Am7"sB-sB3 "F#m7"sB- | sB3 "Ebm7"sB-sB4 |
+[P:109 · Spring til 2. volta] "Dm7"sB2 z "Em7"sB-sB2 sB2 | "Dm7"sB2 z "Em7"sB-sB2 sB2 | "Dm7"sB2 z "Em7"sB-sB2 sB2 | "Dm7"sB2 z "Em7"sB-sB2 sB2 :|
+[P:113 · Dm-blues] "Dm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"Gm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | "Dm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"E7(b9,b5)"sB2 sB2 sB2 sB2 | "A7b9"sB2 sB2 sB2 sB2 | "Dm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+[P:125 · Forte] "Dm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"Gm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 | "Dm7"sB2 sB2 sB2 sB2 | sB2 sB2 sB2 sB2 |
+"Bb7"sB2 sB2 sB2 sB2 | "A7(b9,b5)"sB2 sB2 sB2 sB2 | z "Dm7"sB sB sB-sB4 | z "Dm7/G"sB sB sB-sB4 |
+[K:Cm] [P:137 · Tema] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:145 · Pianofiguren] z8 | z8 | z8 | z7 !accent![F,C]- |
+[F,C]3 !accent![^F,C]-[^F,C]3 !accent![G,C]- | [G,C]3 !accent![A,C] z4 | z8 | z8 |
+[P:153 · Tema] z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+[P:161 · Tutti] !f!!accent![F,C]3 !accent![^F,C]-[^F,C]3 !accent![G,C]- | [G,C]3 !accent![A,C]-[A,C]3 !accent![=A,C]- | [=A,C]3 !accent![_A,C]-[_A,C]3 !accent![G,C]- | [G,C]3 !accent![_G,C] z3 !ff!!accent![CF=Ac]- |
+[CF=Ac]3 !accent![EB]-[EB]3 !accent![_D_A]- | [_D_A]3 !accent![CGB] z4 | z8 | z8 |
+[P:169 · Slutning] z8 | z8 | !fermata![=ABcd]8 |]
+[V:LH]
+%%MIDI program 0
+!f![C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z !mf!.[C,,G,,] |
+[C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z .[C,,G,,] | [C,,G,,]6 z (G,,, |
+C,,6) z (G,,, | C,,6) z (G,,, | C,,6) z (G,,, | C,,6) z (C,, |
+F,,6) z (C,, | F,,6) z (G,,, | C,,6) z (G,,, | C,,8) |
+!p!!crescendo(!!accent![G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]- | [G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]- | [G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]-!crescendo)! | !diminuendo(![G,,,G,,]3 !accent![G,,,G,,]!diminuendo)! z3 !mf!!accent![D,,=A,,]- |
+[D,,=A,,]3 !accent![E,,B,,]-[E,,B,,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![F,,C,] z4 | z8 | z D, G,,6 |
+!mf![C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [C,,C,] |
+[F,,C,]6 z [C,,C,] | [F,,C,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | "^trem."!crescendo(!C,,4 G,,4!crescendo)! |
+!f!!accent![D,,=A,,]3 !accent![E,,B,,]-[E,,B,,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![F,,C,]-[F,,C,]3 !accent![_G,,_D,]- | [_G,,_D,]3 !accent![F,,C,]-[F,,C,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![_E,,_B,,] z3 !ff!!accent![G,,D,F,A,]- |
+[G,,D,F,A,]3 !accent![C,,G,,E,]-[C,,G,,E,]3 !accent![E,,-B,,-F,-A,] | [E,,B,,F,]3 !accent![A,,C,G,] z4 | z8 | z !mf!D, G,,6 |
+|: z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 :|
+|: z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 :|
+|: z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 :|
+|: z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 |
+[1 C,8- | C,8 :|
+[2 C,8- | C,8 |
+[K:Dm] |: D,,3 A,, A,,2 A,,,2 | D,,3 A,, A,,2 A,,,2 | D,,3 A,, A,,2 A,,,2 | D,,3 A,, A,,2 D,,2 |
+G,,3 D, D,2 D,,2 | G,,3 D, D,2 G,,2 | D,,3 A,, A,,2 A,,,2 | D,,3 A,, A,,2 D,,2 |
+z8 | z8 | z8 | z8 |
+z8 | z8 |
+!accent!D,,2 z !accent!E,,-E,,2 !accent!A,,,2 | !accent!D,,2 z !accent!E,,-E,,2 !accent!A,,,2 | !accent!D,,2 z !accent!E,,-E,,2 !accent!A,,,2 | !accent!D,,2 z !accent!E,,-E,,2 !accent!A,,,2 :|
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | D,,6 z D,, | G,,6 z G,, |
+[K:Cm] !mf!C,,6) z (G,,, | C,,6) z (G,,, | C,,6) z (G,,, | C,,6) z (C,, |
+F,,6) z (C,, | F,,6) z (G,,, | C,,6) z (G,,, | C,,8) |
+!p!!crescendo(!!accent![G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]- | [G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]- | [G,,,G,,]3 !accent![G,,,G,,]-[G,,,G,,]3 !accent![G,,,G,,]-!crescendo)! | !diminuendo(![G,,,G,,]3 !accent![G,,,G,,]!diminuendo)! z3 !mf!!accent![D,,=A,,]- |
+[D,,=A,,]3 !accent![E,,B,,]-[E,,B,,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![F,,C,] z4 | z8 | z D, G,,6 |
+!mf![C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | [C,,G,,]6 z [C,,C,] |
+[F,,C,]6 z [C,,C,] | [F,,C,]6 z [G,,,G,,] | [C,,G,,]6 z [G,,,G,,] | "^trem."!crescendo(!C,,4 G,,4!crescendo)! |
+!f!!accent![D,,=A,,]3 !accent![E,,B,,]-[E,,B,,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![F,,C,]-[F,,C,]3 !accent![_G,,_D,]- | [_G,,_D,]3 !accent![F,,C,]-[F,,C,]3 !accent![=E,,=B,,]- | [=E,,=B,,]3 !accent![_E,,_B,,] z3 !ff!!accent![G,,D,F,A,]- |
+[G,,D,F,A,]3 !accent![C,,G,,E,]-[C,,G,,E,]3 !accent![E,,-B,,-F,-A,] | [E,,B,,F,]3 !accent![A,,C,G,] z4 | z8 | z !mf!D, G,,6 |
+z8 | z D, !fermata!G,,6 | !fermata![C,,G,,D,E,]8 |]

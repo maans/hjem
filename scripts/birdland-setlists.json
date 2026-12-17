@@ -240,7 +240,19 @@
       "guitar_charts": {
         "Stolen Moments": {
           "path": "pdf/stolen-moments-guitar.pdf",
-          "note": "Guitarøveark til Birdland med becifringer, form og rytmiske indsatser, udarbejdet efter [ext[klaverstemmen i Drev|https://drive.google.com/file/d/14U86_SEOTZzGiOMCO9lQTDUp_-JiF1O6/view]]."
+          "note": "Guitarøveark til Birdland med becifringer, form og rytmiske indsatser, udarbejdet efter [ext[klaverstemmen i Drev|https://drive.google.com/file/d/14U86_SEOTZzGiOMCO9lQTDUp_-JiF1O6/view]].",
+          "abc": {
+            "guitar": {
+              "title": "Stolen Moments · Guitar-ABC",
+              "caption": "Stolen Moments · Guitar",
+              "file": "stolen-moments-guitar.abc"
+            },
+            "piano": {
+              "title": "Stolen Moments · Klaver-ABC",
+              "caption": "Stolen Moments · Klaver",
+              "file": "stolen-moments-piano.abc"
+            }
+          }
         }
       },
       "sources": {
@@ -258,7 +270,7 @@
           "[[Fun Time]] · Guitarstemme.",
           "[[I Left My Heart in San Francisco]] · Guitarstemme og ABC.",
           "[[For Lena and Lenny]] · [ext[Åbn guitarstemmen som PDF|https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/for-lena-and-lenny.pdf]].",
-          "[[Stolen Moments]] · [ext[Åbn guitarøvearket som PDF|https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/stolen-moments-guitar.pdf]] med becifringer og rytmiske indsatser.",
+          "[[Stolen Moments]] · [[Guitar i ABC|Stolen Moments · Guitar-ABC]] · [[Klaver i ABC|Stolen Moments · Klaver-ABC]] · [ext[Guitarøveark som PDF|https://xn--mns-ula.dk/wiki/birdland/guitar/pdf/stolen-moments-guitar.pdf]]. I nodepulten vælger du klaver under «Partitur (ABC)». Guitarsolo fra 91, og den overstregede 1. volta (105–108) springes over.",
           "[[Santa Baby]] · Guitarstemme.",
           "[[Do Nothin' Till You Hear from Me]] · Guitarstemme.",
           "[[Don't Know Why]] · Guitarstemme.",

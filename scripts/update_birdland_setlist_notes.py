@@ -7,6 +7,39 @@ ROOT=Path(__file__).resolve().parents[1]
 STORE=re.compile(r'(<script\b[^>]*class=["\'][^"\']*\btiddlywiki-tiddler-store\b[^"\']*["\'][^>]*>)([\s\S]*?)(</script>)')
 
 
+def add_guitar_abc(index, setlist, item, piece, variants):
+    defaults = {
+        'type': 'text/vnd.tiddlywiki', 'music-template': 'off',
+        'repertoire-work-title': piece['title'], 'abc-rhythm-playback': 'written',
+        'abc-view': 'minimal', 'abc-meter': '4/4', 'abc-key': 'Cm', 'abc-tempo': '144',
+        'abc-accompaniment': json.dumps({
+            'enabled': False, 'style': 'swing', 'melodyInstrument': 'source',
+            'backingModes': {'bass': 'mute', 'chords': 'mute', 'drums': 'mute'},
+        }),
+    }
+    for role, field in [('guitar', 'repertoire-chord-stabs-source'), ('piano', 'repertoire-score-source')]:
+        variant = variants[role]
+        title = variant['title']
+        path = ROOT / 'wiki/birdland/guitar' / variant['file']
+        url = f"https://xn--mns-ula.dk/wiki/birdland/guitar/{variant['file']}"
+        old = index.get(title, {})
+        index[title] = {
+            **defaults, **old, 'title': title, 'caption': variant['caption'],
+            'abc-title': variant['caption'], 'repertoire-abc-label': variant['caption'],
+            'abc-source': path.read_text(),
+            'text': f'<$huwiki-abc tiddler="{title}" view="minimal"/>\n\n[ext[Hent ABC|{url}]]\n',
+        }
+        piece[field] = title
+
+    start = f'<$huwiki-repertoire-piece tiddler="{piece["title"]}"/>'
+    piece['text'] = piece['text'].replace(start, start[:-2] + ' role="chord-stabs"/>', 1)
+    overrides = json.loads(setlist.get('repertoire-overrides', '{}'))
+    preference = overrides.setdefault(item, {})
+    preference.setdefault('sourceRole', 'chord-stabs')
+    preference.setdefault('sheetFormat', 'abc')
+    setlist['repertoire-overrides'] = json.dumps(overrides, ensure_ascii=False)
+
+
 def publish_rehearsal(index, event, role):
     date = event['date']
     name = f"{date} · {event['event']}"
@@ -75,6 +108,8 @@ def publish_rehearsal(index, event, role):
                     piece['text'] = f"{piece['text'].rstrip()}\n\n{source}\n"
                 else:
                     piece['text'] = piece['text'].replace('</details>', f'{source}\n\n</details>', 1)
+            if chart.get('abc'):
+                add_guitar_abc(index, setlist, items[title], piece, chart['abc'])
 
     archive = index['Nodemapper']
     archive_link = f'* [[{name}|{page_title}]]'
