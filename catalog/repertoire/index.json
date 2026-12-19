@@ -1244,7 +1244,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:c6bcd444-f1aa8fd0-535",
+          "id": "arrangement:d753b6f4-4978bc9e-539",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -1255,7 +1255,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Brudmarch%20fr%C3%A5n%20J%C3%A4mtland",
           "originalURL": "",
           "collection": "Silba Ätno",
-          "abcPath": "abc/b1e439c05d7fc23a74d7856ed2106c482405f698cc7deb4a63ba6e8de9ae60fe.json"
+          "abcPath": "abc/92a4e12806cd8b791def23b82630871ddc85997e8c012308e443043bc1744bc1.json"
         }
       ]
     },
@@ -6988,7 +6988,7 @@
     {
       "name": "Silba Ätno",
       "path": "wiki/silba/index.html",
-      "sha256": "0a7ae510d733a1bc090ca5e14e2673ef71f23657d6be1096b4cbb536456f96c2"
+      "sha256": "56ba981a0e6e9a7cbc018cde1aed98d08db1dbef29e6f5078bcd91ac64cf7d89"
     },
     {
       "name": "Akustisk Elektrisk",
