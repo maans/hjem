@@ -3578,6 +3578,33 @@
       ]
     },
     {
+      "id": "iwokeup",
+      "title": "I Woke Up",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
+      "aliases": [
+        "I Woke Up"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:6debce1-734768b9-2984",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "E clef=treble-8",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "I Woke Up",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/4c43c9e0ebd87cf616f84c023713f443fcd9622199c0622d69a8e37caf461d57.json"
+        }
+      ]
+    },
+    {
       "id": "iwontdance",
       "title": "I Won't Dance",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#I%20Won't%20Dance",
@@ -7020,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "3510ecdadd945e15fbc309a8332441265e43c264735ebf6b97eb64b62d947d28"
+      "sha256": "915596da84b84305945edfe60dd31868378a339d00733a171d38db1b56abea4b"
     }
   ]
 }
