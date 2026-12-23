@@ -2522,6 +2522,33 @@
       ]
     },
     {
+      "id": "egblues",
+      "title": "EG Blues",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
+      "aliases": [
+        "EG Blues"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:7a5dd51-95691817-2378",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "E",
+          "meter": "4/4",
+          "composer": "Eyþór Gunnarsson (Mezzoforte)",
+          "sourceTitle": "EG Blues",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/6f3520852719af31d0a8f6858846f33571edf2c7106e58a5f9c6a0f0204e6aa7.json"
+        }
+      ]
+    },
+    {
       "id": "englishmaninnewyork",
       "title": "Englishman in New York",
       "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Englishman%20in%20New%20York",
@@ -6993,7 +7020,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "03ded87669ae5f9b90d47b932e8cc6e53414456bbfa854094ef1be993d01555b"
+      "sha256": "2f10867843f67b9a4d5536804c5496d0865435b38ae1c23dd81a015957dd82d9"
     }
   ]
 }
