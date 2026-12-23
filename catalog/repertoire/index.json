@@ -2533,7 +2533,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:ddab6e78-1773d506-2169",
+          "id": "arrangement:bf0b98ee-ecb63914-2774",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2544,7 +2544,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/485311920e19cd2190bfa00fa7bf82075dc94e8bd5c69056a0ad75bf1ccc58ab.json"
+          "abcPath": "abc/81fb731001ea3bb7d5c85ac325a5aca997a3a1f77570e774627f8b3f597cea4a.json"
         }
       ]
     },
@@ -3589,18 +3589,18 @@
       ],
       "variants": [
         {
-          "id": "arrangement:6debce1-734768b9-2984",
+          "id": "arrangement:587faaa7-ddc44df3-3886",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
-          "key": "E clef=treble-8",
+          "key": "E",
           "meter": "4/4",
           "composer": "B. B. King · repertoire",
           "sourceTitle": "I Woke Up",
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/ebbb7ba51996da839703dab90ae06df114fbdc2f8f8ef815176dd8fb8c7a7ccf.json"
+          "abcPath": "abc/46b426403e9dd7b094d5ff59222865d5fe2a174bc4f94d7387f9737ea3d119d6.json"
         }
       ]
     },
@@ -7047,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "9cc318d32f87e08b3c04132ff59909da3ef310efcb9d0b54bb9c52e559e21312"
+      "sha256": "aaec3055c25e129e5206ef06f27163d62091aa00224422f29f02b63b01f89ec1"
     }
   ]
 }
