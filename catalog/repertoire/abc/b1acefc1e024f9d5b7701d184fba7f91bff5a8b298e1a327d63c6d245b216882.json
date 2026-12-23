@@ -1,0 +1,16 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:Woke Up This Morning\nT:Sopransax i B♭ · F♯-dur\nC:B. B. King · repertoire\nM:4/4\nL:1/16\nQ:1/4=120\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F#\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n% Optakt · 6.83 s\n% 1. kor · tema · 8.53 s\n[V:mel] \"^Swing\" !mp!!glissando(!g !accent!!glissando)!=a3 g2 f2 c2 B2 =A2 | [P:1. kor · tema] \"F#7\"!accent!!mf!{=A}^A2 f4 z8 z2 | \"F#7\"z2 !accent!=a4 g2 f2 c2 B2 =A2 | \"F#7\"z16 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"B7\"=A6 z8 z2 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A2 f4 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"C#7\"=a2 g4 z8 z2 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A6 z8 z2 | \"C#7\"z2 =a4 g2 f2 c2 B2 =A2 ||\n[V:mel] [P:2. kor · tema] \"F#7\"!accent!!mp!{=A}^A2 f4 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A6 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"B7\"z16 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A2 f4 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"C#7\"=a2 g4 z8 z2 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A6 z8 z2 | \"C#7\"z2 !accent!=a4 g2 f2 c2 B2 =A2 ||\n[V:mel] [P:3. kor · solo] \"F#7\"!accent!!mf!{=A}^A2 f4 =e2 c2 z2 B2 =A2 | \"F#7\"{=A}^A2 f4 =e2 c2 z2 B2 =A2 | \"F#7\"{=A}^A2 f4 =e2 z4 B2 =A2 |\n[V:mel] \"F#7\"c2 f2 B2 f2 =c2 f2 ^c2 !glissando(!=d2 | \"B7\"!f!!glissando)!d2 !accent!\"^½ bend\"b \"^slip\"=c' =a4 a2 B2 =e2 !glissando(!=d2 | \"B7\"!glissando)!d2 !accent!\"^½ bend\"b \"^slip\"=c' =a4 a2 g2 =e2 =A2 |\n[V:mel] \"F#7\"{=A}^A2 f4 =e2 c2 z2 B2 =A2 | \"F#7\"c2 f4 z4 =c2 =e4 | \"C#7\"!accent!!mf!e2 c'2 z2 b2 z2 c2 f2 =d2 |\n[V:mel] \"B7\"!slide!d2 b2 z2 =a2 z2 B2 =e2 =A2 | \"F#7\"c2 f2 c2 f2 d2 f2 =d2 f2 | [M:6/4] \"F#7\"{=A}c2 z6 \"C#7\"z4 =a2 c g f2 c2 B2 A2 ||\n[V:mel] [M:4/4] [P:4. kor · tema] \"F#7\"!accent!!mf!{=A}^A2 f4 z8 z2 | \"F#7\"z2 !glissando(!g !glissando)!=a3 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A6 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"B7\"=A6 z8 z2 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A2 f4 z8 z2 | \"F#7\"z2 =a4 g2 f2 c2 B2 =A2 |\n[V:mel] \"C#7\"=a2 g4 z8 z2 | \"B7\"z2 =a4 g2 f2 c2 B2 =A2 | \"F#7\"{=A}^A6 z8 z2 | \"C#7\"z2 !accent!=a4 g2 f2 c2 B2 =A2 ||\n[V:mel] [P:Coda] \"^Frit\" \"F#\"!mp!{=A}f6 f6 z4 | \"F#7\"!mp!d2 =d2 c2 F2 f2 e2 =e2 F2 | [M:3/4] \"F#7\"g2 =g2 f4 =e4 | [M:4/4] \"F#\"!accent!!fermata!!p!c16 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+}

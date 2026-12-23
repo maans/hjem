@@ -2544,7 +2544,49 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/aeb59027de532123e48633739c4e127f3af9d1266daa45547999e6cf2f2a5884.json"
+          "abcPath": "abc/a02a9a28ed620a363ce40d876978ebae02a04e95fe5fd081ac4cb174c83233d4.json"
+        }
+      ]
+    },
+    {
+      "id": "egbluessopransaxibfdur",
+      "title": "EG Blues · Sopransax i B♭ · F♯-dur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+      "aliases": [
+        "EG Blues · Sopransax i B♭ · F♯-dur",
+        "EG Blues · Sopransax i B♭ · F-dur"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:cb5f8578-3ffe3d98-1489",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F#",
+          "meter": "4/4",
+          "composer": "Eyþór Gunnarsson (Mezzoforte)",
+          "sourceTitle": "EG Blues · Sopransax i B♭ · F♯-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/f48462f6b17d227b543e1f517e1beeb953413c2ac6a5ca441cb920360b9dc3e9.json"
+        },
+        {
+          "id": "arrangement:d79945b5-40d23b1-1469",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F",
+          "meter": "4/4",
+          "composer": "Eyþór Gunnarsson (Mezzoforte)",
+          "sourceTitle": "EG Blues · Sopransax i B♭ · F-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/10db65466a282580771bd75b9c379504ad1192e67820b1b27fa06b309ad7168d.json"
         }
       ]
     },
@@ -3574,33 +3616,6 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#I%20Left%20My%20Heart%20in%20San%20Francisco",
           "url": "https://xn--mns-ula.dk/wiki/birdland/pdf/i-left-my-heart-in-san-francisco.pdf",
           "collection": "Birdland"
-        }
-      ]
-    },
-    {
-      "id": "iwokeup",
-      "title": "I Woke Up",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
-      "aliases": [
-        "I Woke Up"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:59fcd814-d6dff5d2-3825",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "B. B. King · repertoire",
-          "sourceTitle": "I Woke Up",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/14f5a729068d4fd999092f73fea78af4bdefe152199fd210474432bd71b5f56d.json"
         }
       ]
     },
@@ -6964,6 +6979,75 @@
       ]
     },
     {
+      "id": "wokeupthismorning",
+      "title": "Woke Up This Morning",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
+      "aliases": [
+        "Woke Up This Morning"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:7e5de3f9-fe1c11e3-3836",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "E",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "Woke Up This Morning",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/6abbe28700384add9b47aff60c234dd55fcd272edcd13ed95167afe49388177a.json"
+        }
+      ]
+    },
+    {
+      "id": "wokeupthismorningsopransaxibfdur",
+      "title": "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+      "aliases": [
+        "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
+        "Woke Up This Morning · Sopransax i B♭ · F-dur"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:11e3de48-fcf673fc-2200",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F#",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/b1acefc1e024f9d5b7701d184fba7f91bff5a8b298e1a327d63c6d245b216882.json"
+        },
+        {
+          "id": "arrangement:38e9c8be-7268d508-2168",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "Woke Up This Morning · Sopransax i B♭ · F-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/2d3d1634a842a241ddfb2c3236e167374b80883ae4e3af189a909eb7d90a5271.json"
+        }
+      ]
+    },
+    {
       "id": "alidhemshojder",
       "title": "Ålidhems höjder",
       "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#%C3%85lidhems%20h%C3%B6jder",
@@ -7047,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "835579b6f1e5b68129b491321591d8c5842a588eaa69ba8f12ee4e3269d9bc51"
+      "sha256": "7ff1f529f320bc477501eb09f60fa4480a0a28bf7d8419633ff0be273bd7bdc5"
     }
   ]
 }

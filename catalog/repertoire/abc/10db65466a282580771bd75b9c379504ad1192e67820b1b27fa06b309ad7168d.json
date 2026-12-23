@@ -1,0 +1,16 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:EG Blues\nT:Sopransax i B♭ · F-dur\nC:Eyþór Gunnarsson (Mezzoforte)\nM:4/4\nL:1/16\nQ:1/4=83\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n% Optakt · 0.46 s\n% 1. kor · 1.32 s\n[V:mel] \"^Swing\" !mp!_A=Acd | [P:1. kor] \"F7\"!accent!f3 z4 z !glissando(!_a!glissando)!=a2 z4 z | \"F7\"z8 (b{=b}_b)_af _ecB_A | \"F7\"z f2 f3 z4 f2 _e!slide!f3 | \"F7\"z8 z2 \"^gliss.\"{^c}df d(c'2_a) |\n[V:mel] \"Bb7\"z6 !accent!d2 !accent!ff3 _af'3 | \"Bb7\"z8 f'2_e'(b {=b}_b)_aff | \"F7\"z8 z2 f2 _e!slide!f3 | \"F7\"z8 z2 d2 f2a2 |\n[V:mel] \"C13sus4\"Bba2 f2d2 c2d2 f2g2 | \"Bb13\"z d!glissando(!g!glissando)!_a (g{a}g)f2 d2c2 z4 | \"F7\"z8 z2 f2 _e!slide!f3 | \"F7\"z8 \"C9sus4\"f2 z2 _A=Acd ||\n[V:mel] [P:2. kor] \"F7\"!accent!!mf!f3 z4 z !glissando(!_a!glissando)!=a2 z4 z | \"F7\"z8 (b{=b}_b)_af _ecB_A | \"F7\"z f2 f3 z4 f2 _e!slide!f3 | \"F7\"z8 z2 \"^gliss.\"{^c}df d(c'2_a) |\n[V:mel] \"Bb7\"z6 d2 !accent!ff3 _af'3 | \"Bb7\"z8 !accent!f'2_e'(b {=b}_b)_aff | \"F7\"z8 z2 f2 _e!slide!f3 | \"F7\"z8 \"^Swingende 16.-dele\"abc'd' _e'{f'}e'd'c' |\n[V:mel] \"C7\"!mf!bd^fa gd=f_e =egc!accent!!glissando(!=B !glissando)!_Bd\"^gliss.\"{B}A z | \"C7\"_ABc_e g=efg b{_a}bgf e^c=cB | \"F7\"!mp!Af2!glissando(!f !glissando)!!glissando(!e!glissando)!_e z4 !accent!f2 e!slide!f3 | \"F7\"z8 !accent!!fermata!\"C9sus4\"f8 ||\n[V:mel] [P:Coda] \"^Frit · hold igen\" \"F7\"!mf!f4 d'c'_a2 fc !accent!f'3 \"Bb\"f'3 | \"F7/B\"!accent!!f!f'2 !accent!f'4 z3 f3 z4 | \"F7\"!mp!f'6 z2 !fermata!f'8 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+}
