@@ -1,0 +1,14 @@
+name: Sync shared Forge music plugins
+description: Update the installed music plugins using one revision of Forge
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+      with:
+        repository: maans/huwiki-forge
+        ref: main
+        path: .forge-source
+        persist-credentials: false
+    - name: Synchronize Forge packages
+      shell: bash
+      run: python scripts/sync_musician_plugins.py --forge .forge-source

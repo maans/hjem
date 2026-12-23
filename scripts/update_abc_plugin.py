@@ -64,7 +64,7 @@ def replace_plugin(html: str, plugin: dict, expected_title: str = TITLE) -> tupl
     """Return updated HTML and status; all non-ABC bytes remain identical."""
     if plugin.get("title") != expected_title or plugin.get("plugin-type") != "plugin":
         raise ValueError("The replacement is not the ABC plugin")
-    allow_prerelease = expected_title == "$:/plugins/huwiki/print-article"
+    allow_prerelease = expected_title in {"$:/plugins/huwiki/print-article", "$:/plugins/huwiki/music"}
     replacement_version = version(plugin.get("version"), allow_prerelease=allow_prerelease)
     # Validate the embedded plugin before writing any wiki files.
     payload = json.loads(plugin.get("text", ""))
