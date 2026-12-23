@@ -2533,7 +2533,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:8e6555e5-ba63a2d3-2559",
+          "id": "arrangement:be2ab9c-9fdd044-2568",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2544,7 +2544,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/75f3d36c507f367d20e2dce251ff02243d2f41509fcaa3c98878c554c3b5d9ad.json"
+          "abcPath": "abc/c3a53fa56c005f306efbfed646dcd0d88e943e4653c80f3058ea81d9a5d97a36.json"
         }
       ]
     },
@@ -7047,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "cf72739f3c47485084ac4b9683803ddd0a9e75e4cbb0dcefd153e840849a9b42"
+      "sha256": "20445f48f5f60cc2a83b885b864e1ebf888510194a434bbec20cf118dcb8c00d"
     }
   ]
 }
