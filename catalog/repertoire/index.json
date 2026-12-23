@@ -3600,7 +3600,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/4c43c9e0ebd87cf616f84c023713f443fcd9622199c0622d69a8e37caf461d57.json"
+          "abcPath": "abc/ebbb7ba51996da839703dab90ae06df114fbdc2f8f8ef815176dd8fb8c7a7ccf.json"
         }
       ]
     },
@@ -7047,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "915596da84b84305945edfe60dd31868378a339d00733a171d38db1b56abea4b"
+      "sha256": "ac824c39dc593b2b4c09dc2f7c3c8c35ab5b7e0cbb8e6453de24653ce797f7dd"
     }
   ]
 }
