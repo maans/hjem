@@ -2533,18 +2533,18 @@
       ],
       "variants": [
         {
-          "id": "arrangement:15444024-5355b328-2368",
+          "id": "arrangement:ddab6e78-1773d506-2169",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
-          "key": "E clef=treble-8",
+          "key": "E",
           "meter": "4/4",
           "composer": "Eyþór Gunnarsson (Mezzoforte)",
           "sourceTitle": "EG Blues",
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/de76e20b7bc9864f21bd931f92991e4d26372e145da903f7f011d6548c7b0eac.json"
+          "abcPath": "abc/485311920e19cd2190bfa00fa7bf82075dc94e8bd5c69056a0ad75bf1ccc58ab.json"
         }
       ]
     },
@@ -7047,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "ac824c39dc593b2b4c09dc2f7c3c8c35ab5b7e0cbb8e6453de24653ce797f7dd"
+      "sha256": "9cc318d32f87e08b3c04132ff59909da3ef310efcb9d0b54bb9c52e559e21312"
     }
   ]
 }
