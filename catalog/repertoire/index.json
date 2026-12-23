@@ -3589,7 +3589,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:587faaa7-ddc44df3-3886",
+          "id": "arrangement:cee5293d-7c83fa31-3886",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -3600,7 +3600,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#I%20Woke%20Up",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/46b426403e9dd7b094d5ff59222865d5fe2a174bc4f94d7387f9737ea3d119d6.json"
+          "abcPath": "abc/8b8826126ef48375f04f016f42b3d904d901fd667039641582950d84aa259c58.json"
         }
       ]
     },
@@ -7047,7 +7047,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "d035775cc68b30614f22c09db4f6ff1bb3f993f67c820a4f60c51de07f46140c"
+      "sha256": "3dac86ff5082f3c2a94ffd3a3d67854be0ed7998b1677fef7f85cda767ab651b"
     }
   ]
 }
