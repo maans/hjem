@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-const html = fs.readFileSync(process.argv[2] || 0, 'utf8');
+const checkTies = process.argv.includes('--check-ties');
+const html = fs.readFileSync(process.argv.slice(2).find(arg => arg !== '--check-ties') || 0, 'utf8');
 const records = new Map();
 for (const store of html.matchAll(/<script\b[^>]*class=["'][^"']*\btiddlywiki-tiddler-store\b[^"']*["'][^>]*>([\s\S]*?)<\/script>/g)) {
   for (const t of JSON.parse(store[1])) records.set(t.title, t);
@@ -74,7 +75,28 @@ function verify(guitar, standard) {
       track.forEach((n, j) => assert.deepEqual(signature(n, 0), signature(original[i][j], i && !standard ? -1 : 0)));
     });
     if (view && title === 'EG Blues') checkAttacks(staves, tracks, pins, standard ? 0 : -1);
+    if (checkTies && title === 'Woke Up This Morning') {
+      assert.ok(view);
+      checkThemeTies(tracks, pins, standard ? 0 : -1);
+    }
     console.log(title, key, 'over', pitch, staves.length, 'systems,', tracks.flat().length, 'notes,', pins.length, 'TAB events verified');
+  }
+}
+
+function checkThemeTies(tracks, pins, shift) {
+  // In each theme chorus the open third string rings across the change to IV.
+  for (const [time, attack, continuation] of [[4.75,21,42], [16.75,123,142], [40.75,349,370]]) {
+    for (const index of [attack, continuation]) {
+      assert.deepEqual(pins[index], [[[55 + shift, 3, 0]], []]);
+    }
+    for (const [part, pitch] of [[tracks[0], 67], [tracks[1], 55]]) {
+      const span = part.filter(n => n.start >= time && n.start < time + 0.5);
+      assert.equal(span.length, 1, 'No new melody attack on beat one');
+      assert.equal(span[0].start, time);
+      assert.equal(span[0].pitch, pitch + shift);
+      assert.equal(span[0].duration, 0.5);
+    }
+    assert.ok(tracks[2].some(n => n.start === time + 0.125 && n.pitch === 45 + shift));
   }
 }
 

@@ -388,7 +388,7 @@ def install_scores(html):
     if replacements:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
-    return inline_views(html)
+    return tie_woke(inline_views(html))
 
 
 def inline_views(html):
@@ -443,4 +443,67 @@ def inline_views(html):
     if edits:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
+    return html
+
+
+def tie_woke(html):
+    """Tie the open third string into bars 5, 17 and 41 in the reviewed edition."""
+    title = 'Woke Up This Morning'
+    records = {}
+    for store in SCRIPT.finditer(html):
+        if 'tiddlywiki-tiddler-store' not in store['attrs']:
+            continue
+        offset = store.start('body')
+        for t, start, end in array_items(store['body']):
+            if t.get('title', '').startswith(title):
+                records[t['title']] = t, start + offset, end + offset
+    if title not in records:
+        return html
+    guitar = records[title][0]
+    names = [title, guitar.get('abc-reader-sax-e'), guitar.get('abc-reader-sax-eb')]
+    if not all(name in records for name in names):
+        return html
+    parts = [records[name][0] for name in names]
+    # Protect any musician edits, including manual changes inside the score views.
+    fields = [part.get('abc-source') for part in parts]
+    fields += [guitar.get(k) for k in ('abc-tab-fingering', 'abc-score-views', 'guitar-tab')]
+    if sha256(encode(fields).encode()).hexdigest() != '6982bcdfdc950b7808dd0f6a9202f583eaa37b8c21a61c250582a14461139325':
+        return html
+
+    for part in parts:
+        lines = part['abc-source'].split('\n')
+        systems = [i for i, line in enumerate(lines) if line.startswith('[V:mel]')]
+        # The second chorus has a full bar of rest. Use the same continuation
+        # as the first chorus, leaving its subsequent phrase and bass intact.
+        continuation = lines[systems[1]].partition('|')[0]
+        lines[systems[4]] = continuation + '|' + lines[systems[4]].partition('|')[2]
+        for system in (0, 3, 10):
+            i = systems[system]
+            lines[i] = lines[i].removesuffix('2 |') + '2- |'
+        part['abc-source'] = '\n'.join(lines)
+
+    # TAB tracks written notes, including tied continuations. Reuse each attack.
+    pins = json.loads(guitar['abc-tab-fingering'])
+    pins[42], pins[369] = pins[21], pins[348]
+    pins.insert(142, pins[123])
+    guitar['abc-tab-fingering'] = encode(pins)
+    blocks = guitar['guitar-tab'].split('\n\n')
+    blocks[0] += '\n~ = overbundet fra forrige takt uden nyt anslag.'
+    for i, block in enumerate(blocks):
+        if block.startswith(('Takt 05 · A7', 'Takt 17 · A7', 'Takt 41 · A7')):
+            blocks[i] = block.replace('M | ', 'M |6').replace('G |-', 'G |~').replace('D |5', 'D |-')
+    guitar['guitar-tab'] = '\n\n'.join(blocks)
+
+    views = json.loads(guitar['abc-score-views'])
+    for view in views:
+        standard = view['id'] == 'score-e'
+        sax = parts[1 if standard else 2]
+        view['fields']['abc-source'] = combine(guitar['abc-source'], sax['abc-source'],
+                                               concert=True, standard=standard)
+        view['fields']['abc-tab-fingering'] = make_score(guitar, sax, standard)['abc-tab-fingering']
+    guitar['abc-score-views'] = encode(views)
+    for part, start, end in sorted((records[name] for name in names), key=lambda r: -r[1]):
+        html = html[:start] + encode(part) + html[end:]
+    check = Path(__file__).with_name('check_akustisk_scores.cjs')
+    subprocess.run(['node', str(check), '--check-ties'], input=html.encode('utf-8'), check=True)
     return html
