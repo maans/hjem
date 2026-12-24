@@ -1,0 +1,16 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:EG Blues\nT:Sopransax i B♭ · F♯-dur\nC:Eyþór Gunnarsson (Mezzoforte)\nM:4/4\nL:1/16\nQ:1/4=83\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F#\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n[V:mel] \"^Swing\" !mp!z8 z3 =A ^Acdc | [P:1. kor] \"F#7\"f4- f2dc =a^a z2 z4 | \"F#7\"z8 (3b=c'b =af =ecB=A | \"F#7\"Af z f- f12 | \"F#7\"z8 z2 d2 f2c'=a- |\n[V:mel] \"B7\"=a6 d2 f4 z4 | \"B7\"z8 f'2=e'2 =c'b=af- | \"F#7\"f8 z8 | \"F#7\"z8 z2 d2 f2a2 |\n[V:mel] \"C#9\"b2a2 f2dc- c2d2 f2g2 | \"B9\"=a2g2 f2d2 =A2G2 F2DF- | \"F#7\"F8 z8 | \"F#7\"z8 \"C#9sus4\"z3 =A ^Acdc ||\n[V:mel] [P:2. kor] !mf!\"F#7\"f4- f2dc =a^a z2 z4 | \"F#7\"z8 (3b=c'b =af =ecB=A | \"F#7\"Af z f- f12 | \"F#7\"z8 z2 d2 f2c'=a- |\n[V:mel] \"B7\"=a6 d2 f4 z4 | \"B7\"z8 f'2=e'2 =c'b=af- | \"F#7\"f8 z8 | \"F#7\"z8 abc'd' =e'f'd'c' |\n[V:mel] \"G#m7b5\"b2=ga ^g2f=e \"C#7\"^egc=c BdAG | \"Amaj7\"=ABc=e gf^ef \"G#m7b5\"b=agf \"C#7b9\"ecBA | \"F#7\"Af z f- f4 z8 | \"F#7\"z8 \"C#9sus4\"z8 ||\n[V:mel] [P:Coda] z16 | z16 | z16 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+}
