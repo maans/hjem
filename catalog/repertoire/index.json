@@ -2533,7 +2533,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:817aa9fe-5fd6b352-2090",
+          "id": "arrangement:d71feb7-ab328f75-2086",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2544,36 +2544,22 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/1f7b66f2291083af0f4fcf277a86d7601d9f9ad6c736dbfaf3676b0c5362b001.json"
+          "abcPath": "abc/e861bd8858099040d58b3d11b7844dff7540e56a8fd1d8fa44037d6a20f69886.json"
         }
       ]
     },
     {
       "id": "egbluessopransaxibfdur",
-      "title": "EG Blues · Sopransax i B♭ · F♯-dur",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+      "title": "EG Blues · Sopransax i B♭ · F-dur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
       "aliases": [
-        "EG Blues · Sopransax i B♭ · F♯-dur",
-        "EG Blues · Sopransax i B♭ · F-dur"
+        "EG Blues · Sopransax i B♭ · F-dur",
+        "EG Blues · Sopransax i B♭ · F♯-dur"
       ],
       "collections": [
         "Akustisk Elektrisk"
       ],
       "variants": [
-        {
-          "id": "arrangement:cd417bbd-5a1fcba7-952",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "F#",
-          "meter": "4/4",
-          "composer": "Eyþór Gunnarsson (Mezzoforte)",
-          "sourceTitle": "EG Blues · Sopransax i B♭ · F♯-dur",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/f36301859712fb91950972fe1aecb92261cd53d3145208ef1e7d4e6c5f3dad13.json"
-        },
         {
           "id": "arrangement:5aeb1ea9-cc537775-942",
           "format": "abc",
@@ -2587,6 +2573,20 @@
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
           "abcPath": "abc/9eb798b638375f7e74229bee56a7bf4f36fd710441d32e7f4773dab96369e3f5.json"
+        },
+        {
+          "id": "arrangement:cd417bbd-5a1fcba7-952",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F#",
+          "meter": "4/4",
+          "composer": "Eyþór Gunnarsson (Mezzoforte)",
+          "sourceTitle": "EG Blues · Sopransax i B♭ · F♯-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/f36301859712fb91950972fe1aecb92261cd53d3145208ef1e7d4e6c5f3dad13.json"
         }
       ]
     },
@@ -7007,30 +7007,16 @@
     },
     {
       "id": "wokeupthismorningsopransaxibfdur",
-      "title": "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+      "title": "Woke Up This Morning · Sopransax i B♭ · F-dur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
       "aliases": [
-        "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
-        "Woke Up This Morning · Sopransax i B♭ · F-dur"
+        "Woke Up This Morning · Sopransax i B♭ · F-dur",
+        "Woke Up This Morning · Sopransax i B♭ · F♯-dur"
       ],
       "collections": [
         "Akustisk Elektrisk"
       ],
       "variants": [
-        {
-          "id": "arrangement:de80dd68-3a29ea9c-2178",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "F#",
-          "meter": "4/4",
-          "composer": "B. B. King · repertoire",
-          "sourceTitle": "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/7d7f4b62ff2700971afd77283a7baa089ac0be175d376acb6eebdff6bec755ab.json"
-        },
         {
           "id": "arrangement:58f78fba-6e4e138c-2147",
           "format": "abc",
@@ -7044,6 +7030,20 @@
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
           "abcPath": "abc/bb1ad141a6086c06c6ba8ac5fcc4d15c8b528894979d16214e8c482b2119e953.json"
+        },
+        {
+          "id": "arrangement:de80dd68-3a29ea9c-2178",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F#",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "Woke Up This Morning · Sopransax i B♭ · F♯-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/7d7f4b62ff2700971afd77283a7baa089ac0be175d376acb6eebdff6bec755ab.json"
         }
       ]
     },
@@ -7131,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "c5ca20ad9383d299ccfe20391ece382b0814edcf7c7577ed1203bf3c5be972c4"
+      "sha256": "95becaea91eeb9611955117e46de3653b6ed7a33f9d57b6922a8957dea79e100"
     }
   ]
 }
