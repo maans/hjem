@@ -6990,7 +6990,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:3b9d19e6-c67a7724-3891",
+          "id": "arrangement:40b9cf20-1beff36a-3824",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7001,7 +7001,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/cb082289ecd6f04656065489a235c8321954f7201626be462c5bd23b25f5c445.json"
+          "abcPath": "abc/08c7e48129f945087fc0a3cfff5e00775b049ebafc311a3bedf52d58eb015a95.json"
         }
       ]
     },
@@ -7018,7 +7018,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:77a676a7-76a993eb-2220",
+          "id": "arrangement:de80dd68-3a29ea9c-2178",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7029,10 +7029,10 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/121401b879a1dd0e0c6e3b4c113c139625b7116c4469eed21e90d326881510e3.json"
+          "abcPath": "abc/7d7f4b62ff2700971afd77283a7baa089ac0be175d376acb6eebdff6bec755ab.json"
         },
         {
-          "id": "arrangement:2b715b59-8791cd1d-2188",
+          "id": "arrangement:58f78fba-6e4e138c-2147",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7043,7 +7043,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/9fd1a52ad9e30676e24c438154f09297a8a4b22c19a6bb92bc84565b0cf0e502.json"
+          "abcPath": "abc/bb1ad141a6086c06c6ba8ac5fcc4d15c8b528894979d16214e8c482b2119e953.json"
         }
       ]
     },
@@ -7131,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "4bd0f7faeb526de3279944c5312c9466f3d2a3f8501317f2da278529654550c0"
+      "sha256": "c5ca20ad9383d299ccfe20391ece382b0814edcf7c7577ed1203bf3c5be972c4"
     }
   ]
 }
