@@ -18,5 +18,7 @@
   "abc-reader-guitar-tab": "yes",
   "abc-print-bars-per-line": "source",
   "abc-reader-sax-e": "EG Blues · Sopransax i B♭ · F♯-dur",
-  "abc-reader-sax-eb": "EG Blues · Sopransax i B♭ · F-dur"
+  "abc-reader-sax-eb": "EG Blues · Sopransax i B♭ · F-dur",
+  "abc-reader-eb-capo": "1",
+  "abc-reader-ensemble": "EG Blues · Fællespartitur i E♭"
 }

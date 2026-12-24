@@ -2544,7 +2544,34 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/a02a9a28ed620a363ce40d876978ebae02a04e95fe5fd081ac4cb174c83233d4.json"
+          "abcPath": "abc/0f7e4a95cf21637ab2197af0c96eba587832e35eb03776191c127a51147b8291.json"
+        }
+      ]
+    },
+    {
+      "id": "egbluesfaellespartiturie",
+      "title": "EG Blues · Fællespartitur i E♭",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
+      "aliases": [
+        "EG Blues · Fællespartitur i E♭"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:203ec51-a56f2a9-3785",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "Eb",
+          "meter": "4/4",
+          "composer": "Eyþór Gunnarsson (Mezzoforte)",
+          "sourceTitle": "EG Blues · Fællespartitur i E♭",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/ad191f62bfcf2f318d56bd883a8770a90364c4831ad593c166f91c2f6888404f.json"
         }
       ]
     },
@@ -2586,7 +2613,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/10db65466a282580771bd75b9c379504ad1192e67820b1b27fa06b309ad7168d.json"
+          "abcPath": "abc/276eb3099537175650a68c1fe84e35ea36fa2651a695b3ed3a43f8bade833521.json"
         }
       ]
     },
@@ -7001,7 +7028,34 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/6abbe28700384add9b47aff60c234dd55fcd272edcd13ed95167afe49388177a.json"
+          "abcPath": "abc/e1a8c506ee61260220d4b0a89997e4a1ab81a3f21fe752a9a32224663943035a.json"
+        }
+      ]
+    },
+    {
+      "id": "wokeupthismorningfaellespartiturie",
+      "title": "Woke Up This Morning · Fællespartitur i E♭",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
+      "aliases": [
+        "Woke Up This Morning · Fællespartitur i E♭"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:66bb6257-5d7b4079-5842",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "Eb",
+          "meter": "4/4",
+          "composer": "B. B. King · repertoire",
+          "sourceTitle": "Woke Up This Morning · Fællespartitur i E♭",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/dd27cad28e1cd1dcfddac19a4f53ecb580b9526696c353969fd41f9bc39b6761.json"
         }
       ]
     },
@@ -7043,7 +7097,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/2d3d1634a842a241ddfb2c3236e167374b80883ae4e3af189a909eb7d90a5271.json"
+          "abcPath": "abc/8dbb73b7e0004056f40f193ba0e53f065294532a6c6052d4029a5b48c1c0a033.json"
         }
       ]
     },
@@ -7131,7 +7185,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "c5480e1ddc0614a674674db997cb9f8bff7a9801c3c9cb00cdce7d692b2ec66a"
+      "sha256": "5c458e262f68eb754239749e9be834732e8b1de485c76eed2e11e2f6ee8e3227"
     }
   ]
 }
