@@ -159,7 +159,7 @@ def synchronize(forge: Path, wiki_root: Path) -> None:
         if path == akustisk and statuses["abc"] == "absent":
             raise ValueError(f"{path}: ABC plugin missing")
         if path == akustisk:
-            # Validate theme rhythms, walking bass and ties with the ABC renderer shipped in this build.
+            # Validate theme rhythms, walking bass, turnarounds and ties with the ABC renderer shipped in this build.
             updated = install_scores(updated)
         if updated != original.decode("utf-8"):
             planned.append((path, updated.encode("utf-8")))

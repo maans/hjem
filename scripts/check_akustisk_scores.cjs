@@ -85,11 +85,22 @@ function verify(guitar, standard) {
 }
 
 function checkThemeTies(tracks, pins, shift) {
-  const walking = shuffle || pins.length === 458;
+  const matched = process.argv.includes('--turnaround') || pins.length === 451;
+  if (matched) {
+    for (const track of tracks) {
+      const phrase = t => Array.from(track.filter(n=>n.start>=t && n.start<t+2),
+        n=>[n.start-t,n.pitch,n.duration,n.style]);
+      assert.ok(phrase(34.875).length);
+      assert.deepEqual(phrase(34.875),phrase(46.875));
+    }
+    assert.deepEqual(pins.slice(309,316),pins.slice(408,415));
+    assert.deepEqual(pins.slice(320,329),pins.slice(425,434));
+  }
+  const walking = matched || shuffle || pins.length === 458;
   if (walking) {
     const bass = tracks[2], E = [40,44,47,49], A = [45,49,52,54];
     const bars = [E,E,E,[40,42,43,44],A,A,E,E,[47,51,54,56],A,E];
-    bars.forEach((pitches,i) => {
+    bars.slice(0,matched ? 10 : 11).forEach((pitches,i) => {
       const t = 24.875 + i;
       const events = bass.filter(n=>n.start>=t && n.start<t+1);
       assert.deepEqual(Array.from(events,n=>n.start-t),[0,.25,.5,.75]);
@@ -101,7 +112,7 @@ function checkThemeTies(tracks, pins, shift) {
     assert.equal(tracks[1].filter(n=>n.start===33.625 && n.pitch===56+shift).length,0);
   }
   // In each theme chorus the open third string rings across the change to IV.
-  for (const [time, attack, continuation] of [[4.75,21,42], [16.75,123,142], [40.75,walking?351:349,walking?372:370]]) {
+  for (const [time, attack, continuation] of [[4.75,21,42], [16.75,123,142], [40.75,matched?344:walking?351:349,matched?365:walking?372:370]]) {
     for (const index of [attack, continuation]) {
       assert.deepEqual(pins[index], [[[55 + shift, 3, 0]], []]);
     }

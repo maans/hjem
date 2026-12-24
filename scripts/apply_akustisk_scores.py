@@ -388,7 +388,7 @@ def install_scores(html):
     if replacements:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
-    return shuffle_woke(align_eg_theme(tie_woke(inline_views(html))))
+    return match_turnarounds(shuffle_woke(align_eg_theme(tie_woke(inline_views(html)))))
 
 
 def inline_views(html):
@@ -658,4 +658,54 @@ def shuffle_woke(html):
     html = html[:start] + encode(guitar) + html[end:]
     check = Path(__file__).with_name('check_akustisk_scores.cjs')
     subprocess.run(['node', str(check), '--check-ties', '--shuffle'], input=html.encode(), check=True)
+    return html
+
+
+def match_turnarounds(html):
+    """Reuse bars 11-12 of chorus four at the end of chorus three."""
+    title = 'Woke Up This Morning'
+    records = {}
+    for store in SCRIPT.finditer(html):
+        if 'tiddlywiki-tiddler-store' not in store['attrs']:
+            continue
+        offset = store.start('body')
+        for t, start, end in array_items(store['body']):
+            if t.get('title', '').startswith(title):
+                records[t['title']] = t, start + offset, end + offset
+    if title not in records:
+        return html
+    guitar = records[title][0]
+    names = [title, guitar.get('abc-reader-sax-eb'), guitar.get('abc-reader-sax-e')]
+    if not all(name in records for name in names):
+        return html
+    parts = [records[name][0] for name in names]
+    fields = [guitar.get(k) for k in ('abc-source','abc-tab-fingering','abc-score-views')]
+    fields += [p.get('abc-source') for p in parts[1:]]
+    if sha256(encode(fields).encode()).hexdigest() != '04e3674a63e449f16ff09fc2add9ee03bb0793f14a84088c9da6eed8d41ee192':
+        return html
+    for part in parts:
+        lines = part['abc-source'].split('\n')
+        for voice in ('[V:mel]', '[V:bass]'):
+            systems = [i for i,line in enumerate(lines) if line.startswith(voice)]
+            if not systems:
+                continue
+            target, source = systems[9], systems[12]
+            lines[target] = lines[target].split('|',1)[0] + '|' + lines[source].split('|',2)[2]
+        part['abc-source'] = '\n'.join(lines)
+    pins = json.loads(guitar['abc-tab-fingering'])
+    # TAB event order is per system, first upper voice, then lower voice.
+    pins[309:336] = pins[415:422] + pins[324:328] + pins[432:441]
+    guitar['abc-tab-fingering'] = encode(pins)
+    views = json.loads(guitar['abc-score-views'])
+    for view in views:
+        standard = view['id'] == 'score-e'
+        sax = parts[2 if standard else 1]
+        view['fields']['abc-source'] = combine(guitar['abc-source'], sax['abc-source'],
+                                               concert=True, standard=standard)
+        view['fields']['abc-tab-fingering'] = make_score(guitar, sax, standard)['abc-tab-fingering']
+    guitar['abc-score-views'] = encode(views)
+    for part, start, end in sorted((records[name] for name in names), key=lambda r: -r[1]):
+        html = html[:start] + encode(part) + html[end:]
+    check = Path(__file__).with_name('check_akustisk_scores.cjs')
+    subprocess.run(['node', str(check), '--check-ties', '--turnaround'], input=html.encode(), check=True)
     return html
