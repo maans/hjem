@@ -110,23 +110,52 @@ function checkAttacks(staves, tracks, pins, shift) {
     assert.deepEqual(notes.map(n => n.pitch), pitches.map(p => p + shift), 'Guitar at ' + time);
     if (duration) assert.ok(notes.every(n => n.duration === duration), 'Duration at ' + time);
   }
-  for (const time of [5, 17]) chord(time, [57, 67, 71, 76], 0.25);
-  chord(8.25, [47, 57, 61, 69]);
-  chord(9.25, [45, 57, 59, 67]);
+  if (sax[0].start === 0) return; // older edition, before the F chart was applied
+  assert.equal(sax.length, 129);
+  assert.ok(sax.every(n => n.start < 24 && n.style !== 'grace'));
+  for (const n of sax) {
+    if ([15/16,12+15/16].includes(n.start)) continue; // sax alone returns to the fifth
+    if ([14/16,12+14/16].includes(n.start)) continue; // guitar holds the sixth
+    const m = melody.find(m => m.start === n.start && m.pitch + 12 === n.pitch);
+    assert.ok(m, 'Missing guitar melody attack at ' + n.start);
+    // Guitar releases for two fills and a short hammer-on.
+    if (![3.1875, 15.1875, 9.875].includes(n.start)) assert.equal(m.duration, n.duration);
+  }
+  for (const start of [0,12]) {
+    const attacks = sax.filter(n => n.start >= start && n.start < start + 2);
+    assert.deepEqual(Array.from(attacks, n => (n.start-start)*16), [11,12,13,14,15,16,22,23,24,25]);
+    assert.deepEqual(Array.from(attacks,n => n.pitch-shift), [67,68,71,73,71,76,73,71,79,80]);
+    const lead = melody.filter(n => n.start >= start + 11/16 && n.start < start + 1);
+    assert.deepEqual(Array.from(lead, n => (n.start-start)*16), [11,12,13,14]);
+    assert.deepEqual(Array.from(lead, n => n.pitch-shift), [55,56,59,61]);
+    assert.equal(lead[3].duration, 2/16);
+    assert.equal(attacks[5].duration, 6/16);
+    const triplet = sax.filter(n => n.start>=start+2.5 && n.start<start+2.625);
+    assert.equal(triplet.length,3);
+    assert.ok(triplet.every(n => Math.abs(n.duration-1/24)<1e-6));
+    assert.equal(sax.find(n=>n.start===start+4.9375).duration,7/16);
+    assert.equal(sax.find(n=>n.start===start+6.9375).duration,9/16);
+  }
+  assert.equal(sax.find(n=>n.start===10.9375).duration,9/16);
+  assert.equal(sax.at(-1).start,23.1875);
+  assert.equal(sax.at(-1).duration,5/16);
+  for (const time of [5.75, 17.75]) chord(time, [57, 67, 71, 76], 0.25);
+  chord(9, [47, 57, 61, 69]);
+  chord(10, [45, 57, 59, 67]);
   const shortBass = staves.at(-2)[1].voices[1].filter(n => n.pitches).slice(0, 5);
   assert.equal(shortBass.length, 5);
   assert.ok(shortBass.every(n => n.duration === 0.125 && n.decoration?.includes('staccato')));
-  assert.equal(melody.find(n => n.start === 21.1875)?.pitch, 54 + shift);
-  assert.equal(melody.find(n => n.start === 22.4375)?.duration, 0.1875);
-  chord(24.25, [40, 64], 0.25);
-  for (const [part, octave] of [[melody, 0], [sax, 12]]) {
-    const triplet = part.filter(n => n.start >= 24.75 && n.start < 24.875);
-    assert.deepEqual(Array.from(triplet, n => n.pitch), [68, 64, 59].map(p => p + shift + octave));
+  assert.equal(melody.find(n => n.start === 21.9375)?.pitch, 54 + shift);
+  assert.equal(melody.find(n => n.start === 23.1875)?.duration, 0.3125);
+  chord(25, [40, 64], 0.25);
+  {
+    const triplet = melody.filter(n => n.start >= 25.5 && n.start < 25.625);
+    assert.deepEqual(Array.from(triplet, n => n.pitch), [68, 64, 59].map(p => p + shift));
     assert.ok(triplet.every(n => Math.abs(n.duration - 1 / 24) < 0.000001));
   }
-  chord(25.0625, [61, 69, 76]);
-  chord(25.375, [59, 68, 76]);
-  chord(26.75, [40, 56, 62, 70, 76], 0.5);
+  chord(25.8125, [61, 69, 76]);
+  chord(26.125, [59, 68, 76]);
+  chord(27.5, [40, 56, 62, 70, 76], 0.5);
   assert.ok(staves.at(-1)[1].voices[0].filter(n => n.pitches).at(-1).decoration.includes('fermata'));
   assert.deepEqual(pins.at(-1)[0], [[40 + shift, 6, 0]]);
 }
