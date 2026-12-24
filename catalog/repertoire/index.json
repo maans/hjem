@@ -6990,7 +6990,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:4fb28cdf-2d1f827d-3840",
+          "id": "arrangement:3b9d19e6-c67a7724-3891",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7001,7 +7001,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/c7dde937166e3a80fdc057a9afffca2a56a21b1d09209979383cc79413d13000.json"
+          "abcPath": "abc/cb082289ecd6f04656065489a235c8321954f7201626be462c5bd23b25f5c445.json"
         }
       ]
     },
@@ -7131,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "f8e50a4fdf3b46983a4565c1e821b5c7e3e6d3a5b4c3db65b3c7c7eb132e529b"
+      "sha256": "4bd0f7faeb526de3279944c5312c9466f3d2a3f8501317f2da278529654550c0"
     }
   ]
 }
