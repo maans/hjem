@@ -12,5 +12,6 @@
   "abc-bars-per-line": "source",
   "abc-reader-use-source": "yes",
   "abc-print-bars-per-line": "source",
-  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}",
+  "abc-reader-ensemble-e": "Woke Up This Morning · Fællespartitur i E"
 }
