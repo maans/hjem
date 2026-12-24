@@ -3,9 +3,9 @@ import re
 
 # Preserve inline fields, decorations, annotations and comments as whole tokens.
 TOKEN = re.compile(r'"[^"]*"|![^!]*!|\[[A-Z]:[^\]]*\]|%.*|\||([_^=]*)([a-gA-G][,\']*)')
-GUITAR_ROOTS = {'E': 'Eb', 'A': 'Ab', 'B': 'Bb', 'Bb': 'A'}
-SAX_ROOTS = {'F': 'Eb', 'Bb': 'Ab', 'C': 'Bb', 'B': 'A'}
-SAX_SHARP_ROOTS = {'F#': 'E', 'B': 'A', 'C#': 'B', 'C': 'Bb'}
+GUITAR_ROOTS = {'F#': 'F', 'G': 'Gb', 'E': 'Eb', 'A': 'Ab', 'B': 'Bb', 'Bb': 'A'}
+SAX_ROOTS = {'G': 'F', 'Ab': 'Gb', 'F': 'Eb', 'Bb': 'Ab', 'C': 'Bb', 'B': 'A'}
+SAX_SHARP_ROOTS = {'G#': 'F#', 'A': 'G', 'F#': 'E', 'B': 'A', 'C#': 'B', 'C': 'Bb'}
 ACCIDENTAL = {-1: '_', 0: '=', 1: '^'}
 GLOBAL_CUE = re.compile(r'\[P:[^\]]+\]|"\^(?:Swing|Frit)[^"]*"')
 GUITAR_CUE = re.compile(r'"\^(?:½ bend|slip)"')

@@ -23,7 +23,7 @@ function read(source) {
 for (const title of ['EG Blues', 'Woke Up This Morning']) {
   const guitar = records.get(title);
   verify(guitar, false);
-  if(guitar['abc-reader-ensemble-e']) verify(guitar, true);
+  if(guitar['abc-reader-ensemble-e']||guitar['abc-score-views']) verify(guitar, true);
 }
 
 function verify(guitar, standard) {
@@ -31,14 +31,23 @@ function verify(guitar, standard) {
   const pitch = standard ? 'E' : 'Eb';
   const link = standard ? 'abc-reader-ensemble-e' : 'abc-reader-ensemble';
   const soprano = records.get(guitar[standard ? 'abc-reader-sax-e' : 'abc-reader-sax-eb']);
-  const duet = records.get(guitar[link]);
-  assert.ok(duet && duet.title === soprano[link]);
-  if(standard){
-    const lower = records.get(guitar['abc-reader-ensemble']);
-    assert.equal(lower[link],duet.title);
-    assert.equal(duet['abc-reader-ensemble'],lower.title);
+  const view = JSON.parse(guitar['abc-score-views'] || '[]').find(v => v.id === (standard ? 'score-e' : 'score-eb'));
+  let duet;
+  if (view) {
+    assert.equal(view.parts.sax.id,'bb');
+    assert.ok(!guitar[link] && !soprano[link]);
+    assert.ok(!records.has(title+' · Fællespartitur i '+(standard?'E':'E♭')));
+    duet=view.fields;
+  } else {
+    duet = records.get(guitar[link]);
+    assert.ok(duet && duet.title === soprano[link]);
+    if(standard){
+      const lower = records.get(guitar['abc-reader-ensemble']);
+      assert.equal(lower[link],duet.title);
+      assert.equal(duet['abc-reader-ensemble'],lower.title);
+    }
+    assert.equal(duet['abc-reader-score-mode'], 'written');
   }
-  assert.equal(duet['abc-reader-score-mode'], 'written');
   const config = JSON.parse(duet['abc-tabs-config']);
   assert.equal(config.tuning, standard ? 'E2 A2 D3 G3 B3 E4' : 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4');
   assert.equal(config.capo, 0);
@@ -47,9 +56,9 @@ function verify(guitar, standard) {
   if(!standard) for (const event of pins) for (const group of event) for (const p of group) p[0]--;
   assert.deepEqual(JSON.parse(duet['abc-tab-fingering']), pins);
   const original = [...read(soprano['abc-source']).tracks, ...read(guitar['abc-source']).tracks];
-  const changes = new Map(JSON.parse(duet['abc-reader-concert-lines']));
-  const written = duet['abc-source'];
-  const concert = written.split('\n').map(l => changes.get(l) || l).join('\n');
+  const changes = new Map(JSON.parse(duet['abc-reader-concert-lines']||'[]'));
+  const concert = duet['abc-source'].split('\n').map(l => changes.get(l) || l).join('\n');
+  const written = view ? concert.replace(/^(V:sax .*)$/m, '$1 score=_B transpose=-2') : duet['abc-source'];
   for (const [source, key] of [[written, standard ? 'F#' : 'F'], [concert, pitch]]) {
     const {staves, tracks} = read(source);
     assert.ok(staves.length > 0);
@@ -64,6 +73,38 @@ function verify(guitar, standard) {
       assert.equal(track.length, original[i].length);
       track.forEach((n, j) => assert.deepEqual(signature(n, 0), signature(original[i][j], i && !standard ? -1 : 0)));
     });
+    if (view && title === 'EG Blues') checkAttacks(staves, tracks, pins, standard ? 0 : -1);
     console.log(title, key, 'over', pitch, staves.length, 'systems,', tracks.flat().length, 'notes,', pins.length, 'TAB events verified');
   }
+}
+
+// ABCJS times are fractions of a whole note, including the opening pickup.
+// Check the sounding pitches as well as equality between different editions.
+function checkAttacks(staves, tracks, pins, shift) {
+  const [sax, melody, bass] = tracks;
+  const guitar = [...melody, ...bass];
+  function chord(time, pitches, duration) {
+    const notes = guitar.filter(n => n.start === time).sort((a, b) => a.pitch - b.pitch);
+    assert.deepEqual(notes.map(n => n.pitch), pitches.map(p => p + shift), 'Guitar at ' + time);
+    if (duration) assert.ok(notes.every(n => n.duration === duration), 'Duration at ' + time);
+  }
+  for (const time of [5, 17]) chord(time, [57, 67, 71, 76], 0.25);
+  chord(8.25, [47, 57, 61, 69]);
+  chord(9.25, [45, 57, 59, 67]);
+  const shortBass = staves.at(-2)[1].voices[1].filter(n => n.pitches).slice(0, 5);
+  assert.equal(shortBass.length, 5);
+  assert.ok(shortBass.every(n => n.duration === 0.125 && n.decoration?.includes('staccato')));
+  assert.equal(melody.find(n => n.start === 21.1875)?.pitch, 54 + shift);
+  assert.equal(melody.find(n => n.start === 22.4375)?.duration, 0.1875);
+  chord(24.25, [40, 64], 0.25);
+  for (const [part, octave] of [[melody, 0], [sax, 12]]) {
+    const triplet = part.filter(n => n.start >= 24.75 && n.start < 24.875);
+    assert.deepEqual(Array.from(triplet, n => n.pitch), [68, 64, 59].map(p => p + shift + octave));
+    assert.ok(triplet.every(n => Math.abs(n.duration - 1 / 24) < 0.000001));
+  }
+  chord(25.0625, [61, 69, 76]);
+  chord(25.375, [59, 68, 76]);
+  chord(26.75, [40, 56, 62, 70, 76], 0.5);
+  assert.ok(staves.at(-1)[1].voices[0].filter(n => n.pitches).at(-1).decoration.includes('fermata'));
+  assert.deepEqual(pins.at(-1)[0], [[40 + shift, 6, 0]]);
 }

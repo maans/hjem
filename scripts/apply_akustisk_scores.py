@@ -75,7 +75,7 @@ def install_missing(html, standard=False):
         if title + suffix in items or title not in items:
             continue
         guitar, start, end = items[title]
-        if guitar.get(link) or guitar.get(part) not in items:
+        if 'abc-score-views' in guitar or guitar.get(link) or guitar.get(part) not in items:
             continue
         soprano, a, b = items[guitar[part]]
         score = make_score(guitar, soprano, standard=standard)
@@ -165,6 +165,163 @@ def revise_woke(guitar, soprano, higher):
     guitar['abc-tab-fingering'] = encode(pins)
 
 
+def align_eg(guitar, soprano, higher):
+    """The two rolled attacks are single beats, including the upper neighbor's grace note."""
+    def edit(item, old, new):
+        if item['abc-source'].count(old) != 1:
+            raise ValueError(f"Check the opening of the last phrase in {item['title']}")
+        item['abc-source'] = item['abc-source'].replace(old, new)
+
+    edit(guitar, '"B9"x [c-a][c-g]2', '"B9"[c-a]2[c-g]2')
+    edit(guitar, '"A9"x2 "^H"(f=g)', '"A9" "^H"{/f/8}=g4')
+    edit(guitar, '!accent![A,-] [A,-B-c]7 [A,-B]2 [A,]2 FECE',
+         '!accent![A,-AB]8 [A,]4 FECE')
+    # The separate sax parts follow the top line, not the inner strum.
+    for item, v, iv, natural in ((soprano, 'C', 'Bb', '_'), (higher, 'C#', 'B', '=')):
+        edit(item, f'"{v}9"Bba2', f'"{v}9"b2a2')
+        edit(item, f'"{iv}9"z d(g{natural}a)', f'"{iv}9"{{/g/8}}{natural}a4')
+
+    pins = json.loads(guitar['abc-tab-fingering'])
+    # Coda: three sixteenths in the space of two, starting on beat 3.
+    edit(guitar, "!mf!e4 c'b=g2 eB", "!mf!e4 c'b=g2 (3^geB")
+    edit(higher, "!mf!f4 d'c'=a2 fc", "!mf!f4 d'c'=a2 (3^afc")
+    edit(soprano, "!mf!f4 d'c'_a2 fc", "!mf!f4 d'c'_a2 (3=afc")
+    if pins[244] != [[[64, 1, 0]], []]:
+        raise ValueError('Check the start of beat three in the coda')
+    # Keep the first chord of the penultimate bar intact. The following
+    # three-note shape has an open B and G# at fret 13 of the G string.
+    edit(guitar, "[Acae']3", "[cae']3")
+    edit(guitar, "!accent![=Be']4", "!accent![=B^ge']4")
+    edit(guitar, 'E6 x8 x2 |]', 'E6 x2 E,8 |]')
+    if pins[247][0][0] != [57, 5, 12] or pins[249][0][0] != [59, 2, 0]:
+        raise ValueError('Check the last two coda shapes')
+    pins[247][0].pop(0)
+    pins[249][0].insert(1, [68, 3, 13])
+    pins.append([[[40, 6, 0]], []])  # final fermata only
+    pins.insert(244, [[[68, 1, 4]], []])
+    # Last system before the coda (pickup = measure 1). The last low F#
+    # belongs to the four-note melodic beam. One open G serves both roles.
+    edit(guitar, '"B7"!mf!ac=fg ^fce=d ^dfB!accent!!glissando(!_B !glissando)!Ac"^gliss."{A}G x',
+         '"F#m7b5"!mf!ac=fg ^fce=d "B7"^dfB!accent!_B Ac{A}GF')
+    edit(guitar, '"B7"=GAB=d f^def a{=g}afe d=cBA',
+         '"Gmaj7""_Bas"=GAB=d f^def "F#m7b5"a{=g}afe "B7b9"d=cBA')
+    edit(guitar, 'F x6 x B, x6 F | x8 F x3 B, x3 | E, x4 x C2 =D2 x6',
+         '.F2 x6 .B,2 x6 | x8 .F2 x2 .B,2 x2 | .E,2 x4 C2 =D2 x6')
+    # Retain the natural D of the subsequent slide after removing the
+    # chromatic pair that previously supplied its accidental.
+    edit(guitar, 'Ge2!glissando(!e !glissando)!!glissando(!d!glissando)!=d x4',
+         'Ge2e- e2 x4')
+    edit(guitar, '"^Slide · 3 toner et helt trin op"[FBd]!slide![Gce]3 | "E7"x8',
+         '"^Slide · 3 toner et helt trin op"[FB=d]!slide![Gce]3 | "E7"x8')
+    edit(higher, '"C#7"!mf!bd=ga ^gdf=e ^egc!accent!!glissando(!=c !glissando)!Bd"^gliss."{B}A z',
+         '"G#m7b5"!mf!bd=ga ^gdf=e "C#7"^egc!accent!=c Bd{B}AG')
+    edit(higher, '"C#7"=ABc=e g^efg b{=a}bgf e=dcB',
+         '"Amaj7"=ABc=e g^efg "G#m7b5"b{=a}bgf "C#7b9"e=dcB')
+    edit(soprano, '"C7"!mf!bd^fa gd=f_e =egc!accent!!glissando(!=B !glissando)!_Bd"^gliss."{B}A z',
+         '"Gm7b5"!mf!bd^fa gd=f_e "C7"=egc!accent!=B _Bd{B}AG')
+    edit(soprano, '"C7"_ABc_e g=efg b{_a}bgf e^c=cB',
+         '"Abmaj7"_ABc_e g=efg "Gm7b5"b{_a}bgf "C7b9"e^c=cB')
+    for item, sign in ((higher, '='), (soprano, '_')):
+        edit(item, 'Af2!glissando(!f !glissando)!!glissando(!e!glissando)!' + sign + 'e z4 !accent!f2 e!slide!',
+             'Af2f- f2 z4 !accent!f2 ' + sign + 'e!slide!')
+    # Tied E remains on the B string. Move the final F# from bass to
+    # melody before adjusting the earlier, independently indexed bars.
+    if pins[230] != [[[54, 4, 4]], []] or pins[221] != [[[64, 2, 5]], []]:
+        raise ValueError('Check the ending fingerings')
+    pins.insert(203, pins.pop(230))
+    pins[223:225] = [pins[222]]
+
+    # Last beat in measures 6 and 18, counting the opening pickup as 1.
+    # Both hands touch strings 5, 3, 2 and 1 at the 12th fret together.
+    guitar['abc-parts-new-line'] = 'no'  # "H" is a hammer-on, not section H.
+    for old, new in [
+        ("""!open!"^Flageoletter XII"=g!open![be']3""", """!open!"^Flageoletter XII"[=gbe']4"""),
+        ('[V:bass] !mf!A,3 A3 F2 x8 |', '[V:bass] !mf!A,3 A3 F2 x4 !open!A4 |')
+    ]:
+        if guitar['abc-source'].count(old) != 2:
+            raise ValueError('Review both harmonic attacks')
+        guitar['abc-source'] = guitar['abc-source'].replace(old, new)
+    for item, sign in ((soprano, '_'), (higher, '=')):
+        old = f"!accent!ff3 {sign}af'3"
+        if item['abc-source'].count(old) != 2:
+            raise ValueError('Review the upper melody at both harmonics')
+        item['abc-source'] = item['abc-source'].replace(old, "!accent!ff3 f'4")
+    for start, bass in ((154, 177), (44, 62)):
+        pins.insert(bass, [[[57, 5, 12]], []])
+        pins[start:start + 2] = [[pins[start][0] + pins[start + 1][0], []]]
+    # A2, A3, open B3 under G4. Release the inner voices before C# on string 2.
+    pins[98:102] = [[[[45, 5, 0], [57, 3, 2], [59, 2, 0]], []], [[[45, 5, 0]], []]]
+    pins[81:83] = [[pins[82][0], pins[81][0]]]
+    guitar['abc-tab-fingering'] = encode(pins)
+    # Keep the older text transcription in sync with the engraved TAB.
+    raw = guitar.get('guitar-tab', '')
+    if 'Takt 09 · B13sus4 · 0:23.95' in raw and 'Takt 11 ·' in raw:
+        lo = raw.index('Takt 09 · B13sus4 · 0:23.95')
+        hi = raw.index('Takt 11 ·', lo)
+        def block(title, rows):
+            return title + '\n' + ''.join(k + ' |' + ''.join(str(v).ljust(3, ' ' if i < 2 else '-')
+                for v in values) + '|\n' for i, (k, values) in enumerate(zip('MBeBGDAE', rows, strict=True))) + '\n'
+        guitar['guitar-tab'] = (raw[:lo] + block('Takt 09 · B9 · 0:23.95', [
+            [2]*8, [8,'','','',8,'','',''], [5,4,0,'','','',0,2], [2,'','',2,0,2,'',''],
+            [2]+['']*7, ['']*8, [2,'','','',2,'','',''], ['']*8]) +
+            block('Takt 10 · A9 · 0:26.98', [
+            ['f',4,1,'f',1,2,2,2,'','','',''], ['',12]+['']*6+[1]*4,
+            ['2h',3,'2h',3,'p2',0]+['']*6, ['',0,'','','','',2,0,'','','',''],
+            ['',2,'','','','','',0,'','','',''], ['']*8+[4,2,'',2],
+            ['',0]+['']*8+[4,''], ['']*12]) + raw[hi:])
+        for bar in ('05', '17'):
+            text = guitar['guitar-tab']
+            start = text.index('Takt ' + bar + ' · A7')
+            end = text.index('Takt ', start + 1)
+            label = text[start:].splitlines()[0]
+            guitar['guitar-tab'] = text[:start] + label + '\n' + '\n'.join((
+                'M |      2  1  3  4    |',
+                'B |3  3  2        4    |',
+                'e |---------0--0--<12>-|',
+                'B |------2--------<12>-|',
+                'G |---2-----0-----<12>-|',
+                'D |------4-------------|',
+                'A |0--------------<12>-|',
+                'E |--------------------|',
+            )) + '\n\n' + text[end:]
+        # This older form numbers the first complete bar as 1, excluding the pickup.
+        text = guitar['guitar-tab']
+        lo = text.index('Takt 21 · B7 · 0:59.23')
+        hi = text.index('Takt 26 · E7/Bb', lo)
+        def ending(label, melody, bass, strings):
+            rows = [melody.split(), bass.split()] + [row.split() for row in strings]
+            if len(rows) != 8 or any(len(row) != len(rows[0]) for row in rows):
+                raise ValueError('Check the ending TAB column count')
+            return block(label, [['' if value == '-' else value for value in row] for row in rows])
+        guitar['guitar-tab'] = (text[:lo] + ending('Takt 21 · F#m7b5 / B7 · 0:59.23',
+            '1 1 1 1 1 1 1 1 1 1 1 1 1 1 f 1 1', '2· - - - - - - - 2· - - - - - - - -', [
+                '5 - 1 4 2 - 0 - - 2 - - - - - - -',
+                '- 2 - - - 2 - 3 4 - 0 - - 2 - - -',
+                '- - - - - - - - - - - 3 2 - 2 1 -',
+                '4 - - - - - - - - - - - - - - - 4',
+                '- - - - - - - - 2 - - - - - - - -',
+                '- - - - - - - - - - - - - - - - -']) +
+            ending('Takt 22 · Gmaj7 / F#m7b5 / B7b9 · 1:02.15',
+            '1 1 1 1 1 1 1 1 1 f 1 1 1 1 1 1 1', '1 - - - - - - - 2· - - - - 2· - - -', [
+                '- - - - 2 - 0 2 5 3 5 2 0 - - - -',
+                '- - 0 3 - 4 - - - - - - - 4 1 0 -',
+                '0 2 - - - - - - - - - - - - - - 2',
+                '- - - - - - - - 4 - - - - - - - -',
+                '- - - - - - - - - - - - - 2 - - -',
+                '- - - - - - - - - - - - - - - - -']) +
+            ending('Takt 23 · E7 · 1:05.16', '1 2 1~ ~2 - - 2 1 3', '2· - - - 2 2 - - -', [
+                '- 0 - - - - 0 - -', '- - 5 ~ - - 2 3 /5', '1 - - - - - 1 4 /6',
+                '- - - - - 0 - 4 /6', '- - - - 4 - - - -', '0 - - - - - - - -']) +
+            text[text.index('Takt 24 · E7', lo):text.index('Coda · Takt 25', lo)] +
+            ending('Coda · Takt 25 · E7 · 1:11.79 · 3 × 1t = sekstendedelstriol',
+            '4 1 1 2 1t 1t 1t 3 3', '4 - - - - - - - -', [
+                '0 9 7 3 4 0 - 12 12', '- - - - - - 0 - 10', '- - - - - - - 13 -',
+                '- - - - - - - 12 11', '- - - - - - - - -', '0 - - - - - - - -']) +
+            text[hi:].replace('G |12-------9--|', 'G |12-13----9--|')
+                     .replace('B |6     |', 'B |6  8  |')
+                     .replace('E |12----|', 'E |12-0--|'))
+
+
 def edition(guitar, soprano, higher, duet):
     fields = [guitar['abc-source'], guitar['abc-tab-fingering'], soprano['abc-source'],
               higher['abc-source'], duet['abc-source'], duet['abc-tab-fingering'],
@@ -198,10 +355,26 @@ def install_scores(html):
         if not all(key in records for key in names):
             continue
         parts = [records[key][0] for key in names]
-        if edition(*parts) != original:
+        fingerprint = edition(*parts)
+        if name == 'EG Blues' and fingerprint == 'dfa5c3b8284108df40e0a0b929c3a5f63fa01d70cb00932c0f46e19f9c54c505':
+            revise = align_eg
+        elif fingerprint != original:
             continue
         guitar, soprano, higher, duet = parts
+        standard = records.get(name + STANDARD_SUFFIX, [None])[0]
+        expected = make_score(guitar, soprano)
+        if standard is not None:
+            expected['abc-reader-ensemble-e'] = name + STANDARD_SUFFIX
+        if duet != expected:
+            raise ValueError('Refusing to overwrite an edited flat edition')
+        if standard is not None and standard != make_score(guitar, higher, standard=True):
+            raise ValueError('Refusing to overwrite an edited standard edition')
         revise(guitar, soprano, higher)
+        if revise is revise_eg:
+            align_eg(guitar, soprano, higher)
+        if standard is not None:
+            standard.update(make_score(guitar, higher, standard=True))
+            parts.append(standard)
         updated = make_score(guitar, soprano)
         for key in ('abc-source', 'abc-tab-fingering', 'abc-reader-concert-lines'):
             duet[key] = updated[key]
@@ -213,6 +386,61 @@ def install_scores(html):
         html = html[:start] + content + html[end:]
     html = install_missing(html, standard=True)
     if replacements:
+        check = Path(__file__).with_name('check_akustisk_scores.cjs')
+        subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
+    return inline_views(html)
+
+
+def inline_views(html):
+    """Fold reviewed editions into the work. Never remove an independently edited score."""
+    edits = []
+    for store in SCRIPT.finditer(html):
+        if 'tiddlywiki-tiddler-store' not in store['attrs']:
+            continue
+        records = {t['title']: (t, a, b) for t, a, b in array_items(store['body'])
+                   if t.get('title', '').startswith(TITLES)}
+        offset = store.start('body')
+        for name in TITLES:
+            if name not in records or 'abc-score-views' in records[name][0]:
+                continue
+            if not all(name + suffix in records for suffix in (STANDARD_SUFFIX, SUFFIX)):
+                continue
+            guitar, start, end = records[name]
+            views = []
+            for standard, key, label, link, part in (
+                (True, 'e', 'E', 'abc-reader-ensemble-e', 'abc-reader-sax-e'),
+                (False, 'eb', 'E♭', 'abc-reader-ensemble', 'abc-reader-sax-eb')
+            ):
+                sax, a, b = records[guitar[part]]
+                title = name + (STANDARD_SUFFIX if standard else SUFFIX)
+                duet, lo, hi = records[title]
+                expected = make_score(guitar, sax, standard)
+                if not standard:
+                    expected['abc-reader-ensemble-e'] = name + STANDARD_SUFFIX
+                if duet != expected or guitar.get(link) != title or sax.get(link) != title:
+                    raise ValueError(f'Preserving changed edition: {title}. Review before migration.')
+                changes = dict(json.loads(duet['abc-reader-concert-lines']))
+                concert = '\n'.join(changes.get(line, line) for line in duet['abc-source'].split('\n'))
+                fields = {k: duet[k] for k in (
+                    'abc-key', 'abc-meter', 'abc-tabs-config', 'abc-tab-fingering',
+                    'abc-tab-voices', 'abc-accompaniment', 'abc-reader-guitar-tab', 'abc-tabs'
+                )}
+                fields['abc-reader-eb-capo'] = duet.get('abc-reader-eb-capo', '0')
+                fields['abc-source'] = concert
+                views.append(dict(id='score-' + key, label='Fællespartitur · ' + label + '-dur',
+                                  fields=fields, parts={'sax': {'id': 'bb'}}))
+                del guitar[link], sax[link]
+                edits.append((offset+a, offset+b, encode(sax)))
+                # Each generated duet was inserted immediately after the original.
+                comma = len(store['body'][:lo].rstrip())-1
+                if comma < 0 or store['body'][comma] != ',':
+                    raise ValueError('Check the tiddler separator before migration')
+                edits.append((offset+comma, offset+hi, ''))
+            guitar['abc-score-views'] = encode(views)
+            edits.append((offset+start, offset+end, encode(guitar)))
+    for start, end, value in sorted(edits, reverse=True):
+        html = html[:start] + value + html[end:]
+    if edits:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
     return html

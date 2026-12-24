@@ -13,7 +13,7 @@ from update_abc_plugin import atomic_write, replace_plugin, version
 
 PLUGINS = ("abc", "repertoire", "musescore-import", "print-article", "music")
 PREFIX = "$:/plugins/huwiki/"
-TAB_MODULES = ("tabs.js", "score-reader.js", "instrument-view.js", "chord-grips.js", "grip-workshop.js", "i18n.js", "sheet-layout.js", "live-sample-mixer.js", "large-score-synth.js", "audio-sequence.js", "reserve-mixer.js")
+TAB_MODULES = ("tabs.js", "score-reader.js", "instrument-view.js", "chord-grips.js", "grip-workshop.js", "i18n.js", "sheet-layout.js", "live-sample-mixer.js", "large-score-synth.js", "audio-sequence.js", "reserve-mixer.js", "minimal-player.js", "part-notation.js", "floating-mixer.js")
 TAB_PATCH = Path(__file__).with_name("akustisk-abc-tab.patch").resolve()
 AKUSTISK = Path("akustisk/index.html")
 
@@ -36,7 +36,7 @@ def load_releases(forge: Path) -> dict:
 
 
 def fix_akustisk_tab_layout(text: str) -> str:
-    """Adapt the two single-staff assumptions in the embedded ABCJS 6.7.2."""
+    """Adapt the single-staff assumptions in the embedded ABCJS 6.7.2."""
     # An empty instrument produces a null slot. The first-line loop handles
     # null already, but the following-line loop tries to read its params.
     # An explicit guitar below a monophonic horn needs ALL guitar voices,
@@ -46,6 +46,44 @@ def fix_akustisk_tab_layout(text: str) -> str:
          'r[i]&&r[i].params.firstStaffOnly&&(r[i].params.suppress=!0)'),
         ('(g.staffs,T)&&(S=T.voices.length),d.voices=[]',
          '(g.staffs,T)&&(S=T.voices.length),e.params.huwAllVoices&&(S=T.voices.length),d.voices=[]'),
+        # Match the per-staff capo to the existing ABCJS score= intervals.
+        ('var o={_B:2,_E:9,_b:-10,_e:-3}[s.token]',
+         'var o={_B:2,_E:9,_b:-10,_e:-3,_d:-1,d:-2,e:-4,f:-5,_g:-6,g:-7,_a:-8}[s.token]'),
+        # ABCJS has already moved past the guitar's full lower extent (bass
+        # stems and dynamics included). Do not reserve it again above TAB.
+        # Keep the normal three-step clearance and the original bar geometry.
+        ('x=g.staffs[y],k=f+3-x.bottom-b;x.isTabStaff',
+         'x=g.staffs[y],k=e.params.huwCompactTab?f+3:f+3-x.bottom-b;x.isTabStaff'),
+        # All parts on a staff share its chord and annotation lanes. Keep
+        # the highest lane count instead of letting the last (bass) voice
+        # erase space reserved for the melody's chords and playing marks.
+        ('e.staff.specialY.chordLines=function(e){var t,r,n,a=[0],i=[0];',
+         'e.staff.specialY.chordLines=function(e,h){var t,r,n,a=[0],i=[0];'),
+        ('{above:a.length,below:i.length}}(e.children),t=0;t<e.otherchildren.length',
+         '{above:Math.max(a.length,h?h.above:0),below:i.length}}(e.children,e.staff.specialY.chordLines),t=0;t<e.otherchildren.length'),
+        # Allow one staff space (two pitch steps) for beams and grace stems.
+        ('i(c,l,"lyricHeightAbove"),i(c,l,"chordHeightAbove"',
+         'i(c,l,"lyricHeightAbove"),c.specialY.chordHeightAbove&&(c.top+=2),i(c,l,"chordHeightAbove"'),
+        # Place staccato on the outside of a separate lower voice.
+        ('r>9&&d++;var m=n/2;"center"!==s.getSymbolAlign(p)',
+         'r>9&&d++;"staccato"===t[f]&&"down"===l&&1===e.voicenumber&&2===e.voicetotal&&'
+         '(d=a.bottom-1);var m=n/2;"center"!==s.getSymbolAlign(p)'),
+        # ABCJS normally assigns half the main note to every grace group. A single
+        # explicitly shortened acciaccatura {/f/8} may instead rearticulate the
+        # preceding pitch immediately before the beat. Leave all other graces alone.
+        ('function I(e,t){var r,n=D(O(e.time),t);',
+         'function I(e,t){var r,huwLead=0,n=D(O(e.time),t);'),
+        ('e.elem&&(e.elem.midiGraceNotePitches=function',
+         'e.elem&&r.length===1&&e.gracenotes[0].acciaccatura&&e.gracenotes[0].duration===1/64&&'
+         'e.pitches&&e.pitches.length===1&&(function(prev){'
+         'if(!prev||prev.cmd!=="note"||prev.instrument!==h||prev.pitch!==r[0].pitch||'
+         'prev.duration<=1/64||Math.abs(prev.start+prev.duration-O(e.time))>.000001)return;'
+         'huwLead=r[0].duration=1/64;prev.duration-=huwLead})(u[u.length-1]),'
+         'e.elem&&(e.elem.midiGraceNotePitches=function'),
+        ('}(r,O(e.time),2*n/3,h))),e.elem)',
+         '}(r,O(e.time)-huwLead,2*n/3,h))),e.elem)'),
+        ('e.gracenotes&&(T.duration=T.duration/2,T.start=T.start+T.duration)',
+         'e.gracenotes&&!huwLead&&(T.duration=T.duration/2,T.start=T.start+T.duration)'),
     ]
     for before, after in changes:
         if after in text:
