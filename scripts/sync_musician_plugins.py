@@ -13,7 +13,7 @@ from update_abc_plugin import atomic_write, replace_plugin, version
 
 PLUGINS = ("abc", "repertoire", "musescore-import", "print-article", "music")
 PREFIX = "$:/plugins/huwiki/"
-TAB_MODULES = ("tabs.js", "score-reader.js", "instrument-view.js", "chord-grips.js", "grip-workshop.js", "i18n.js", "sheet-layout.js")
+TAB_MODULES = ("tabs.js", "score-reader.js", "instrument-view.js", "chord-grips.js", "grip-workshop.js", "i18n.js", "sheet-layout.js", "live-sample-mixer.js", "large-score-synth.js", "audio-sequence.js", "reserve-mixer.js")
 TAB_PATCH = Path(__file__).with_name("akustisk-abc-tab.patch").resolve()
 AKUSTISK = Path("akustisk/index.html")
 

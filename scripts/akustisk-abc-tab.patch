@@ -462,3 +462,162 @@
    return breaks.some(function(b){return !b;})?{}:{lineBreaks:breaks,wrap:null};
   }catch(_error){return {};}
  }
+--- a/live-sample-mixer.js
++++ b/live-sample-mixer.js
+@@ -92,14 +92,18 @@
+   if(naturalEnd+fade<=position)return;
+   const at=Math.max(ctx.currentTime,api.startTimeSec+note.start);
+   const offset=Math.max(0,position-note.start);
+-  const rate=Slides.glideRate(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
+-  const sampleOffset=Slides.glideOffset(note.cents||0,note.glideCents||0,note.glideDuration||0,offset);
++  const rate=Slides.glideRate(note.cents||0,note.glideCents||0,note.glideDuration||0,offset,note.hammer);
++  const sampleOffset=Slides.glideOffset(note.cents||0,note.glideCents||0,note.glideDuration||0,offset,note.hammer);
+   if(sampleOffset>=buffer.duration)return;
+   const release=Math.max(at,api.startTimeSec+naturalEnd),finish=api.startTimeSec+naturalEnd+fade;
+   if(finish<=at)return;
+   const source=ctx.createBufferSource(),gain=ctx.createGain(),level=note.velocity/96*multiplier;
+   source.buffer=buffer;source.playbackRate.setValueAtTime(rate,at);
+-  if(note.glideDuration>offset&&note.glideCents)source.playbackRate.exponentialRampToValueAtTime(Math.pow(2,(note.cents||0)/1200),at+note.glideDuration-offset);
++  if(note.glideDuration>offset&&note.glideCents){
++   const target=Math.pow(2,(note.cents||0)/1200),time=at+note.glideDuration-offset;
++   if(note.hammer)source.playbackRate.setValueAtTime(target,time);
++   else source.playbackRate.exponentialRampToValueAtTime(target,time);
++  }
+   gain.gain.setValueAtTime(level*Math.min(1,Math.max(0,(finish-at)/fade)),at);
+   if(release>at)gain.gain.setValueAtTime(level,release);
+   gain.gain.linearRampToValueAtTime(0,finish);
+@@ -121,16 +125,23 @@
+  }
+  function start(){
+   if(api.isRunning)return;check(cancelled);
+-  const offset=api.pausedTimeSec||0,when=ctx.currentTime,cfg=getConfig();
++  const offset=api.pausedTimeSec||0,cfg=getConfig();
+   try{
+    master=ctx.createDynamicsCompressor();master.connect(ctx.destination);
+    room=Accompaniment.createRoom(ctx,master);
+    for(const part of parts){
+     const g=ctx.createGain();g.gain.value=Accompaniment.channelGain(part,cfg);g.connect(master);gains.set(part,g);
++   }
++   // Building the effects graph can take part of a short pickup. Start its clock afterwards.
++   setVolumes();
++   const when=ctx.currentTime;
++   for(const [part,g] of gains){
+     inputs.set(part,meta.sequence.huwabcExpression?Accompaniment.expressionInput(ctx,g,meta.sequence,part,meta.secondsPerWhole,when,offset,expressionNodes):g);
+    }
+-   setVolumes();api.isRunning=true;api.startTimeSec=when-offset;api.pausedTimeSec=undefined;next=0;
++   api.isRunning=true;api.startTimeSec=when-offset;api.pausedTimeSec=undefined;next=0;
+    timer=setInterval(tick,35);tick();
++   // Queue the opening attacks before painting the score can delay the timer.
++   scheduleAhead(2);
+   }catch(e){stop();throw e;}
+  }
+  function seek(value,units){
+--- a/large-score-synth.js
++++ b/large-score-synth.js
+@@ -129,12 +129,13 @@
+     synth.noteOn(route.channel, note.pitch, note.velocity, onset);
+     if(note.glideDuration>0&&note.glideCents&&!note.percussion){
+       const held=Math.max(0,offset-note.start),remain=Math.max(0,note.glideDuration-held);
+-      const bend=note.glideCents*remain/note.glideDuration;
++      const bend=note.glideCents*(note.hammer ? Number(remain>0) : remain/note.glideDuration);
+       const voice=[...(synth.notetab||[])].reverse().find(n=>n.ch===route.channel&&n.n===note.pitch&&Math.abs(n.t-onset)<.005);
+       if(voice)for(const oscillator of voice.o||[]){
+         if(!oscillator.detune)continue;
+         oscillator.detune.setValueAtTime(bend,onset);
+-        if(remain>0)oscillator.detune.linearRampToValueAtTime(0,onset+remain);
++        if(remain>0 && note.hammer)oscillator.detune.setValueAtTime(0,onset+remain);
++        else if(remain>0)oscillator.detune.linearRampToValueAtTime(0,onset+remain);
+       }
+     }
+     // Pair each release with its own attack before scheduling the next
+@@ -189,6 +190,8 @@
+       // On resume or seek, tick skips ended notes and restarts held ones.
+       timer = setInterval(tick, 35);
+       tick();
++      // Queue the pickup before the first score paint can delay the timer.
++      scheduleAhead(2);
+     } catch (error) {
+       stop();
+       throw error;
+--- a/audio-sequence.js
++++ b/audio-sequence.js
+@@ -33,6 +33,7 @@
+           part: track.huwabcVoice !== undefined ? 'voice:' + track.huwabcVoice : (track.huwabcPart || 'melodyVolume'), trackIndex,
+           startChar: event.startChar, endChar: event.endChar,
+           ...(event.huwabcGlideSource?{glideSource:event.huwabcGlideSource}:{}),
++          ...(event.huwabcHammer?{hammer:true}:{}),
+           ...(event.huwabcGlideTarget?{glideTarget:event.huwabcGlideTarget}:{})
+         });
+       });
+@@ -42,18 +43,23 @@
+ 
+ 
+   function markGlides(sequence, source) {
+-    if (typeof source !== 'string' || source.indexOf('!glissando(!') < 0) return sequence;
++    if (typeof source !== 'string' || (!source.includes('!glissando(!') && !source.includes('"^H"'))) return sequence;
+     let id = 0;
+     for (const track of sequence.tracks) {
+       const events = track.filter(e=>e.cmd==='note'&&e.volume>0&&e.duration>0&&Number.isFinite(e.startChar)).sort((a,b)=>a.start-b.start||a.pitch-b.pitch);
+       const text=e=>source.slice(e.startChar,e.endChar);
+       for(let i=0;i+1<events.length;i++){
+         const a=events[i], b=events[i+1];
+-        if(!text(a).includes('!glissando(!')||!text(b).includes('!glissando)!'))continue;
++        // An explicitly slurred guitar hammer-on has a discrete pitch change
++        // with no second pick. Keep ordinary slurs and H/P ornaments intact.
++        const hammer=/"\^H"\s*\(/.test(text(a)) && text(b).includes(')') &&
++          a.instrument>=24 && a.instrument<=31 && b.pitch>a.pitch;
++        if(!hammer && (!text(a).includes('!glissando(!')||!text(b).includes('!glissando)!')))continue;
+         if(a.instrument!==b.instrument||a.instrument===128||a.pitch===b.pitch||Math.abs(a.pitch-b.pitch)>12)continue;
+         if(Math.abs(a.start+a.duration-b.start)>.002||b.start-a.start<.007)continue;
+         if((i>0&&Math.abs(events[i-1].start-a.start)<.00001)||(i+2<events.length&&Math.abs(events[i+2].start-b.start)<.00001))continue;
+         if(a.huwabcGlideTarget||a.huwabcGlideSource||b.huwabcGlideTarget||b.huwabcGlideSource)continue;
++        if(hammer)b.huwabcHammer=true;
+         a.huwabcGlideSource=++id;b.huwabcGlideTarget=id;i++;
+       }
+     }
+@@ -76,17 +82,19 @@
+     }
+     return notes.filter(n=>!skip.has(n)).map(n=>joined.get(n)||n).sort((a,b)=>a.start-b.start||a.trackIndex-b.trackIndex||a.pitch-b.pitch);
+   }
+-  function glideRate(cents, delta, duration, elapsed) {
++  function glideRate(cents, delta, duration, elapsed, hammer) {
++    if(hammer)return Math.pow(2,(cents+(elapsed<duration?delta:0))/1200);
+     const base=Math.pow(2,cents/1200), fraction=duration>0?Math.max(0,Math.min(1,elapsed/duration)):1;
+     return base*Math.pow(2,delta*(1-fraction)/1200);
+   }
+   // Integral of the exponential playback-rate ramp: resume/seek from the
+   // correct point in the pitched sample rather than restarting the slide.
+-  function glideOffset(cents, delta, duration, elapsed) {
++  function glideOffset(cents, delta, duration, elapsed, hammer) {
+     elapsed=Math.max(0,elapsed);
+     const base=Math.pow(2,cents/1200);
+     if(!(duration>0)||!delta)return elapsed*base;
+     const a=Math.min(elapsed,duration), k=Math.log(2)*delta/1200, r=base*Math.exp(k);
++    if(hammer)return r*a+base*(elapsed-a);
+     return r*(-Math.expm1(-k*a/duration))/(k/duration)+base*(elapsed-a);
+   }
+ 
+--- a/reserve-mixer.js
++++ b/reserve-mixer.js
+@@ -331,7 +331,7 @@
+             soundFontUrl:options.wiki&&options.wiki.getTiddlerText?options.wiki.getTiddlerText('$:/config/huwiki/abc/soundfont',DEFAULT_FONT).trim():DEFAULT_FONT,
+             cancelled:function(){return current.cancelled()||current.sampleCancelled;},
+             onProgress:function(progress){if(!current.cancelled())status({progress:progress});}
+-          }),current.cancelled,timeout(options.liveSampleTimeoutMs,120000),function(){current.sampleCancelled=true;return new Error('Samplebiblioteket kunne ikke klargøres i tide.');});
++          }),current.cancelled,timeout(options.liveSampleTimeoutMs,current.mode==='auto'?15000:120000),function(){current.sampleCancelled=true;return new Error('Samplebiblioteket kunne ikke klargøres i tide.');});
+           rejectIfCancelled(current.cancelled);
+           inner=live;
+           inner.onEnded=current.params.options&&current.params.options.onEnded;
+@@ -341,8 +341,10 @@
+         }catch(e){
+           current.sampleCancelled=true;
+           if(e.name==='AbortError'||current.cancelled()||current.mode==='original')throw e;
+-          current.error=e;
+-          await selectFluid(current,'sample-error');
++          // A single missing instrument must not silence an entire live score.
++          // Preserve per-voice mixing, slides and hammer-ons in the local engine.
++          current.error=e;current.live=true;
++          await selectTiny(current,'sample-error');
+         }
+       }
+       if(!current.selectedFluid&&!current.selectedTiny){

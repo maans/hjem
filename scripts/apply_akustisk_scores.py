@@ -1,4 +1,5 @@
 """Install the Akustisk duet views once. Future plugin syncs keep manual edits."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -52,7 +53,7 @@ def make_score(guitar, soprano):
     return score
 
 
-def install_scores(html):
+def install_missing(html):
     stores = [s for s in SCRIPT.finditer(html) if 'tiddlywiki-tiddler-store' in s['attrs']]
     items = {}
     for store in stores:
@@ -76,6 +77,128 @@ def install_scores(html):
     for start, end, content in sorted(edits, reverse=True):
         html = html[:start] + content + html[end:]
     if edits:
+        check = Path(__file__).with_name('check_akustisk_scores.cjs')
+        subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
+    return html
+
+
+def revise_eg(guitar, soprano, higher):
+    """Retain the original attacks and frets. Let the V and IV ring under the melody."""
+    def edit(item, old, new):
+        if item['abc-source'].count(old) != 1:
+            raise ValueError(f"Unexpected EG Blues figure in {item['title']}")
+        item['abc-source'] = item['abc-source'].replace(old, new)
+
+    edit(guitar, '"B13sus4"A[ca]g2 e2c2', '"B9"x [c-a][c-g]2 [ce]2c2')
+    edit(guitar, '"A13"x [Bc]!glissando(!f!glissando)!=g', '"A9"x2 "^H"(f=g)')
+    edit(guitar, '!accent!!mf!B, x6 x B,2 x6 | !accent!A, x8 x3 FECE',
+         '!accent!!mf![B,A]8 B,8 | !accent![A,-] [A,-B-c]7 [A,-B]2 [A,]2 FECE')
+    for item, dominant, subdominant in [(soprano, 'C', 'Bb'), (higher, 'C#', 'B')]:
+        if not item:
+            continue
+        edit(item, f'"{dominant}13sus4"', f'"{dominant}9"')
+        edit(item, f'"{subdominant}13"', f'"{subdominant}9"')
+        mark = '_a' if item is soprano else '=a'
+        edit(item, '!glissando(!g!glissando)!' + mark, '(g' + mark + ')')
+
+    # The saved TAB is ordered by system, then by voice. Reuse the original
+    # fingerings for ties and for the chord tones moved into the lower voice.
+    pins = json.loads(guitar['abc-tab-fingering'])
+    def chord(*groups):
+        return [[p for group in groups for p in group], []]
+    a, ca, gs, e = (p[0] for p in pins[73:77])
+    bc = pins[82][0]
+    b_root, _, a_root = (p[0] for p in pins[98:101])
+    pins[73:101] = [
+        chord(ca), chord(ca[:1], gs), chord(ca[:1], e), *pins[77:82], *pins[83:98],
+        chord(b_root, a), pins[99], pins[100], chord(a_root, bc), chord(a_root, bc[:1]), chord(a_root)
+    ]
+    guitar['abc-tab-fingering'] = encode(pins)
+
+
+def revise_woke(guitar, soprano, higher):
+    """Count the pickup as bar 1, then fit that pickup over the bass before chorus 4."""
+    for item, third, rest, dominant in (
+        (guitar, 'G', 'x', 'B7'), (soprano, 'A', 'z', 'C7'), (higher, 'A', 'z', 'C#7')
+    ):
+        lines = item['abc-source'].split('\n')
+        index = next(i for i, line in enumerate(lines) if line.startswith('[V:mel]'))
+        measures = lines[index].split('|')
+        if not measures[3].endswith(rest + '16 '):
+            raise ValueError(f"Check bar four of {item['title']}")
+        measures[3] = measures[3].removesuffix(rest + '16 ') + third + '4 ' + rest + '12 '
+        pickup = measures[0].split('!mp!', 1)[1].strip()
+        # The last four eighths start on beat three, where the original V7 belongs.
+        lead, *last_four = pickup.rsplit(' ', 4)
+        lines[index] = '|'.join(measures)
+        for i, line in enumerate(lines):
+            if '[M:6/4]' in line:
+                before, last = line.split('[M:6/4]')
+                if line.startswith('[V:mel]'):
+                    tonic = last.split('"')[1]
+                    lines[i] = before + f'"{tonic}"{rest}2 {lead} "{dominant}"' + ' '.join(last_four) + ' ||'
+                elif line.startswith('[V:bass]'):
+                    # Keep all four attacks, lengths and TAB positions. The last
+                    # B on fret two needs a natural after Bb inside the bar.
+                    lines[i] = before + 'E2 A,2 _B,4 =B,4 x4 ||'
+            elif '[M:4/4]' in line and '[M:3/4]' not in line:
+                lines[i] = line.replace('[M:4/4] ', '')
+        item['abc-source'] = '\n'.join(lines)
+    pins = json.loads(guitar['abc-tab-fingering'])
+    # Same position as the third in the first full bar, without its grace note.
+    # Reuse the original seven pickup events. The four bass events stay intact.
+    pins[315:323] = pins[:7]
+    pins.insert(15, [pins[7][0], []])
+    guitar['abc-tab-fingering'] = encode(pins)
+
+
+def edition(guitar, soprano, higher, duet):
+    fields = [guitar['abc-source'], guitar['abc-tab-fingering'], soprano['abc-source'],
+              higher['abc-source'], duet['abc-source'], duet['abc-tab-fingering'],
+              duet['abc-reader-concert-lines']]
+    return sha256(encode(fields).encode('utf-8')).hexdigest()
+
+
+# Only migrate these exact editions. Never overwrite subsequently edited ABC or TAB.
+EDITIONS = {
+    'EG Blues': ('256be21be23541209a2eae3cd26646f1843ca5bfed9a6757aacdd764498c423f', revise_eg),
+    'Woke Up This Morning': ('5b57eb927ff44141627353f5b4b2305516a5e73068fe76d41a96c3a5cc108b6e', revise_woke),
+
+}
+
+
+def install_scores(html):
+    html = install_missing(html)
+    records = {}
+    for store in SCRIPT.finditer(html):
+        if 'tiddlywiki-tiddler-store' in store['attrs']:
+            offset = store.start('body')
+            for item, start, end in array_items(store['body']):
+                if item.get('title', '').startswith(TITLES):
+                    records[item['title']] = item, offset + start, offset + end
+    replacements = []
+    for name, (original, revise) in EDITIONS.items():
+        if name not in records or name + SUFFIX not in records:
+            continue
+        guitar = records[name][0]
+        names = [name, guitar.get('abc-reader-sax-eb'), guitar.get('abc-reader-sax-e'), name + SUFFIX]
+        if not all(key in records for key in names):
+            continue
+        parts = [records[key][0] for key in names]
+        if edition(*parts) != original:
+            continue
+        guitar, soprano, higher, duet = parts
+        revise(guitar, soprano, higher)
+        updated = make_score(guitar, soprano)
+        for key in ('abc-source', 'abc-tab-fingering', 'abc-reader-concert-lines'):
+            duet[key] = updated[key]
+        for item in parts:
+            _, start, end = records[item['title']]
+            replacements.append((start, end, encode(item)))
+        print(f"Corrected {name} with both sax parts and combined score")
+    for start, end, content in sorted(replacements, reverse=True):
+        html = html[:start] + content + html[end:]
+    if replacements:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
     return html
