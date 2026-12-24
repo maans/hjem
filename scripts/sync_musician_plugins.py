@@ -8,11 +8,12 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from apply_akustisk_scores import install_scores
 from update_abc_plugin import atomic_write, replace_plugin, version
 
 PLUGINS = ("abc", "repertoire", "musescore-import", "print-article", "music")
 PREFIX = "$:/plugins/huwiki/"
-TAB_MODULES = ("tabs.js", "score-reader.js")
+TAB_MODULES = ("tabs.js", "score-reader.js", "instrument-view.js", "chord-grips.js", "grip-workshop.js", "i18n.js", "sheet-layout.js")
 TAB_PATCH = Path(__file__).with_name("akustisk-abc-tab.patch").resolve()
 AKUSTISK = Path("akustisk/index.html")
 
@@ -34,8 +35,31 @@ def load_releases(forge: Path) -> dict:
     return releases
 
 
+def fix_akustisk_tab_layout(text: str) -> str:
+    """Adapt the two single-staff assumptions in the embedded ABCJS 6.7.2."""
+    # An empty instrument produces a null slot. The first-line loop handles
+    # null already, but the following-line loop tries to read its params.
+    # An explicit guitar below a monophonic horn needs ALL guitar voices,
+    # even when more than one staff is present.
+    changes = [
+        ('r[i].params.firstStaffOnly&&(r[i].params.suppress=!0)',
+         'r[i]&&r[i].params.firstStaffOnly&&(r[i].params.suppress=!0)'),
+        ('(g.staffs,T)&&(S=T.voices.length),d.voices=[]',
+         '(g.staffs,T)&&(S=T.voices.length),e.params.huwAllVoices&&(S=T.voices.length),d.voices=[]'),
+    ]
+    for before, after in changes:
+        if after in text:
+            continue
+        if text.count(before) != 1:
+            raise ValueError('Check the multi-staff TAB adapter against the new ABCJS version')
+        text = text.replace(before, after)
+    return text
+
+
 def overlay_akustisk_tab(abc: dict) -> dict:
     payload = json.loads(abc["text"])
+    renderer = payload["tiddlers"][PREFIX + "abc/vendor/abcjs.js"]
+    renderer["text"] = fix_akustisk_tab_layout(renderer["text"])
     with TemporaryDirectory() as work:
         root = Path(work)
         for name in TAB_MODULES:
@@ -96,7 +120,9 @@ def synchronize(forge: Path, wiki_root: Path) -> None:
             raise ValueError(f"{path}: Repertoire requires the matching ABC plugin")
         if path == akustisk and statuses["abc"] == "absent":
             raise ValueError(f"{path}: ABC plugin missing")
-        if "updated" in statuses.values():
+        if path == akustisk:
+            updated = install_scores(updated)
+        if updated != original.decode("utf-8"):
             planned.append((path, updated.encode("utf-8")))
 
     for path, data in planned:

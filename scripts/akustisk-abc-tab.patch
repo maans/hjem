@@ -1,13 +1,48 @@
 --- a/tabs.js
 +++ b/tabs.js
-@@ -45,13 +45,43 @@
+@@ -12,6 +12,7 @@
+ var InstrumentView=require('$:/plugins/huwiki/abc/instrument-view.js');
+ var presets={
+  guitar:{label:'Guitar · 6 strenge',tuning:'E2 A2 D3 G3 B3 E4'},
++ guitareb:{label:'Guitar · E♭ (½ tone ned)',tuning:'Eb2 Ab2 Db3 Gb3 Bb3 Eb4'},
+  dropd:{label:'Guitar · Drop D',tuning:'D2 A2 D3 G3 B3 E4'},
+  dadgad:{label:'Guitar · DADGAD',tuning:'D2 A2 D3 G3 A3 D4'},
+  openg:{label:'Guitar · Open G',tuning:'D2 G2 D3 G3 B3 D4'},
+@@ -31,27 +32,73 @@
+  parts.forEach(function(p){var m=/^([A-GH])([#b♯♭]?)([0-8])$/i.exec(p);if(!m)throw new Error('Skriv toner med oktav, fx E2 A2 D3 G3 B3 E4.');var n=(Number(m[3])+1)*12+{C:0,D:2,E:4,F:5,G:7,A:9,B:11,H:11}[m[1].toUpperCase()]+(/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0);notes.push(n);});
+  return notes;
+ }
+-function clean(c){c=c||{};var preset=presets[c.preset]?c.preset:'custom',tuning=c.tuning||presets.guitar.tuning,notes=parseTuning(tuning),capo=Number(c.capo||0);if(!Number.isInteger(capo)||capo<0||capo>12)throw new Error('Capo skal være et helt tal fra 0 til 12.');return {rhythm:c.rhythm===true,notation:['auto','guitar','bass','source'].includes(c.notation)?c.notation:'auto',preset:preset,tuning:tuning.trim().replace(/\s+/g,' '),capo:capo,notes:notes,notationExplicit:c.notationExplicit===true};}
++function clean(c){c=c||{};var preset=presets[c.preset]?c.preset:'custom',tuning=c.tuning||(presets[preset]||presets.guitar).tuning,notes=parseTuning(tuning),capo=Number(c.capo||0);if(!Number.isInteger(capo)||capo<0||capo>12)throw new Error('Capo skal være et helt tal fra 0 til 12.');return {rhythm:c.rhythm===true,notation:['auto','guitar','bass','source'].includes(c.notation)?c.notation:'auto',preset:preset,tuning:tuning.trim().replace(/\s+/g,' '),capo:capo,notes:notes,notationExplicit:c.notationExplicit===true};}
+ function read(fields){var c;try{c=JSON.parse(fields['abc-tabs-config']||'null');}catch(_){c=null;}// Migrate the v0.3.0–0.3.4 automatic 'source' fallback without overriding an explicit user choice.
+- if(c&&c.notation==='source'&&!c.notationExplicit)c.notation='auto';try{return clean(c||{preset:'guitar',tuning:presets.guitar.tuning,notation:'auto'});}catch(_){return clean({preset:'guitar',tuning:presets.guitar.tuning,notation:'auto'});}}
++ if(c&&c.notation==='source'&&!c.notationExplicit)c.notation='auto';
++ try{c=clean(c||{preset:'guitar',tuning:presets.guitar.tuning,notation:'auto'});}
++ catch(_){c=clean({preset:'guitar',tuning:presets.guitar.tuning,notation:'auto'});}
++ if(fields['abc-tab-voices'])c.voices=String(fields['abc-tab-voices']).trim().split(/\s+/);
++ if(fields['abc-tab-fingering']){
++  try{c.scoreFingering=JSON.parse(fields['abc-tab-fingering']);}catch(_){}
++ }
++ return c;
++}
+ function view(fields,instrumentView){
+  var c=read(fields),v=(instrumentView||InstrumentView).current(),enabled=fields['abc-tabs']==='yes';
+  if(v.tab!==null){enabled=v.tab!=='off';if(enabled){
+   var preset=v.tab.replace(/-low$/,'');
+-  c=clean(Object.assign({},c,{preset:preset,tuning:presets[preset].tuning,notation:'auto'}));
+-  c.lowerOctave=preset!==v.tab;
++  Object.assign(c,clean(Object.assign({},c,{preset:preset,tuning:presets[preset].tuning,notation:c.voices?'source':'auto'})));
++  c.lowerOctave=!c.voices&&preset!==v.tab;
+  }}
+  if(v.capo!==null)c.capo=v.capo;
++ // On the concert E originals the labelled E-flat + capo 1 option
++ // changes physical strings only. Leave the score and its pitches alone.
++ if(v.tab==='guitareb'&&fields['abc-reader-eb-capo']==='1'&&!v.capo)c.capo=1;
   // ABCJS receives written pitches. Shift the open strings by the same amount
   // so TAB is calculated from concert pitches and the capo is subtracted once.
   c.notes=c.notes.map(function(n){return n+v.semitones;});c.viewTranspose=v.semitones;
 - return {config:c,enabled:enabled};
-+ if(fields['abc-tab-fingering']&&c.preset==='guitar'&&!c.capo&&!v.semitones&&!c.lowerOctave&&c.notes.join(',')==='40,45,50,55,59,64'){
-+  try{c.scoreFingering=JSON.parse(fields['abc-tab-fingering']);}catch(_){}
-+ }
++ if(v.semitones||c.lowerOctave)delete c.scoreFingering;
 + return {config:c,enabled:enabled&&fields['abc-reader-hide-tab']!=='yes'};
  }
  function capoForString(c,index){return c.preset==='banjo5'&&index===0?0:c.capo;}
@@ -15,10 +50,17 @@
  function options(abc,source,enabled,c){
   if(!enabled)return {options:[],message:''};
   var tune=abc.parseOnly(source)[0],count=0,blocked=false;
++ // Match TAB to the guitar staff by voice ID, including filtered views
++ // where the sax has been hidden or the staff order has changed.
++ var units=c.voices&&require('$:/plugins/huwiki/abc/staff-groups.js').parse(source).units;
++ c.staffMask=units&&units.map(function(u){return u.voices.some(function(id){return c.voices.includes(id);});});
++ function selected(i){return !c.staffMask||c.staffMask[i];}
++ if(c.staffMask&&!c.staffMask.some(Boolean))return {options:[],message:''};
 + c.fixedBySource=new Map();
-+ if(Array.isArray(c.scoreFingering)&&tune){
++ if(Array.isArray(c.scoreFingering)&&tune&&['guitar','guitareb'].includes(c.preset)){
 +  var events=[];
-+  (tune.lines||[]).forEach(function(line){(line.staff||[]).forEach(function(staff){
++  (tune.lines||[]).forEach(function(line){(line.staff||[]).forEach(function(staff,i){
++   if(!selected(i))return;
 +   var clefShift=notation.shift(staff.clef);
 +   (staff.voices||[]).forEach(function(voice){voice.forEach(function(ev){
 +    if(ev.el_type==='clef'){clefShift=notation.shift(ev);return;}
@@ -33,7 +75,7 @@
 +     return Array.isArray(positions)&&positions.length===notes.length&&notes.every(function(p,j){
 +      var pos=positions[j],pitch=model.pitch(p.name||''),open=pos&&c.notes[c.notes.length-pos[1]];
 +      return pitch&&Number.isInteger(open)&&Number.isInteger(pos[2])&&pos[2]>=0&&pos[2]<=24&&
-+       open+pos[2]===pos[0]&&model.midi(pitch.d,0)+entry.shift>=pos[0]-1&&model.midi(pitch.d,0)+entry.shift<=pos[0]+1;
++       open+c.capo+pos[2]===pos[0]&&model.midi(pitch.d,0)+entry.shift>=pos[0]-1&&model.midi(pitch.d,0)+entry.shift<=pos[0]+1;
 +     });
 +    }
 +    if(!Array.isArray(pins)||!matches(note.pitches,pins[0])||!matches(grace,pins[1])){valid=false;return;}
@@ -45,7 +87,16 @@
   (tune&&tune.lines||[]).forEach(function(l){count=Math.max(count,(l.staff||[]).length);(l.staff||[]).forEach(function(s){if(s.clef&&(/perc/.test(s.clef.type)||s.clef.stafflines===0))blocked=true;});});
   if(blocked)return {options:[],message:'Tabs vises ikke på nodeark med trommenotation eller skjulte nodelinjer.'};
   var instrument={4:'mandolin',5:'fiveString',6:'guitar'}[c.notes.length];
-@@ -93,7 +123,7 @@
+@@ -60,7 +107,7 @@
+  var engineNotes=c.notes.slice().sort(function(a,b){return a-b;});
+  for(var k=1;k<engineNotes.length;k++)engineNotes[k]=Math.max(engineNotes[k],engineNotes[k-1]+1);
+  var label=(presets[c.preset]?presets[c.preset].label:'Egen stemning')+' · '+c.tuning+(c.capo?' · capo '+c.capo:'');
+- return {options:Array.from({length:count},function(){return {instrument:instrument,tuning:engineNotes.map(function(n){return model.sourceMidi(n,false).replace(/^=/,'');}),capo:c.capo,suppress:true,label:''};}),message:''};
++ return {options:Array.from({length:count},function(_,i){return selected(i)?{huwAllVoices:!!c.staffMask,instrument:instrument,tuning:engineNotes.map(function(n){return model.sourceMidi(n,false).replace(/^=/,'');}),capo:c.capo,suppress:true,label:''}:{instrument:''};}),message:''};
+ }
+ // The short fifth string sounds open at the fifth fret. A stopped note
+ // is labelled with its physical fret, independently of the long strings' capo.
+@@ -93,7 +140,7 @@
  function finish(tune,c){
   var uncertain=false,shortFifth=c.preset==='banjo5';
   var offsets=c.notes.map(function(_,i){return capoForString(c,i);});
@@ -54,7 +105,7 @@
    if(children.length!==ev.notes.length)return;
    var pitches=ev.notes.map(function(n){
     var p=model.pitch(n.pitch);
-@@ -105,6 +135,18 @@
+@@ -105,6 +152,18 @@
     return index>=0&&index<c.notes.length&&Number.isInteger(fret)&&fret>=0&&fret<=24&&pitches[i]===c.notes[index]+offsets[index]+fret;
    })&&new Set(ev.notes.map(function(n){return n.str;})).size===ev.notes.length;
    var positions=valid?ev.notes:fingering(pitches,c.notes,c.capo,offsets,shortFifth);
@@ -73,7 +124,15 @@
    if(!positions){
     uncertain=true;
     positions=ev.notes.map(function(n,i){return {str:Math.min(i,c.notes.length-1),num:'?'};});
-@@ -143,8 +185,9 @@
+@@ -125,6 +184,7 @@
+   // octave for an explicit accidental (including the workshop's = naturals).
+   // Key signatures can add accidentals to plain notes, so consult the score.
+   var sources=(line.staff||[]).filter(function(s){return !s.clef||s.clef.type!=='TAB';});
++  if(c.staffMask)sources=sources.filter(function(_,i){return c.staffMask[i];});
+   (line.staff||[]).filter(function(s){return s.clef&&s.clef.type==='TAB';}).forEach(function(staff,index){
+    var source=sources[index],shift=notation.shift(source&&source.clef),altered=new Map();
+    if(shift)(source.voices||[]).forEach(function(voice){
+@@ -143,8 +203,9 @@
       if(ev.notes&&ev.abselem){
        var digits=ev.abselem.children.filter(function(ch){return ch.type==='tabNumber';});
        var graces=digits.filter(function(ch){return ch.isGrace;});
@@ -87,29 +146,50 @@
      });
 --- a/score-reader.js
 +++ b/score-reader.js
-@@ -14,9 +14,17 @@
+@@ -13,12 +13,22 @@
+ exports.mount=function(widget,host,ABC,tiddler,source){
   var wiki=widget.wiki,title=tiddler.fields.title,d=host.ownerDocument,win=d.defaultView,fields=tiddler.fields,base=source,ui=Controls.create(host),closed=false,player=null,displayed='',displayIDs=[],fullIDs=[],units=[],groupState,total=1;
   var audible=null,shown=null,sections=[],viewState;
-  // Leave capo and TAB unset so Tabs.view reads the score's own settings on every refresh.
+- // Leave capo and TAB unset so Tabs.view reads the score's own settings on every refresh.
 - var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c'});
-+ var guitarTab=fields['abc-reader-guitar-tab']==='yes';
-+ var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c',capo:0,tab:guitarTab&&fields['abc-tabs']==='yes'?'guitar':'off',transpose:0});
++ var guitarTab=fields['abc-reader-guitar-tab']==='yes',Tabs=require('$:/plugins/huwiki/abc/tabs.js');
++ var defaultMode=fields['abc-reader-score-mode']==='written'?'written':'concert';
++ var startTab=guitarTab&&fields['abc-tabs']==='yes'?Tabs.read(fields).preset:'off';
++ var instrumentView=require('$:/plugins/huwiki/abc/instrument-view.js').create({id:'c',tab:startTab,transpose:0});
 + var tabUI=null;
 + if(guitarTab){
-+  tabUI=instrumentView.mount(ui.controls,{wiki:wiki});
++  tabUI=instrumentView.mount(ui.controls,{wiki:wiki,ebCapo:fields['abc-reader-eb-capo']==='1',fixedRegister:!!fields['abc-tab-voices']});
 +  tabUI.element.querySelectorAll('select:not(.huwabc-tab-select),.huwabc-instrument-hint,.huwabc-instrument-legend')
 +   .forEach(function(node){node.style.display='none';});
 + }
   var describeInstrument=instrumentView.printDescription;
   instrumentView.printDescription=function(wiki,concert,written){
+-  if(fields['abc-tabs']!=='yes')return describeInstrument(wiki,concert,written);
+-  var config=require('$:/plugins/huwiki/abc/tabs.js').read(fields);
 +  if(shown&&shown.fields['abc-reader-hide-tab']==='yes')return notationLabel();
-   if(fields['abc-tabs']!=='yes')return describeInstrument(wiki,concert,written);
-   var config=require('$:/plugins/huwiki/abc/tabs.js').read(fields);
++  if(!guitarTab)return describeInstrument(wiki,concert,written);
++  var active=Tabs.view(shown?shown.fields:fields,instrumentView),config=active.config;
++  if(!active.enabled)return notationLabel();
    return [notationLabel(),config.capo?'Capo '+config.capo:'','TAB',config.tuning].filter(Boolean).join(' · ');
-@@ -31,6 +39,15 @@
+  };
+  var partNotation=fields['abc-grip-capo']?{}:PartNotation.read(wiki,title);
+@@ -27,10 +37,27 @@
+  var previous=widget._scoreReaderState&&widget._scoreReaderState.title===title?widget._scoreReaderState:{};
+  var saved=PrintSelection.read(wiki,title);
+  var chosen=new Set(saved?saved.chosen||[]:previous.chosen||[]),selection=saved?saved.selection||'all':previous.selection||'all';
+- var useSource=fields['abc-reader-use-source']==='yes'&&fields['abc-bars-per-line']==='source';var lines=previous.lines||(useSource?'source':4),bars=previous.bars||'auto',mode=saved?saved.scoreMode||'concert':previous.mode||'concert',view=previous.view||(win.innerWidth>=1000?'2':'1'),zoom=previous.zoom||'width',checks=[];
++ var useSource=fields['abc-reader-use-source']==='yes'&&fields['abc-bars-per-line']==='source';var lines=previous.lines||(useSource?'source':4),bars=previous.bars||'auto',mode=saved?saved.scoreMode||defaultMode:previous.mode||defaultMode,view=previous.view||(win.innerWidth>=1000?'2':'1'),zoom=previous.zoom||'width',checks=[];
   viewState=Visibility.create(saved?saved.modes:previous.viewModes);
   function el(tag,text,parent){var n=d.createElement(tag);if(text)n.textContent=text;if(parent)parent.appendChild(n);return n;}
   var playSlot=el('div','',ui.controls),desk=ui.button('Nodepult',ui.controls,function(){setDesk(!deskState);});
++ function scoreLink(field,label){
++  var target=fields[field];
++  if(target&&wiki.tiddlerExists(target))ui.button(label,ui.controls,function(){
++   widget.dispatchEvent({type:'tm-navigate',navigateTo:target,navigateFromNode:widget,navigateFromTitle:title});
++  });
++ }
++ scoreLink('abc-reader-ensemble','Fællespartitur · E♭');
++ scoreLink('abc-reader-guitar-e','Guitar · E');
 + var saxParts=[['abc-reader-sax-e','F♯-dur · guitar i E'],['abc-reader-sax-eb','F-dur · guitar i E♭']]
 +  .filter(function(item){return fields[item[0]]&&wiki.tiddlerExists(fields[item[0]]);});
 + if(saxParts.length){
@@ -122,7 +202,16 @@
   var noteButton=ui.button('♯',ui.controls,function(){
    if(noteButton.hidden)return;
    var wasOnly=ui.options.classList.contains('huwabc-single-notation-only')&&!!ui.options.open;
-@@ -129,13 +146,37 @@
+@@ -98,7 +125,7 @@
+   if(!audible||!shown)return;
+   var state={modes:viewState.modes,voiceIds:shown.ids,baseVoiceIds:audible.ids,scoreMode:mode,
+    selection:selection,chosen:Array.from(chosen),rhythm:rhythm.value};
+-  PrintSelection.save(wiki,title,mode==='concert'&&selection==='all'&&!Object.keys(state.modes).length?null:state);
++  PrintSelection.save(wiki,title,mode===defaultMode&&selection==='all'&&!Object.keys(state.modes).length?null:state);
+  }
+  function drawChoice(){if(draw())saveSelection();}
+  function describe(){
+@@ -129,13 +156,47 @@
   function viewFields(selectedIDs,count){var f=Object.assign({},fields),n=bars==='auto'?(count>9?4:count>1?12:16):Number(bars);f['abc-bars-per-line']=String(lines);f['abc-lines-per-page']=String(view==='flow'?1:lines==='source'&&bars==='auto'?(Number(fields['abc-lines-per-page'])||0):bars==='auto'?0:Math.max(1,Math.ceil(n/(lines==='source'?4:lines))));var config=JSON.parse(fields['abc-accompaniment']||'{}');f['abc-accompaniment']=JSON.stringify(G.remap(config,fullIDs,selectedIDs));
    if(config.style==='score-swing')f.scoreSwingSource=base;
    return f;}
@@ -150,7 +239,16 @@
 +  var ids=parts.flatMap(function(u){return u.voices;}),projected='',bb='';
    if(ids.length){
 -   projected=Parts.notation(ABC,units[0].id==='__single'?base:Parts.select(base,ids),mode,notation&&PartNotation.voiceMap(units,notation));
-+   var source=units[0].id==='__single'?base:Parts.select(base,ids);
++   var raw=base;
++   // Use the verified concert spelling only on exact matching voice lines.
++   // Never replay a stale copy of an edited score.
++   if(mode==='concert'&&fields['abc-reader-concert-lines']){
++    var linesByText=new Map(JSON.parse(fields['abc-reader-concert-lines']));
++    var linesIn=base.split('\n'),matched=new Set(linesIn);
++    if(Array.from(linesByText.keys()).every(function(s){return matched.has(s);}))
++     raw=linesIn.map(function(s){return linesByText.get(s)||s;}).join('\n');
++   }
++   var source=units[0].id==='__single'?raw:Parts.select(raw,ids);
 +   var views=notation&&PartNotation.voiceMap(units,notation);
 +   bb=bbGuitarNotation(source,ids,views);
 +   projected=bb||Parts.notation(ABC,source,mode,views);
@@ -158,12 +256,13 @@
    }
 -  return {parts:parts,ids:ids,source:projected,fields:viewFields(ids,parts.length)};
 +  var f=viewFields(ids,parts.length);
-+  if(bb)f['abc-reader-hide-tab']='yes';
++  var tabVoices=fields['abc-tab-voices']&&fields['abc-tab-voices'].split(/\s+/);
++  if(bb||tabVoices&&!tabVoices.some(function(id){return ids.includes(id);}))f['abc-reader-hide-tab']='yes';
 +  return {parts:parts,ids:ids,source:projected,fields:f};
   }
   function instrumentViews(){return PartNotation.rows(units,partNotation,base);}
   function syncSingleNotation(){
-@@ -159,7 +200,9 @@
+@@ -159,7 +220,9 @@
    var proposed=Object.assign({},partNotation);proposed[unit.id]=PartNotation.clean(value);
    // Validate the engraving before storing it. A notation-only projection
    // leaves the sounding tune, current playback position and mix untouched.
@@ -174,15 +273,17 @@
    partNotation=PartNotation.save(wiki,title,unit.id,value);shown=next;
    player.setScoreView(shown);syncSelection();player.refreshScoreView();
   }
-@@ -191,6 +234,7 @@
+@@ -191,7 +254,8 @@
    }
    partSelect.value=partOption;checks.forEach(function(item){item.check.checked=ids.has(item.id);});
    displayed=shown.source;displayIDs=shown.ids;host.dataset.voices=displayIDs.join(',');
+-  status.textContent=shown.parts.length+' instrumenter · '+notationLabel();
 +  if(tabUI)tabUI.element.hidden=shown.fields['abc-reader-hide-tab']==='yes';
-   status.textContent=shown.parts.length+' instrumenter · '+notationLabel();
++  status.textContent=shown.parts.length+(shown.parts.length===1?' instrument · ':' instrumenter · ')+notationLabel();
    print.disabled=!displayed;syncSingleNotation();syncNotationBadges();remember();sync();
   }
-@@ -235,6 +279,6 @@
+  function cycleScoreView(key){
+@@ -235,6 +299,6 @@
   partSelect.addEventListener('change',function(){selection=partSelect.value;rhythm.value='off';viewState.reset();drawChoice();});rhythm.addEventListener('change',function(){viewState.reset();drawChoice();});pitch.addEventListener('change',function(){mode=pitch.value;drawChoice();});lineSelect.addEventListener('change',function(){lines=lineSelect.value==='source'?'source':Number(lineSelect.value);draw();});barSelect.addEventListener('change',function(){bars=barSelect.value;draw();});
   viewSelect.addEventListener('change',function(){view=viewSelect.value;player.pager.setView({'1':'single','2':'spread','3':'three','4':'four',stack:'stack',flow:'flow'}[view]);draw();});zoomSelect.addEventListener('change',function(){zoom=zoomSelect.value;player.pager.setZoom(zoom);remember();});pageSelect.addEventListener('change',function(){player.pager.selectPage(Number(pageSelect.value));});
   describe();draw();var observer=new win.MutationObserver(sync);if(player&&player.pager)observer.observe(player.pager.element,{attributes:true,attributeFilter:['data-page-mode','data-page-zoom','data-pages-shown','data-active-page']});
@@ -190,3 +291,174 @@
 + return {element:host,pager:player&&player.pager,getMiniMixer:function(){return player&&player.getMiniMixer();},openMixer:function(anchor){return player.openMixer(anchor);},openPrintPreview:openPrint,update:function(next,raw,plan){fields=next;base=raw;plan=plan||{score:true};if(plan.source||plan.score||plan.controls){describe();draw();}else if(audible)player.update(viewFields(audible.ids,audible.parts.length),audible.source,plan);},updateConfig:function(next){player.updateConfig(next);},destroy:function(){if(closed)return;closed=true;delete widget._readingPages;observer.disconnect();unbind();setDesk(false);fullscreen.destroy();if(groupUI)groupUI.destroy();if(tabUI)tabUI.destroy();if(player)player.destroy();}};
  };
  })();
+--- a/instrument-view.js
++++ b/instrument-view.js
+@@ -26,8 +26,8 @@
+ profile('piccolo','C piccolo','C · piccolo','C · piccolo',-12);
+ profile('bassflute','C bas','C · basfløjte','C · bass flute',12);
+ var order=Object.keys(profiles);
+-var strings=[['guitar','Guitar','Guitar'],['ukulele','Ukulele · low G','Ukulele · low G'],['tenorbanjo','Tenorbanjo · CGDA','Tenor banjo · CGDA'],['irishbanjo','Tenorbanjo · GDAE','Tenor banjo · GDAE'],['mandolin','Mandolin','Mandolin'],['banjo5','5-strenget banjo · gDGBD','5-string banjo · gDGBD'],['charango','Charango · GCEAE','Charango · GCEAE']];
+-var registerInstruments=['guitar','tenorbanjo','irishbanjo','banjo5'];
++var strings=[['guitar','Guitar','Guitar'],['guitareb','Guitar · E♭','Guitar · E♭'],['ukulele','Ukulele · low G','Ukulele · low G'],['tenorbanjo','Tenorbanjo · CGDA','Tenor banjo · CGDA'],['irishbanjo','Tenorbanjo · GDAE','Tenor banjo · GDAE'],['mandolin','Mandolin','Mandolin'],['banjo5','5-strenget banjo · gDGBD','5-string banjo · gDGBD'],['charango','Charango · GCEAE','Charango · GCEAE']];
++var registerInstruments=['guitar','guitareb','tenorbanjo','irishbanjo','banjo5'];
+ var stringOptions=[];
+ strings.forEach(function(s){
+  stringOptions.push(s);
+@@ -92,13 +92,18 @@
+   option(capo,0,english?'Capo · off':'Capo · fra');
+   for(var fret=1;fret<=8;fret++)option(capo,fret,'Capo '+fret);
+   option(tab,'off',english?'Tab · off':'Tab · fra');
+-  stringOptions.forEach(function(s){option(tab,s[0],'Tab · '+s[english?2:1]);});
++  stringOptions.forEach(function(s){
++   if(options.fixedRegister&&/-low$/.test(s[0]))return;
++   var suffix=options.ebCapo&&s[0]==='guitareb'?' · capo 1':'';
++   option(tab,s[0],'Tab · '+s[english?2:1]+suffix);
++  });
+   instrument.value=active;capo.value=String(preferences.capo||0);tab.value=preferences.tab||'off';
+   instrument.title=label(profiles[active],lang());
+   instrument.style.width=Math.max(72,Math.min(170,profiles[active].button.length*8+38))+'px';
+   capo.style.width='112px';
+   var tabChoice=stringOptions.find(function(s){return s[0]===preferences.tab;});
+   tab.style.width=(tabChoice?Math.min(245,Math.max(150,tabChoice[english?2:1].length*7+77)):96)+'px';
++  if(options.ebCapo&&preferences.tab==='guitareb')tab.style.width='218px';
+   instrument.setAttribute('aria-label',english?'Written instrument':'Instrumentnoder');
+   tab.setAttribute('aria-label',english?'Tablature instrument':'Tabulaturinstrument');
+   [instrument,capo,tab].forEach(function(n){n.setAttribute('data-active',String(n.value!=='c'&&n.value!=='0'&&n.value!=='off'));});
+--- a/chord-grips.js
++++ b/chord-grips.js
+@@ -36,7 +36,8 @@
+ }
+ function shift(h,n){return Object.assign({},h,{root:pc(h.root+n),bass:pc(h.bass+n),pcs:h.pcs.map(function(x){return pc(x+n);}),essential:h.essential.map(function(x){return pc(x+n);}),name:N[pc(h.root+n)]+h.quality+(h.slash?'/'+N[pc(h.bass+n)]:'')});}
+ var profiles={
+- guitar:{da:'Guitar',en:'Guitar',tuning:[40,45,50,55,59,64],labels:['E','A','D','G','B','E']},
++ guitar:{capo:true,da:'Guitar',en:'Guitar',tuning:[40,45,50,55,59,64],labels:['E','A','D','G','B','E']},
++ guitareb:{capo:true,da:'Guitar · E♭ (½ tone ned)',en:'Guitar · E♭ (half step down)',tuning:[39,44,49,54,58,63],labels:['E♭','A♭','D♭','G♭','B♭','E♭']},
+  ukulele:{da:'Ukulele · High G',en:'Ukulele · high G',tuning:[67,60,64,69],labels:['G','C','E','A']},
+  ukuleleLow:{da:'Ukulele · Low G',en:'Ukulele · low G',tuning:[55,60,64,69],labels:['G','C','E','A']},
+  banjo:{da:'5-strenget banjo · gDGBD',en:'5-string banjo · gDGBD',tuning:[67,50,55,59,62],labels:['g','D','G','B','D'],short:true},
+@@ -146,7 +147,7 @@
+  function clear(){if(active)active.classList.remove('is-active');active=null;current.textContent='';}
+  function follow(event){lastEvent=event;var i=Chart.atEvent(chart,event),target=buttons[i];clear();if(target){active=target;target.classList.add('is-active');current.textContent=tr('Aktuel akkord: ','Current chord: ')+eventNames[i];}else current.textContent='';return target||null;}
+  function render(){
+-  state.instrument=select.value;state.capo=Number(capo.value);capoLabel.hidden=select.value!=='guitar';var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=select.value==='guitar'?state.capo:0;
++  state.instrument=select.value;state.capo=Number(capo.value);var profile=profiles[select.value],isPiano=select.value==='piano',capoShift=profile.capo?state.capo:0;capoLabel.hidden=!profile.capo;
+   var harmonies=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound-capoShift):null;}),sounds=chart.chords.map(function(c){var h=parse(c.name);return h?shift(h,shiftSound).name:c.name;});
+   var library=options.library,preferred=harmonies.map(function(h){return library&&library.preferred(select.value,h);}),plan=isPiano?pianoPlan(harmonies,preferred):null,cache=new Map(),cards=new Map();grid.textContent='';buttons=[];eventNames=[];clear();
+   harmonies.forEach(function(h,i){
+@@ -162,7 +163,7 @@
+   if(!chart.chords.length)grid.appendChild(el('p','',tr('Ingen becifringer i ABC-kilden.','No chord symbols in the ABC source.')));
+   if(lastEvent)follow(lastEvent);
+  }
+- function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(select.value==='guitar'&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
++ function openPrint(){var w=d.defaultView.open('','_blank');if(!w)return false;w.document.title=options.title||tr('Akkordgreb','Chord grips');var css=w.document.createElement('style');css.textContent=style.textContent+' .huwabc-grips-grid{grid-template-columns:repeat(4,1fr)} .huwabc-grip.is-active{outline:none;background:none}';w.document.head.appendChild(css);var h=w.document.createElement('h1');h.textContent=w.document.title;w.document.body.appendChild(h);var sub=w.document.createElement('p');sub.textContent=profiles[select.value][english?'en':'da']+(profiles[select.value].capo&&Number(capo.value)?' · Capo '+capo.value:'');w.document.body.appendChild(sub);w.document.body.appendChild(w.document.importNode(grid,true));w.print();return true;}
+  select.addEventListener('change',render);capo.addEventListener('change',render);print.addEventListener('click',openPrint);render();
+  return {root:root,model:{chart:chart,annotationMode:true},follow:follow,clear:clear,refreshLibrary:render,openPrint:openPrint,destroy:function(){root.remove();}};
+ }
+--- a/grip-workshop.js
++++ b/grip-workshop.js
+@@ -13,12 +13,12 @@
+ function parseShape(text,fingers,p){var s=text.trim().split(/\s+/);if(p.tuning){return {frets:s.map(function(n){return /^x$/i.test(n)?-1:Number(n);}),fingers:fingers.trim()?fingers.trim().split(/\s+/):[]};}var parts=text.split('|');if(parts.length!==2)throw L.inputError('Klaver: bas | højre hånd','Enter piano notes as bass | right hand.');return {bass:midi(parts[0].trim()),right:parts[1].trim().split(/\s+/).map(midi)};}
+ function abcNotes(notes,length){var n=notes.map(function(v){return Model.sourceMidi(v,false);});return (n.length===1?n[0]:'['+n.join('')+']')+(length||'');}
+ function header(title){return 'X:1\nT:'+String(title||'Øvelse').replace(/[\r\n]/g,' ')+'\nM:4/4\nL:1/8\nQ:1/4=90\nK:C\n';}
+-function fromProgression(seq,profile,capo,title){var p=G.profiles[profile];if(!seq.length)throw L.inputError('Vælg mindst én akkord.','Choose at least one chord.');return header(title)+seq.map(function(e){var g=e.shape,notes=p.tuning?g.pitches.map(function(n){return n+(profile==='guitar'?capo:0);}):[g.bass].concat(g.right);var label=G.shift(G.parse(e.chord),profile==='guitar'?capo:0).name;return '"'+label+'"'+abcNotes(notes,8);}).join(' | ')+' |]\n';}
++function fromProgression(seq,profile,capo,title){var p=G.profiles[profile];if(!seq.length)throw L.inputError('Vælg mindst én akkord.','Choose at least one chord.');return header(title)+seq.map(function(e){var g=e.shape,notes=p.tuning?g.pitches.map(function(n){return n+(p.capo?capo:0);}):[g.bass].concat(g.right);var label=G.shift(G.parse(e.chord),p.capo?capo:0).name;return '"'+label+'"'+abcNotes(notes,8);}).join(' | ')+' |]\n';}
+ function fromTab(text,profile,capo,title){
+  var p=G.profiles[profile];if(!p||!p.tuning)throw L.inputError('Vælg et strengeinstrument.','Choose a string instrument.');
+  var bars=[],bar=[],sum=0;function finish(){if(!bar.length)return;if(sum!==8)throw L.inputError('Hver takt skal have otte ottendedele; denne har '+sum+'.','Each bar must contain eight eighth notes. This bar has '+sum+'.');bars.push(bar.join(' '));bar=[];sum=0;}
+  text.split(/\r?\n/).forEach(function(line){line=line.trim();if(!line)return;if(line==='|'){finish();return;}var m=/^(.*?)(?:\s+@(1|2|3|4|6|8))?$/.exec(line),dur=Number(m[2]||2),tokens=m[1].trim().split(/\s+/),notes=[],used=new Set();
+-  if(tokens.length===1&&tokens[0]==='z')bar.push('z'+dur);else{tokens.forEach(function(token){var a=/^(\d+):(\d+)$/.exec(token);if(!a)throw L.inputError('Skriv streng:bånd, fx 1:3.','Enter string:fret, e.g. 1:3.');var i=p.tuning.length-Number(a[1]),f=Number(a[2]);if(i<0||i>=p.tuning.length||f>24||used.has(i)||(p.short&&i===0&&f>0))throw L.inputError('Ugyldig streng eller bånd: '+token,'Invalid string or fret '+token);used.add(i);notes.push(p.tuning[i]+f+(profile==='guitar'?capo:0));});bar.push(abcNotes(notes,dur));}sum+=dur;if(sum===8)finish();else if(sum>8)throw L.inputError('For mange slag i takten.','Too many beats in the bar.');
++  if(tokens.length===1&&tokens[0]==='z')bar.push('z'+dur);else{tokens.forEach(function(token){var a=/^(\d+):(\d+)$/.exec(token);if(!a)throw L.inputError('Skriv streng:bånd, fx 1:3.','Enter string:fret, e.g. 1:3.');var i=p.tuning.length-Number(a[1]),f=Number(a[2]);if(i<0||i>=p.tuning.length||f>24||used.has(i)||(p.short&&i===0&&f>0))throw L.inputError('Ugyldig streng eller bånd: '+token,'Invalid string or fret '+token);used.add(i);notes.push(p.tuning[i]+f+(p.capo?capo:0));});bar.push(abcNotes(notes,dur));}sum+=dur;if(sum===8)finish();else if(sum>8)throw L.inputError('For mange slag i takten.','Too many beats in the bar.');
+  });finish();if(!bars.length)throw L.inputError('Skriv mindst én takt.','Enter at least one bar.');return header(title)+bars.join(' | ')+' |]\n';
+ }
+ function Workshop(tree,options){this.initialise(tree,options);}
+@@ -39,7 +39,7 @@
+  var capo=field(common,'Capo','select');for(var i=0;i<=8;i++)option(capo,String(i),i?'Capo '+i:tr('Uden capo','No capo'));capo.value='0';
+  var status=add(host,'p','', 'huw-grip-status');status.setAttribute('role','status');
+  var panes=[],tabs=[];function pane(label){var p=E('section',undefined,'huw-grip-pane');host.appendChild(p);panes.push(p);var index=panes.length-1;tabs.push(btn(nav,label,function(){show(index);}));return p;}
+- function profile(){return G.profiles[instrument.value];}function cp(){return instrument.value==='guitar'?Number(capo.value):0;}
++ function profile(){return G.profiles[instrument.value];}function cp(){return profile().capo?Number(capo.value):0;}
+  function show(i){panes.forEach(function(p,k){p.hidden=k!==i;tabs[k].setAttribute('aria-pressed',String(k===i));});status.textContent='';if(i!==3){if(player){player.destroy();player=null;}revision++;}if(i===0)lookup();if(i===1)progress();if(i===2)entries();if(i===3)schedule();}
+  function card(parent,g,p,label,action){var c=add(parent,'div',undefined,'huw-grip-card');add(c,'strong',label);c.appendChild(G.drawGrip(d,g,p,en));add(c,'small',voicingText(g,p));if(g.missing&&g.missing.length)add(c,'small',tr('Udeladt: ','Omitted: ')+g.missing.map(function(n){return N[n];}).join(', '));if(action)btn(c,tr('Vælg','Choose'),action);return c;}
+  // 1. Chord lookup and alternative shapes.
+@@ -72,12 +72,12 @@
+  var details=add(p4,'details');add(details,'summary',tr('Indtast streng:bånd og rytme → ABC','Enter string:fret and rhythm → ABC'));var tabText=field(details,tr('Én hændelse pr. linje · @2 = fjerdedel, @1 = ottendedel','One event per line · @2 = quarter, @1 = eighth'),'textarea','3:0 @2\n2:1 @2\n1:0 @2\n1:3 @2');tabText.rows=5;btn(details,tr('Konvertér til ABC','Convert to ABC'),function(){abc.value=fromTab(tabText.value,instrument.value,cp(),scoreTitle.value||tr('Øvelse','Exercise'));schedule();});
+  add(details,'small',tr('Streng 1 er øverst. Flere toner på samme linje spilles samtidigt. z = pause. ABC bevarer tone og rytme; TAB beregner spilbare positioner.','String 1 is the top line. Notes on the same line sound together. z = rest. ABC preserves pitch and rhythm; TAB calculates playable positions.'));
+  var preview=add(p4,'div',undefined,'huw-grip-preview');
+- function settings(title){var p=profile(),f={title:title,'abc-source':abc.value,'abc-tabs':showTab.checked&&p.tuning?'yes':'no','abc-show-notes':'yes',type:'text/vnd.tiddlywiki'};if(p.tuning){var presets={guitar:'guitar',ukulele:'ukulele',ukuleleLow:'ukulele',banjo:'banjo5',charango:'charango',mandolin:'mandolin',tenorCGDA:'tenorbanjo'};f['abc-tabs-config']=JSON.stringify({preset:presets[instrument.value],tuning:p.tuning.map(pitchName).join(' '),capo:cp(),rhythm:true,notation:'auto'});}return f;}
++ function settings(title){var p=profile(),f={title:title,'abc-source':abc.value,'abc-tabs':showTab.checked&&p.tuning?'yes':'no','abc-show-notes':'yes',type:'text/vnd.tiddlywiki'};if(p.tuning){var presets={guitar:'guitar',guitareb:'guitareb',ukulele:'ukulele',ukuleleLow:'ukulele',banjo:'banjo5',charango:'charango',mandolin:'mandolin',tenorCGDA:'tenorbanjo'};f['abc-tabs-config']=JSON.stringify({preset:presets[instrument.value],tuning:instrument.value==='guitareb'?Tabs.presets.guitareb.tuning:p.tuning.map(pitchName).join(' '),capo:cp(),rhythm:true,notation:'auto'});}return f;}
+  function redraw(){var token=++revision;if(player){player.destroy();player=null;}preview.textContent='';Loader.load().then(function(ABC){if(dead||token!==revision||p4.hidden)return;var f=settings(tr('ABC øvekladde','ABC practice draft'));try{if(!ABC.parseOnly(abc.value).length)throw Error(tr('Ingen gyldig ABC.','No valid ABC.'));player=Player.mount(preview,{ABC:ABC,source:abc.value,fields:f,wiki:wiki,instrumentView:Instrument.create(),audio:true,showTitle:false,isCurrent:function(){return !dead&&token===revision;}});}catch(e){showError(e);}}).catch(showError);}
+  function schedule(){clearTimeout(timer);timer=setTimeout(redraw,350);}
+  abc.addEventListener('input',schedule);showTab.addEventListener('change',schedule);btn(row4,tr('Opdatér preview','Refresh preview'),redraw);
+  btn(row4,tr('Gem ABC-nodeark','Save ABC score'),function(){var title=scoreTitle.value.trim();if(!title||title.startsWith('$:/'))throw Error(tr('Giv nodearket en almindelig titel.','Give the score a regular title.'));if(wiki.getTiddler(title)||wiki.isShadowTiddler&&wiki.isShadowTiddler(title))throw Error(tr('Titlen findes allerede. Vælg et nyt navn.','Title already exists. Choose a new name.'));var f=settings(title);Loader.load().then(function(ABC){if(!ABC.parseOnly(f['abc-source']).length)throw Error(tr('ABC mangler noder.','The ABC contains no notes.'));if(wiki.getTiddler(title))throw Error(tr('Titlen findes allerede.','This title already exists.'));wiki.addTiddler(new $tw.Tiddler(wiki.getCreationFields(),f,{tags:['Musik','ABC'],text:''},wiki.getModificationFields()));status.textContent=tr('Nodeark gemt: ','Score saved: ')+title;self.dispatchEvent({type:'tm-navigate',navigateTo:title});}).catch(showError);});
+- function changed(){seq=[];editing=null;capo.parentNode.hidden=instrument.value!=='guitar';var h=G.parse(chord.value)||G.parse('C'),g=L.alternatives(instrument.value,h,null,lib)[0];if(g)edit(h.name,g,null);if(!p1.hidden)lookup();if(!p2.hidden)progress();if(!p3.hidden)entries();if(!p4.hidden)schedule();}
++ function changed(){seq=[];editing=null;capo.parentNode.hidden=!profile().capo;var h=G.parse(chord.value)||G.parse('C'),g=L.alternatives(instrument.value,h,null,lib)[0];if(g)edit(h.name,g,null);if(!p1.hidden)lookup();if(!p2.hidden)progress();if(!p3.hidden)entries();if(!p4.hidden)schedule();}
+  instrument.addEventListener('change',changed);capo.addEventListener('change',function(){seq=[];if(!p1.hidden)lookup();if(!p2.hidden)progress();if(!p4.hidden)schedule();});
+  this.cleanup=function(){dead=true;revision++;clearTimeout(timer);if(player)player.destroy();};show(0);
+ };
+--- a/i18n.js
++++ b/i18n.js
+@@ -124,6 +124,7 @@
+   "Antal strenge / kor": "Number of strings / courses",
+   "Egen stemning": "Custom tuning",
+   "Guitar · 6 strenge": "Guitar · 6 strings",
++  "Guitar · E♭ (½ tone ned)": "Guitar · E♭ (half step down)",
+   "Bas · 4 strenge": "Bass · 4 strings",
+   "Bas · 5 strenge": "Bass · 5 strings",
+   "Mandolin · 4 kor / 8 strenge": "Mandolin · 4 courses / 8 strings",
+--- a/sheet-layout.js
++++ b/sheet-layout.js
+@@ -72,6 +72,36 @@
+   });
+   return VoltaLayout.balance(voice,breaks);
+ }
++// ABCJS needs both ends of a glissando in one SVG. Move an affected
++// break to the closest free barline, even if the slide is in a lower part.
++function keepSlides(line,breaks){
++  if(!breaks||!breaks.length)return breaks;
++  var joined=new Set(),last=0;
++  line.staff.forEach(function(staff){staff.voices.forEach(function(voice){
++    var bar=0,from=null;
++    voice.forEach(function(e){
++      if(e.el_type==='bar')bar++;
++      (e.decoration||[]).forEach(function(mark){
++        if(mark==='glissando(')from=bar;
++        if(mark==='glissando)'&&from!==null){
++          for(var i=from;i<bar;i++)joined.add(i);
++          from=null;
++        }
++      });
++    });
++    last=Math.max(last,bar-1);
++  });});
++  if(!joined.size)return breaks;
++  var result=[];
++  breaks.forEach(function(b,index){
++    var left=result.length?result[result.length-1]:-1,right=breaks[index+1]||last;
++    for(var d=0;b-d>left||b+d<right;d++){
++      if(b-d>left&&!joined.has(b-d)){result.push(b-d);break;}
++      if(b+d<right&&!joined.has(b+d)){result.push(b+d);break;}
++    }
++  });
++  return result;
++}
+ function options(ABC,source,fields){
+   fields=fields||{};
+   var mode=String(fields['abc-bars-per-line']||'0');
+@@ -86,7 +116,7 @@
+     if(!voice)return [];
+     var sectionPickup=pickup&&!seenFirstSection;
+     if(voice.some(function(e){return e.el_type==='note';}))seenFirstSection=true;
+-    return lineBreaksForVoice(voice,settings.bars,sectionPickup,Number(tune.getBarLength&&tune.getBarLength())||0);
++    return keepSlides(line,lineBreaksForVoice(voice,settings.bars,sectionPickup,Number(tune.getBarLength&&tune.getBarLength())||0));
+   });
+   return {lineBreaks:breaks,wrap:null};
+ }
+@@ -105,7 +135,7 @@
+   }
+   var tune=ABC.parseOnly(source)[0],sections=tune.deline({lineBreaks:false}).filter(function(l){return l.staff;}),pickup=hasPickup(tune);
+   if(sections.length!==metrics.length)return {};
+-  var breaks=sections.map(function(l,i){var plan=BalancedLayout.plan(l.staff[0].voices[0],metrics[i].measureWidths,metrics[i].left,{pickup:pickup&&i===0,parts:Engraving.partLines(fields)});return plan&&plan.breaks;});
++  var breaks=sections.map(function(l,i){var plan=BalancedLayout.plan(l.staff[0].voices[0],metrics[i].measureWidths,metrics[i].left,{pickup:pickup&&i===0,parts:Engraving.partLines(fields)});return plan&&keepSlides(l,plan.breaks);});
+   return breaks.some(function(b){return !b;})?{}:{lineBreaks:breaks,wrap:null};
+  }catch(_error){return {};}
+ }
