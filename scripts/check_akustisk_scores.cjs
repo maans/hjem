@@ -22,26 +22,39 @@ function read(source) {
 
 for (const title of ['EG Blues', 'Woke Up This Morning']) {
   const guitar = records.get(title);
-  const soprano = records.get(guitar['abc-reader-sax-eb']);
-  const duet = records.get(guitar['abc-reader-ensemble']);
-  assert.ok(duet && duet.title === soprano['abc-reader-ensemble']);
+  verify(guitar, false);
+  if(guitar['abc-reader-ensemble-e']) verify(guitar, true);
+}
+
+function verify(guitar, standard) {
+  const title = guitar.title;
+  const pitch = standard ? 'E' : 'Eb';
+  const link = standard ? 'abc-reader-ensemble-e' : 'abc-reader-ensemble';
+  const soprano = records.get(guitar[standard ? 'abc-reader-sax-e' : 'abc-reader-sax-eb']);
+  const duet = records.get(guitar[link]);
+  assert.ok(duet && duet.title === soprano[link]);
+  if(standard){
+    const lower = records.get(guitar['abc-reader-ensemble']);
+    assert.equal(lower[link],duet.title);
+    assert.equal(duet['abc-reader-ensemble'],lower.title);
+  }
   assert.equal(duet['abc-reader-score-mode'], 'written');
   const config = JSON.parse(duet['abc-tabs-config']);
-  assert.equal(config.tuning, 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4');
+  assert.equal(config.tuning, standard ? 'E2 A2 D3 G3 B3 E4' : 'Eb2 Ab2 Db3 Gb3 Bb3 Eb4');
   assert.equal(config.capo, 0);
   assert.equal(duet['abc-tab-voices'], 'mel bass');
   const pins = JSON.parse(guitar['abc-tab-fingering']);
-  for (const event of pins) for (const group of event) for (const p of group) p[0]--;
+  if(!standard) for (const event of pins) for (const group of event) for (const p of group) p[0]--;
   assert.deepEqual(JSON.parse(duet['abc-tab-fingering']), pins);
   const original = [...read(soprano['abc-source']).tracks, ...read(guitar['abc-source']).tracks];
   const changes = new Map(JSON.parse(duet['abc-reader-concert-lines']));
   const written = duet['abc-source'];
   const concert = written.split('\n').map(l => changes.get(l) || l).join('\n');
-  for (const [source, key] of [[written, 'F'], [concert, 'Eb']]) {
+  for (const [source, key] of [[written, standard ? 'F#' : 'F'], [concert, pitch]]) {
     const {staves, tracks} = read(source);
     assert.ok(staves.length > 0);
     for (const pair of staves) {
-      assert.deepEqual(Array.from(pair, s => s.key.root + s.key.acc), [key, 'Eb']);
+      assert.deepEqual(Array.from(pair, s => s.key.root + s.key.acc), [key, pitch]);
       assert.deepEqual(Array.from(pair, s => s.voices.length), [1, 2]);
       assert.deepEqual(Array.from(pair, s => s.clef.type), ['treble', 'treble-8']);
     }
@@ -49,8 +62,8 @@ for (const title of ['EG Blues', 'Woke Up This Morning']) {
     const signature = (n, shift) => [n.pitch + shift, n.start, n.duration, n.instrument];
     tracks.forEach((track, i) => {
       assert.equal(track.length, original[i].length);
-      track.forEach((n, j) => assert.deepEqual(signature(n, 0), signature(original[i][j], i ? -1 : 0)));
+      track.forEach((n, j) => assert.deepEqual(signature(n, 0), signature(original[i][j], i && !standard ? -1 : 0)));
     });
-    console.log(title, key, 'over Eb:', staves.length, 'systems,', tracks.flat().length, 'notes,', pins.length, 'TAB events verified');
+    console.log(title, key, 'over', pitch, staves.length, 'systems,', tracks.flat().length, 'notes,', pins.length, 'TAB events verified');
   }
 }

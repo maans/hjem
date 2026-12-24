@@ -7,42 +7,45 @@ from update_abc_plugin import SCRIPT, array_items
 from akustisk_parts import combine
 
 TITLES = ('EG Blues', 'Woke Up This Morning')
-SUFFIX = ' · Fællespartitur i E♭'
+STANDARD_SUFFIX = ' · Fællespartitur i E'
+SUFFIX = STANDARD_SUFFIX + '♭'
 
 
 def encode(item):
     return json.dumps(item, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 
 
-def make_score(guitar, soprano):
+def make_score(guitar, soprano, standard=False):
     original = guitar['abc-source']
     sax = soprano['abc-source']
-    written = combine(original, sax)
-    concert = combine(original, sax, concert=True)
+    written = combine(original, sax, standard=standard)
+    concert = combine(original, sax, concert=True, standard=standard)
     changes = {a: b for a, b in zip(written.splitlines(), concert.splitlines(), strict=True) if a != b}
     if '\n'.join(changes.get(a, a) for a in written.split('\n')) != concert:
         raise ValueError('Ambiguous concert spelling')
     config = json.loads(guitar['abc-tabs-config'])
     if config['preset'] != 'guitar' or config.get('capo', 0):
         raise ValueError('Expected standard guitar tuning without capo')
-    config.update(preset='guitareb', tuning='Eb2 Ab2 Db3 Gb3 Bb3 Eb4', capo=0,
-                  notation='source', notationExplicit=True)
+    config.update(capo=0, notation='source', notationExplicit=True)
+    if not standard:
+        config.update(preset='guitareb', tuning='Eb2 Ab2 Db3 Gb3 Bb3 Eb4')
     positions = json.loads(guitar['abc-tab-fingering'])
     for event in positions:
         for group in event:
             for pos in group:
                 if [64, 59, 55, 50, 45, 40][pos[1] - 1] + pos[2] != pos[0]:
                     raise ValueError('Source fingerings do not match standard tuning')
-                pos[0] -= 1
+                if not standard:
+                    pos[0] -= 1
     score = {k: guitar[k] for k in (
         'abc-view', 'abc-show-notes', 'abc-tabs', 'abc-bars-per-line',
         'abc-print-bars-per-line', 'abc-reader-use-source', 'abc-reader-guitar-tab',
         'abc-reader-sax-e', 'abc-reader-sax-eb', 'huwiki-import-format') if k in guitar}
     score.update({
-        'title': guitar['title'] + SUFFIX,
+        'title': guitar['title'] + (STANDARD_SUFFIX if standard else SUFFIX),
         'type': 'text/vnd.tiddlywiki', 'tags': 'ABC RepertoireMelodi',
         'text': '<$huwiki-repertoire-piece tiddler=<<currentTiddler>> role="abc"/>',
-        'abc-source': written, 'abc-key': 'Eb', 'abc-meter': '4/4',
+        'abc-source': written, 'abc-key': 'E' if standard else 'Eb', 'abc-meter': '4/4',
         'abc-tab-fingering': encode(positions), 'abc-tabs-config': encode(config),
         'abc-tab-voices': 'mel bass',
         'abc-reader-score-mode': 'written', 'abc-reader-guitar-e': guitar['title'],
@@ -50,10 +53,13 @@ def make_score(guitar, soprano):
         'abc-accompaniment': encode(dict(enabled=False, metronome=False, bassSource='none',
                                          melodyInstrument='source')),
     })
+    if standard:
+        score['abc-reader-eb-capo'] = '1'
+        score['abc-reader-ensemble'] = guitar['title'] + SUFFIX
     return score
 
 
-def install_missing(html):
+def install_missing(html, standard=False):
     stores = [s for s in SCRIPT.finditer(html) if 'tiddlywiki-tiddler-store' in s['attrs']]
     items = {}
     for store in stores:
@@ -62,16 +68,23 @@ def install_missing(html):
             if item.get('title', '').startswith(TITLES):
                 items[item['title']] = (item, start + offset, end + offset)
     edits = []
+    suffix = STANDARD_SUFFIX if standard else SUFFIX
+    link = 'abc-reader-ensemble-e' if standard else 'abc-reader-ensemble'
+    part = 'abc-reader-sax-e' if standard else 'abc-reader-sax-eb'
     for title in TITLES:
-        if title + SUFFIX in items or title not in items:
+        if title + suffix in items or title not in items:
             continue
         guitar, start, end = items[title]
-        if guitar.get('abc-reader-ensemble') or 'abc-reader-sax-eb' not in guitar:
+        if guitar.get(link) or guitar.get(part) not in items:
             continue
-        soprano, a, b = items[guitar['abc-reader-sax-eb']]
-        score = make_score(guitar, soprano)
+        soprano, a, b = items[guitar[part]]
+        score = make_score(guitar, soprano, standard=standard)
         guitar['abc-reader-eb-capo'] = '1'
-        guitar['abc-reader-ensemble'] = soprano['abc-reader-ensemble'] = score['title']
+        guitar[link] = soprano[link] = score['title']
+        if standard and title + SUFFIX in items:
+            flat, lo, hi = items[title + SUFFIX]
+            flat[link] = score['title']
+            edits.append((lo, hi, encode(flat)))
         edits.extend([(start, end, encode(guitar) + ',' + encode(score)), (a, b, encode(soprano))])
         print(f"Added {score['title']} using the existing soprano and guitar parts")
     for start, end, content in sorted(edits, reverse=True):
@@ -198,6 +211,7 @@ def install_scores(html):
         print(f"Corrected {name} with both sax parts and combined score")
     for start, end, content in sorted(replacements, reverse=True):
         html = html[:start] + content + html[end:]
+    html = install_missing(html, standard=True)
     if replacements:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
