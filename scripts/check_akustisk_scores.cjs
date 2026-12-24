@@ -4,8 +4,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
+const shuffle = process.argv.includes('--shuffle');
 const checkTies = process.argv.includes('--check-ties');
-const html = fs.readFileSync(process.argv.slice(2).find(arg => arg !== '--check-ties') || 0, 'utf8');
+const html = fs.readFileSync(process.argv.slice(2).find(arg => !arg.startsWith('--')) || 0, 'utf8');
 const records = new Map();
 for (const store of html.matchAll(/<script\b[^>]*class=["'][^"']*\btiddlywiki-tiddler-store\b[^"']*["'][^>]*>([\s\S]*?)<\/script>/g)) {
   for (const t of JSON.parse(store[1])) records.set(t.title, t);
@@ -84,8 +85,23 @@ function verify(guitar, standard) {
 }
 
 function checkThemeTies(tracks, pins, shift) {
+  const walking = shuffle || pins.length === 458;
+  if (walking) {
+    const bass = tracks[2], E = [40,44,47,49], A = [45,49,52,54];
+    const bars = [E,E,E,[40,42,43,44],A,A,E,E,[47,51,54,56],A,E];
+    bars.forEach((pitches,i) => {
+      const t = 24.875 + i;
+      const events = bass.filter(n=>n.start>=t && n.start<t+1);
+      assert.deepEqual(Array.from(events,n=>n.start-t),[0,.25,.5,.75]);
+      assert.deepEqual(Array.from(events,n=>n.pitch-shift),pitches);
+    });
+    for (const [i,fret] of [[263,0],[264,2]]) {
+      assert.deepEqual(pins[i],[[[40+shift+fret,6,fret]],[]]);
+    }
+    assert.equal(tracks[1].filter(n=>n.start===33.625 && n.pitch===56+shift).length,0);
+  }
   // In each theme chorus the open third string rings across the change to IV.
-  for (const [time, attack, continuation] of [[4.75,21,42], [16.75,123,142], [40.75,349,370]]) {
+  for (const [time, attack, continuation] of [[4.75,21,42], [16.75,123,142], [40.75,walking?351:349,walking?372:370]]) {
     for (const index of [attack, continuation]) {
       assert.deepEqual(pins[index], [[[55 + shift, 3, 0]], []]);
     }

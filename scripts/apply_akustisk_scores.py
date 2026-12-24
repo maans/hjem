@@ -388,7 +388,7 @@ def install_scores(html):
     if replacements:
         check = Path(__file__).with_name('check_akustisk_scores.cjs')
         subprocess.run(['node', str(check)], input=html.encode('utf-8'), check=True)
-    return align_eg_theme(tie_woke(inline_views(html)))
+    return shuffle_woke(align_eg_theme(tie_woke(inline_views(html))))
 
 
 def inline_views(html):
@@ -607,4 +607,55 @@ def align_eg_theme(html):
         html = html[:start] + encode(part) + html[end:]
     check = Path(__file__).with_name('check_akustisk_scores.cjs')
     subprocess.run(['node', str(check), '--check-ties'], input=html.encode('utf-8'), check=True)
+    return html
+
+
+def shuffle_woke(html):
+    """Correct the walking bass only in the reviewed third chorus."""
+    name = 'Woke Up This Morning'
+    records = {}
+    for store in SCRIPT.finditer(html):
+        if 'tiddlywiki-tiddler-store' not in store['attrs']:
+            continue
+        offset = store.start('body')
+        for t, start, end in array_items(store['body']):
+            if t.get('title', '').startswith(name):
+                records[t['title']] = t, start + offset, end + offset
+    if name not in records:
+        return html
+    guitar, start, end = records[name]
+    fields = [guitar.get(k) for k in ('abc-source', 'abc-tab-fingering', 'abc-score-views')]
+    if sha256(encode(fields).encode()).hexdigest() != '6251f1a7fa5a21245f78a3bec16d4b33144bdbeb25b7d798199032ecbabc74f2':
+        return html
+    lines = guitar['abc-source'].split('\n')
+    first = next(i for i, line in enumerate(lines) if '[P:3. kor' in line)
+    tonic = 'E,2 x2 G,2 x2 B,2 x2 C2 x2'
+    lines[first+1] = '[V:bass] ' + ' | '.join([tonic]*3) + ' |'
+    lines[first+3] = lines[first+3].replace('E2 x2 F2 x2 =G,', 'E,2 x2 F,2 x2 =G,')
+    # The sixth of B is already played under the high E. Give it to the bass
+    # at the same fret, without doubling it in the melody.
+    lines[first+4] = lines[first+4].replace('[Ge]2', 'e2')
+    lines[first+5] = f'[V:bass] {tonic} | {tonic} | B,2 x2 D2 x2 F2 x2 G2 x2 |'
+    lines[first+7] = lines[first+7].replace('E2 x2 G,2 x8 x2', tonic)
+    guitar['abc-source'] = '\n'.join(lines)
+    pins = json.loads(guitar['abc-tab-fingering'])
+    walk = [pins[i] for i in (231,232,233,235)]
+    pins[328:330] = walk
+    pins.insert(303, [[pins[290][0][0]], []])
+    pins[290] = [[pins[290][0][1]], []]
+    pins[292:300] = walk*2
+    pins[264:266] = [[[[40,6,0]],[]], [[[42,6,2]],[]]]
+    pins[227:240] = walk*3
+    guitar['abc-tab-fingering'] = encode(pins)
+    views = json.loads(guitar['abc-score-views'])
+    for view in views:
+        standard = view['id'] == 'score-e'
+        sax = records[guitar['abc-reader-sax-e' if standard else 'abc-reader-sax-eb']][0]
+        view['fields']['abc-source'] = combine(guitar['abc-source'], sax['abc-source'],
+                                               concert=True, standard=standard)
+        view['fields']['abc-tab-fingering'] = make_score(guitar, sax, standard)['abc-tab-fingering']
+    guitar['abc-score-views'] = encode(views)
+    html = html[:start] + encode(guitar) + html[end:]
+    check = Path(__file__).with_name('check_akustisk_scores.cjs')
+    subprocess.run(['node', str(check), '--check-ties', '--shuffle'], input=html.encode(), check=True)
     return html
