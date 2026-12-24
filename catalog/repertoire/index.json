@@ -2533,7 +2533,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:c2a5e57d-3ded7f77-2438",
+          "id": "arrangement:cfcbfd2a-f050afee-2390",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2544,49 +2544,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/fc93f92a9884019671670c724aa1d2ca5c4be96fc2677c47686d6c6a7f9a9120.json"
-        }
-      ]
-    },
-    {
-      "id": "egbluesfaellespartiturie",
-      "title": "EG Blues · Fællespartitur i E",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20F%C3%A6llespartitur%20i%20E",
-      "aliases": [
-        "EG Blues · Fællespartitur i E",
-        "EG Blues · Fællespartitur i E♭"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:55dd4c50-a3650f4a-3745",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "Eyþór Gunnarsson (Mezzoforte)",
-          "sourceTitle": "EG Blues · Fællespartitur i E",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20F%C3%A6llespartitur%20i%20E",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/b57a5c258d3c16edb6c69eda2a8896dfed147da6dd01d447fc2bc5791523ca82.json"
-        },
-        {
-          "id": "arrangement:8eca1874-2d51dd2c-3756",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "Eb",
-          "meter": "4/4",
-          "composer": "Eyþór Gunnarsson (Mezzoforte)",
-          "sourceTitle": "EG Blues · Fællespartitur i E♭",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/64dd70a78817abae631c8d6fd3232bb91ba37be2afebc0f87c4548d7437cd550.json"
+          "abcPath": "abc/9c475537b07d8c9a606d2e14ce3102d8b02f99e0283093b712d80f9df58135bc.json"
         }
       ]
     },
@@ -2603,7 +2561,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:d250f661-eca98739-1461",
+          "id": "arrangement:d15fd452-f450dee4-1406",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2614,10 +2572,10 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/5599ae0a2c0abe65f6a3d0af94b72eafc262fae5d10e3f21cc73912e6fd07f5e.json"
+          "abcPath": "abc/2470ee826b8af7e66ea99cac2f54d69ee297f79d11b0c55e07e2491a958b114e.json"
         },
         {
-          "id": "arrangement:831c98da-2b0e46f0-1441",
+          "id": "arrangement:625f287e-d3a1ea6c-1385",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2628,7 +2586,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/922c24f8414622f6f8d434643b78aafd3dc64a8dddb6202cad7c95ea75666237.json"
+          "abcPath": "abc/59baf76d04af26e2d6af97b22a6db98453884f57baa7bec50cb1ce5c3f848413.json"
         }
       ]
     },
@@ -7043,49 +7001,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/eb7263047212d36480ca2a7640663d793083abb6d927abe5fc3a916eb1668ae4.json"
-        }
-      ]
-    },
-    {
-      "id": "wokeupthismorningfaellespartiturie",
-      "title": "Woke Up This Morning · Fællespartitur i E",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20F%C3%A6llespartitur%20i%20E",
-      "aliases": [
-        "Woke Up This Morning · Fællespartitur i E",
-        "Woke Up This Morning · Fællespartitur i E♭"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:bb243eb5-6e6d584d-5827",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "B. B. King · repertoire",
-          "sourceTitle": "Woke Up This Morning · Fællespartitur i E",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20F%C3%A6llespartitur%20i%20E",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/8fa5164f56163a5c27ddc36dc3e72d61491384858984203298998ec21d837cd1.json"
-        },
-        {
-          "id": "arrangement:f69dc009-9b636849-5849",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "Eb",
-          "meter": "4/4",
-          "composer": "B. B. King · repertoire",
-          "sourceTitle": "Woke Up This Morning · Fællespartitur i E♭",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20F%C3%A6llespartitur%20i%20E%E2%99%AD",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/4b08ca63b09270e8a15ca3dc192d3f7c0c4f2d62ac4c4755ce4960c67c4f1bf9.json"
+          "abcPath": "abc/39a79617a08ce2c9852d5079c156a065aa224c7100e80b15ebaf4faadf455d19.json"
         }
       ]
     },
@@ -7113,7 +7029,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/1014447ac5014e76dbf9db14731e7bfb838389ae5d1487d0d4a323c937f15f47.json"
+          "abcPath": "abc/b45939717f66707bc49ae89afcca7ad7bccd8759062b0788685bf28a86dd6f4f.json"
         },
         {
           "id": "arrangement:d67f3937-59960faf-2179",
@@ -7127,7 +7043,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/9eb3acb5f3f939b2dc7df847dba2c35523507a22ca6eda60c600838d0ed9ee04.json"
+          "abcPath": "abc/49a7e1000973138c9c05303c09ef28eb1ad6d4fac3e879645228d688d8ed1bbe.json"
         }
       ]
     },
@@ -7215,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "ae0953aba98148b623dd479c63ad30e668ac7a8a16d61ddc9c9a1106dcec98f6"
+      "sha256": "47ef2f0f3ea255c1fc810f37a61af8757f2247e7457cbf6c83f631653d98613b"
     }
   ]
 }
