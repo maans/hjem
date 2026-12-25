@@ -1,0 +1,16 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:Mons & Monk Blues\nT:Sopransax i B♭ · F♯-dur\nC:Original blues til Akustisk-Elektrisk\nM:4/4\nL:1/8\nQ:1/4=120\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F#\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n[V:mel] [P:Intro · guitar] \"^Swing\" !mp!\"F#7\"z8 | z8 | z8 | z8 ||\n[V:mel] [P:1. kor · tema] !mf!\"F#7\"z f2 c =e2 z2 | \"B7\"z f2 d =a2 z2 | \"F#7\"z f2 c =ec =A^A | \"F#7\"c2 z2 z4 |\n[V:mel] \"B7\"z f2 d =a2 z2 | \"Cdim7\"z f2 =a fd =c=A | \"F#7\"A2 z c =e2 z2 | \"D#7\"z =g2 a =ed cA |\n[V:mel] \"G#m7\"B2 z d fd BG | \"C#7\"z e2 g b=a ge | \"F#7\"f2 z c \"D#7\"=g2 z2 | \"G#m7\"z f2 d \"C#7\"e2 z2 ||\n[V:mel] [P:2. kor · saxsolo] !mf!\"F#7\"z Ac=e ge cA | \"B7\"=A2 z B df =ag | \"F#7\"f=e cd ec AF | \"F#7\"=A^A c2 z2 fg |\n[V:mel] \"B7\"=a2 f2 da- a2 | \"Cdim7\"=c'd' c'=a fd =c2 | \"F#7\"c=e ac' =a^a c'2 | \"D#7\"=e'd' c'a =g=e d2 |\n[V:mel] \"G#m7\"bd' bg fd Bd | \"C#7\"eb =ag e=d ce | \"F#7\"f2 z c \"D#7\"=ga c'2 | \"G#m7\"bf db \"C#7\"ge c2 ||\n[V:mel] [P:3. kor · guitarsolo] !mp!\"F#7\"z8 | \"B7\"z8 | \"F#7\"z8 | \"F#7\"z2 z c =e2 z2 |\n[V:mel] \"B7\"z8 | \"Cdim7\"z8 | \"F#7\"z8 | \"D#7\"z4 =g4 |\n[V:mel] \"G#m7\"f8 | \"C#7\"e8 | \"F#7\"f2 z c \"D#7\"=g2 z2 | \"G#m7\"z f2 d \"C#7\"e2 z2 ||\n[V:mel] [P:4. kor · tema] !mf!\"F#7\"z f2 c =e2 z2 | \"B7\"z f2 d =a2 z2 | \"F#7\"z f2 c =ec =A^A | \"F#7\"c2 z2 z4 |\n[V:mel] \"B7\"z f2 d =a2 z2 | \"Cdim7\"z f2 =a fd =c=A | \"F#7\"A2 z c =e2 z2 | \"D#7\"z =g2 a =ed cA |\n[V:mel] \"G#m7\"B2 z d fd BG | \"C#7\"z e2 g b=a ge | \"F#7\"f2 z c \"D#7\"=g2 z2 | \"G#m7\"z f2 d \"C#7\"e2 z2 ||\n[V:mel] [P:Slutning] !f!\"F#7\"f2 z c \"D#7\"=g2 z2 | \"G#m7\"z f2 d \"C#7\"e2 z2 | \"F#7\"f2 z c =ef =g^g | \"F#9\"!accent!!fermata!f8 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+}

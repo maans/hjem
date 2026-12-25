@@ -4668,6 +4668,75 @@
       ]
     },
     {
+      "id": "monsmonkblues",
+      "title": "Mons & Monk Blues",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Mons%20%26%20Monk%20Blues",
+      "aliases": [
+        "Mons & Monk Blues"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:e696434a-4aeb7340-2815",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "E",
+          "meter": "4/4",
+          "composer": "Original blues til Akustisk-Elektrisk",
+          "sourceTitle": "Mons & Monk Blues",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Mons%20%26%20Monk%20Blues",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/59638f45147e920770794e9079f58e61e311bc82e55362c0018fb102bf8f4f1c.json"
+        }
+      ]
+    },
+    {
+      "id": "monsmonkbluessopransaxibfdur",
+      "title": "Mons & Monk Blues · Sopransax i B♭ · F♯-dur",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Mons%20%26%20Monk%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+      "aliases": [
+        "Mons & Monk Blues · Sopransax i B♭ · F♯-dur",
+        "Mons & Monk Blues · Sopransax i B♭ · F-dur"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:22707465-21d476fb-1587",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F#",
+          "meter": "4/4",
+          "composer": "Original blues til Akustisk-Elektrisk",
+          "sourceTitle": "Mons & Monk Blues · Sopransax i B♭ · F♯-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Mons%20%26%20Monk%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/c0fe3785a5bb65b06a9cb286e66a7d8ce8bd4418f7ca376be1cfdd05b54d50f9.json"
+        },
+        {
+          "id": "arrangement:6a85d330-c96116b4-1540",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "F",
+          "meter": "4/4",
+          "composer": "Original blues til Akustisk-Elektrisk",
+          "sourceTitle": "Mons & Monk Blues · Sopransax i B♭ · F-dur",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Mons%20%26%20Monk%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/fc16761305a0280e6f816a0e5ba0e35964f29b81ce11ea937ecb0ed98df8e1ad.json"
+        }
+      ]
+    },
+    {
       "id": "more",
       "title": "More",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#More",
@@ -7131,7 +7200,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "8718ffbec3c16b75f9630d7db70901a104036469904e5ce496ad6a11d37a5b9b"
+      "sha256": "2c7c2dd108d1e33568b0691db909360d47bb2d321409f76169f66d9ed27d24dd"
     }
   ]
 }

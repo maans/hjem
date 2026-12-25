@@ -1,0 +1,16 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:Mons & Monk Blues\nT:Sopransax i B♭ · F-dur\nC:Original blues til Akustisk-Elektrisk\nM:4/4\nL:1/8\nQ:1/4=120\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n[V:mel] [P:Intro · guitar] \"^Swing\" !mp!\"F7\"z8 | z8 | z8 | z8 ||\n[V:mel] [P:1. kor · tema] !mf!\"F7\"z f2 c _e2 z2 | \"Bb7\"z f2 d _a2 z2 | \"F7\"z f2 c _ec _A=A | \"F7\"c2 z2 z4 |\n[V:mel] \"Bb7\"z f2 d _a2 z2 | \"Bdim7\"z f2 _a fd =B_A | \"F7\"A2 z c _e2 z2 | \"D7\"z ^f2 a _ed cA |\n[V:mel] \"Gm7\"B2 z d fd BG | \"C7\"z e2 g b_a ge | \"F7\"f2 z c \"D7\"^f2 z2 | \"Gm7\"z f2 d \"C7\"e2 z2 ||\n[V:mel] [P:2. kor · saxsolo] !mf!\"F7\"z Ac_e ge cA | \"Bb7\"_A2 z B df _ag | \"F7\"f_e cd ec AF | \"F7\"_A=A c2 z2 fg |\n[V:mel] \"Bb7\"_a2 f2 da- a2 | \"Bdim7\"=bd' b_a fd =B2 | \"F7\"c_e ac' _a=a c'2 | \"D7\"_e'd' c'a ^f_e d2 |\n[V:mel] \"Gm7\"bd' bg fd Bd | \"C7\"eb _ag e_d ce | \"F7\"f2 z c \"D7\"^fa c'2 | \"Gm7\"bf db \"C7\"ge c2 ||\n[V:mel] [P:3. kor · guitarsolo] !mp!\"F7\"z8 | \"Bb7\"z8 | \"F7\"z8 | \"F7\"z2 z c _e2 z2 |\n[V:mel] \"Bb7\"z8 | \"Bdim7\"z8 | \"F7\"z8 | \"D7\"z4 ^f4 |\n[V:mel] \"Gm7\"f8 | \"C7\"e8 | \"F7\"f2 z c \"D7\"^f2 z2 | \"Gm7\"z f2 d \"C7\"e2 z2 ||\n[V:mel] [P:4. kor · tema] !mf!\"F7\"z f2 c _e2 z2 | \"Bb7\"z f2 d _a2 z2 | \"F7\"z f2 c _ec _A=A | \"F7\"c2 z2 z4 |\n[V:mel] \"Bb7\"z f2 d _a2 z2 | \"Bdim7\"z f2 _a fd =B_A | \"F7\"A2 z c _e2 z2 | \"D7\"z ^f2 a _ed cA |\n[V:mel] \"Gm7\"B2 z d fd BG | \"C7\"z e2 g b_a ge | \"F7\"f2 z c \"D7\"^f2 z2 | \"Gm7\"z f2 d \"C7\"e2 z2 ||\n[V:mel] [P:Slutning] !f!\"F7\"f2 z c \"D7\"^f2 z2 | \"Gm7\"z f2 d \"C7\"e2 z2 | \"F7\"f2 z c _ef _g=g | \"F9\"!accent!!fermata!f8 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}"
+}
