@@ -8,7 +8,17 @@
   <title>TiddlyDock</title>
   <link rel="canonical" href="https://script.google.com/macros/s/AKfycby1I6fD1cLMmTQEXRMXtnTklwayjyPPINA1wf2szSwoJUsAnwPKbXwMOqvxOWgECB2V/exec?choose=1">
   <script>window.location.replace("https://script.google.com/macros/s/AKfycby1I6fD1cLMmTQEXRMXtnTklwayjyPPINA1wf2szSwoJUsAnwPKbXwMOqvxOWgECB2V/exec?choose=1" + (function () {
-    var url = new URLSearchParams(window.location.search).get("importUrl");
+    // Short form: /td/?tiddlywiki.com/empty.html. The long form ?importUrl=... still works.
+    var query = window.location.search.slice(1);
+    var url = new URLSearchParams(query).get("importUrl");
+    if (!url) {
+      try {
+        if (/^https?%3A/i.test(query)) query = decodeURIComponent(query);
+        if (/^(https?:\/\/)?[^\/?#=&\s]+\.[^\/?#=&\s]+([\/?#]|$)/i.test(query)) {
+          url = new URL(/^https?:\/\//i.test(query) ? query : "https://" + query).href;
+        }
+      } catch (_) {}
+    }
     return url ? "&importUrl=" + encodeURIComponent(url) : "";
   })() + window.location.hash);</script>
   <noscript><meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycby1I6fD1cLMmTQEXRMXtnTklwayjyPPINA1wf2szSwoJUsAnwPKbXwMOqvxOWgECB2V/exec?choose=1"></noscript>
