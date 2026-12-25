@@ -2533,7 +2533,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:a9437e08-cf680c70-2116",
+          "id": "arrangement:e9c9c7ef-3da4fe8b-2118",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -2544,7 +2544,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#EG%20Blues",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/d5a94bef0305ad4bd402ffb1ab567b8b08ac42abe641b7de2c59207e78035ab3.json"
+          "abcPath": "abc/a4ce2f93309935371f32e2984244dbe415dbf7ff48ad68f12ecec7661b30c556.json"
         }
       ]
     },
@@ -6990,7 +6990,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:40b9cf20-1beff36a-3824",
+          "id": "arrangement:823dfb01-feaa1733-3829",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7001,7 +7001,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/08c7e48129f945087fc0a3cfff5e00775b049ebafc311a3bedf52d58eb015a95.json"
+          "abcPath": "abc/6297928aa6ed110f12c8634e01fda4505c992cfe582f2429cb36490d3fa2a7bd.json"
         }
       ]
     },
@@ -7131,7 +7131,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "3bb347ac37bce04df49c283a7f713f68eaa599366adc63d29088c280272a3267"
+      "sha256": "1c2e06407b636f53da9d758351c9a12c3f65f710bb385948c3400a86c3650191"
     }
   ]
 }
