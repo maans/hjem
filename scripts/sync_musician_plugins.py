@@ -132,6 +132,11 @@ def synchronize(forge: Path, wiki_root: Path) -> None:
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=forge, text=True).strip()
     print(f"Forge revision {revision}", flush=True)
     releases = load_releases(forge)
+    # Identify the actual renderer used by all installed ABC readers, including
+    # local TAB overlays, when checking a spacing release.
+    renderer = json.loads(releases["abc"]["text"])["tiddlers"][PREFIX + "abc/vendor/abcjs.js"]["text"]
+    if releases["abc"]["version"] == "0.3.140" and "huChords(g,true)" not in renderer:
+        raise ValueError("ABC 0.3.140 is missing the chord spacing fix")
     files = sorted(wiki_root.rglob("index.html"))
     if not files:
         raise ValueError(f"{wiki_root}: no wiki files found")
@@ -154,6 +159,8 @@ def synchronize(forge: Path, wiki_root: Path) -> None:
                 raise ValueError(f"{path} ({name}): {exc}") from exc
             statuses[name] = status
             counts[name][status] += 1
+        if statuses["abc"] != "absent":
+            print(f"{path}: ABC {plugins['abc']['version']} {statuses['abc']}")
         if statuses["repertoire"] != "absent" and statuses["abc"] == "absent":
             raise ValueError(f"{path}: Repertoire requires the matching ABC plugin")
         if path == akustisk and statuses["abc"] == "absent":
