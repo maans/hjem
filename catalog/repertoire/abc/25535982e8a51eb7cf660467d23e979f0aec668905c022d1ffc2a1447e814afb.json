@@ -1,0 +1,9 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "X:1\nT:Guca Sedam Video\nM:(3+2+2)/8\nL:1/8\nQ:1/8=280\nK:Gm\ndeg ^fe de | d2 A c2 d2 | deg ^fe- ee | ggd g2 z2 |\ndeg ^fe de | d2 a c2 d2 | deg ^fe de | ggd g2 z2 |\ng2 g c'b ag | bag ^fg fe | g2 g c'b ag | bag ^fe d2 |\ng g2 c'b ag | bag ^fg fe | _d=dc' ba ge | d2 d dg z2 |\nggg c'b ag | b2 g ^fg fe | g2 g c'b ag | bag ^fe d2 |\ngag c'b ag | bag ^fg fe | _d=dc' ba ge | d2 d g2 z2 |\ndeg ^fe de | d2 d c2 d2 | deg ^fe- ee | ggd g z z2 |\ndeg ^fe de | d3 cc d2 | deg ^fe- ee | ggd g z z2 |\ng2 g gb ag- | gag ^fg fe | egg c'b ag | bag ^fe d2 |\ngag gc' ag | g2 g ^fg fe | _d=dc' ba- ae | d2 d g2 z2 |\ng g2 c'b ag | gag ^fg fe | g2 g c'b ag | bag ^fe d2 |\ngag c'b ag | b2 g ^fg fe | _d=dc' ba ge | d2 d gd g2 |]\n",
+  "text": "<$huwiki-abc/>"
+}
