@@ -3074,6 +3074,33 @@
       ]
     },
     {
+      "id": "gucasedamvideotransskription",
+      "title": "Guca Sedam Video · transskription",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Guca%20Sedam%20Video%20%C2%B7%20transskription",
+      "aliases": [
+        "Guca Sedam Video · transskription"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:336afd83-49c6bfeb-699",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "Gm",
+          "meter": "(3+2+2)/8",
+          "composer": "",
+          "sourceTitle": "Guca Sedam Video · transskription",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Guca%20Sedam%20Video%20%C2%B7%20transskription",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/25535982e8a51eb7cf660467d23e979f0aec668905c022d1ffc2a1447e814afb.json"
+        }
+      ]
+    },
+    {
       "id": "gucinagroovegm",
       "title": "Gucina Groove (Gm)",
       "sourceURL": "https://xn--mns-ula.dk/wiki/silba/#Gucina%20Groove%20(Gm)",
@@ -7200,7 +7227,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "db8a5fd8d3534cc30c8edbfc9543c827c15f29a5493594c6fabf6f81b4894a79"
+      "sha256": "cedf79dc47c32d6fd6299b234a3d9bcfd6a6062ddcc12aabac6d6998446cf697"
     }
   ]
 }
