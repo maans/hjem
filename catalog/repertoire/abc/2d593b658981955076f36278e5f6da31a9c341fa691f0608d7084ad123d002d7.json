@@ -1,0 +1,17 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "%abc-2.1\nX:1\nT:You Have Your Basic Bebop Blues\nT:Sopransax i B♭ · F-dur\nC:Alan de Mause\nM:4/4\nL:1/8\nQ:1/4=120\n%%barnumbers 1\n%%score mel\nV:mel name=\"Sopransax i B♭\" clef=treble\nK:F\n%%MIDI program 64\n%%MIDI transpose -2\n%%MIDI gchordoff\n[V:mel] |: [P:Kor 2 · takt 1] z4 _AB- B2 | z2 ff _ab- b2 | f2 f4 z2 | z4 z _a- a2 |\n[V:mel] _a8 | F2 _A3 G _G2 | ff _ab =b2 _bf | _af df- f4 |\n[V:mel] df- f6 | E c3 B3/2B1/2 G2 | z2 _e2 d2 f2 | f2 f2 f2 e2 ||\n[V:mel] [P:Kor 3] z f ef- fc AF | cB- B2 _AF- F2 | =Bc B_B Ac F2 | G_E BG dB _af |\n[V:mel] _aa ga gf dB | f_A- A2 z4 | z A f_e cB AF | _GA _ED Ac (3BA_A |\n[V:mel] Bc de ff z2 | df z b af ff- | f2 cf =Bf _Bf | Af =B_B- B z3 ||\n[V:mel] [P:Kor 4] f z FF Ac df | (3g z d fg (3_agf g2 | f2 d'c'- c'2 af- | f_e c- c3 _d2 |\n[V:mel] f z b=b _b_a fd | f2 (3b=b_a (3fd=B (3_AFD | cD EF GE FG | Ac _ed z _G3 |\n[V:mel] (3B z d fb ag fd | d'2 d'c'- c'a- a2 | f2 f2 ff- ff | z d _dc =B _B3 ||\n[V:mel] [P:Kor 5] (3z FA c1/2f1/2a1/2c'1/2 ba fc | gd fg _ad fg | c'2 b_a b2 af | _a2 fc _e1/2f3/2 f2 |\n[V:mel] b1/2b3/2 b2 _a1/2a3/2 a2 | f1/2f3/2 f2 d1/2d3/2 d2 | Af- f_e1/2c1/2 B_A F_E | f8 |\n[V:mel] B_G =GA Bc df | _ag fd fg- g2 | c'2 f2 b_a- af1/2d1/2 | f2 z f- f2 ff ||\n[V:mel] [P:Kor 6] _e'2 e'2 c'a f_e | df gd fg- gf | _e'2 d'c' d'2 c'b | c'2 b2 af- f2 |\n[V:mel] c'2 b_a b2 af | b1/2b3/2 _a2 g1/2g3/2 f2 | _a1/2a1/2 z a2 f1/2f1/2 z f2 | f1/2f1/2 z f2 f2 _G2 |\n[V:mel] Bc de fg ac' | d'2 c'2 ag- g2 | ff- f2 f2 c'f | ba- af- fd- d2 ||\n[V:mel] [P:Kor 7] d2 d2 d2 d2 | d2 d2 de fg | _a2 f1/2d3/2 f2 _e1/2c3/2 | _e2 =B1/2_B3/2 _A1/2F3/2 A2 |\n[V:mel] d2 d2 d2 d2 | d2 d2 d2 d2 | d2 d2 d2 d2 | d2 d2 d2 d2 |\n[V:mel] d2 d2 d2 d2 | d2 d2 _e2 =e2 | f2 _e2 d2 d2 | _e2 =B_B- B2 z2 :|",
+  "text": "<$huwiki-abc/>",
+  "abc-view": "full",
+  "abc-tabs": "no",
+  "abc-show-notes": "yes",
+  "abc-bars-per-line": "source",
+  "abc-reader-use-source": "yes",
+  "abc-print-bars-per-line": "source",
+  "abc-accompaniment": "{\"enabled\":false,\"metronome\":false,\"bassSource\":\"none\"}",
+  "abc-swing": "66"
+}
