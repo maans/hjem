@@ -96,6 +96,9 @@ def fix_akustisk_tab_layout(text: str) -> str:
 
 def overlay_akustisk_tab(abc: dict) -> dict:
     payload = json.loads(abc["text"])
+    # From 0.3.147 Forge has the duet scores, E-flat guitar and TAB changes itself.
+    if "abc-score-views" in payload["tiddlers"][PREFIX + "abc/score-reader.js"]["text"]:
+        return abc
     renderer = payload["tiddlers"][PREFIX + "abc/vendor/abcjs.js"]
     renderer["text"] = fix_akustisk_tab_layout(renderer["text"])
     with TemporaryDirectory() as work:
