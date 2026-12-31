@@ -4053,6 +4053,33 @@
       ]
     },
     {
+      "id": "jazzbluesie",
+      "title": "Jazz Blues i E",
+      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Jazz%20Blues%20i%20E",
+      "aliases": [
+        "Jazz Blues i E"
+      ],
+      "collections": [
+        "Akustisk Elektrisk"
+      ],
+      "variants": [
+        {
+          "id": "arrangement:8a904998-d2aefd50-890",
+          "format": "abc",
+          "role": "arrangement",
+          "label": "Arrangement (ABC)",
+          "key": "E",
+          "meter": "4/4",
+          "composer": "",
+          "sourceTitle": "Jazz Blues i E",
+          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Jazz%20Blues%20i%20E",
+          "originalURL": "",
+          "collection": "Akustisk Elektrisk",
+          "abcPath": "abc/8e818d360c37b03443cb4680532ed4e716c48a6948a61e45f2902def4fb73bb2.json"
+        }
+      ]
+    },
+    {
       "id": "jeepjockeyjump",
       "title": "Jeep Jockey Jump",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Jeep%20Jockey%20Jump",
@@ -7323,7 +7350,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "d20bc7d05b1cea56a8c59865dcc5808bd9c4578c74d3e6fefafc965ccd814111"
+      "sha256": "d2a22037a02eef5aabd67c38311e77c1c8262d44025376c6c9af712b89449ac0"
     }
   ]
 }
