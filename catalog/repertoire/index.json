@@ -1015,33 +1015,6 @@
       ]
     },
     {
-      "id": "bluemonk",
-      "title": "Blue Monk",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Blue%20Monk",
-      "aliases": [
-        "Blue Monk"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:9ed7e60b-f60b9b4d-1361",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "Thelonious Monk",
-          "sourceTitle": "Blue Monk",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Blue%20Monk",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/b83da6fea792f54b8c98f02b483619ee6876f2bd97f53b7839f1e292235e04ba.json"
-        }
-      ]
-    },
-    {
       "id": "bluesinthenight",
       "title": "Blues in the Night",
       "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Blues%20in%20the%20Night",
@@ -4049,33 +4022,6 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/birdland/#Jayhawk",
           "url": "https://xn--mns-ula.dk/wiki/birdland/pdf/jayhawk.pdf",
           "collection": "Birdland"
-        }
-      ]
-    },
-    {
-      "id": "jazzbluesie",
-      "title": "Jazz Blues i E",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Jazz%20Blues%20i%20E",
-      "aliases": [
-        "Jazz Blues i E"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:8a904998-d2aefd50-890",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "",
-          "sourceTitle": "Jazz Blues i E",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Jazz%20Blues%20i%20E",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/8e818d360c37b03443cb4680532ed4e716c48a6948a61e45f2902def4fb73bb2.json"
         }
       ]
     },
@@ -7140,7 +7086,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:7b82674d-d55bcf5-4024",
+          "id": "arrangement:823dfb01-feaa1733-3829",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7151,7 +7097,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/e4d0064f43798e942eb2a9be6c2f197067d99517bb521e7a487a1f333155f05a.json"
+          "abcPath": "abc/6297928aa6ed110f12c8634e01fda4505c992cfe582f2429cb36490d3fa2a7bd.json"
         }
       ]
     },
@@ -7168,7 +7114,7 @@
       ],
       "variants": [
         {
-          "id": "arrangement:8e41a01a-e5451204-2293",
+          "id": "arrangement:58f78fba-6e4e138c-2147",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7179,10 +7125,10 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/5889b523a566de46884a5d900510dd32b34fc88ccb5bd31613e636d054a8837f.json"
+          "abcPath": "abc/bb1ad141a6086c06c6ba8ac5fcc4d15c8b528894979d16214e8c482b2119e953.json"
         },
         {
-          "id": "arrangement:af4a932e-7a399f34-2324",
+          "id": "arrangement:de80dd68-3a29ea9c-2178",
           "format": "abc",
           "role": "arrangement",
           "label": "Arrangement (ABC)",
@@ -7193,76 +7139,7 @@
           "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#Woke%20Up%20This%20Morning%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
           "originalURL": "",
           "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/83ca546873b56876dee2a430a14886c4b29c64f352540f6cc1fd47d43d93ae9e.json"
-        }
-      ]
-    },
-    {
-      "id": "youhaveyourbasicbebopblues",
-      "title": "You Have Your Basic Bebop Blues",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#You%20Have%20Your%20Basic%20Bebop%20Blues",
-      "aliases": [
-        "You Have Your Basic Bebop Blues"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:dadc3f90-c91ce6dc-4260",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "E",
-          "meter": "4/4",
-          "composer": "Alan de Mause",
-          "sourceTitle": "You Have Your Basic Bebop Blues",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#You%20Have%20Your%20Basic%20Bebop%20Blues",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/b2fb3111d98f09286644d95291e4ae5125fac6b423b04b766aba03e952d2d81b.json"
-        }
-      ]
-    },
-    {
-      "id": "youhaveyourbasicbebopbluessopransaxibfdur",
-      "title": "You Have Your Basic Bebop Blues · Sopransax i B♭ · F-dur",
-      "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#You%20Have%20Your%20Basic%20Bebop%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
-      "aliases": [
-        "You Have Your Basic Bebop Blues · Sopransax i B♭ · F-dur",
-        "You Have Your Basic Bebop Blues · Sopransax i B♭ · F♯-dur"
-      ],
-      "collections": [
-        "Akustisk Elektrisk"
-      ],
-      "variants": [
-        {
-          "id": "arrangement:62bf882a-5c238822-1706",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "F",
-          "meter": "4/4",
-          "composer": "Alan de Mause",
-          "sourceTitle": "You Have Your Basic Bebop Blues · Sopransax i B♭ · F-dur",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#You%20Have%20Your%20Basic%20Bebop%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F-dur",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/2d593b658981955076f36278e5f6da31a9c341fa691f0608d7084ad123d002d7.json"
-        },
-        {
-          "id": "arrangement:93f6f13b-a37adff5-1706",
-          "format": "abc",
-          "role": "arrangement",
-          "label": "Arrangement (ABC)",
-          "key": "F#",
-          "meter": "4/4",
-          "composer": "Alan de Mause",
-          "sourceTitle": "You Have Your Basic Bebop Blues · Sopransax i B♭ · F♯-dur",
-          "sourceURL": "https://xn--mns-ula.dk/wiki/akustisk/#You%20Have%20Your%20Basic%20Bebop%20Blues%20%C2%B7%20Sopransax%20i%20B%E2%99%AD%20%C2%B7%20F%E2%99%AF-dur",
-          "originalURL": "",
-          "collection": "Akustisk Elektrisk",
-          "abcPath": "abc/b0c0e00e27210b9b0597f0b70ef22865d87b9f8cd169666920159f1bd9552843.json"
+          "abcPath": "abc/7d7f4b62ff2700971afd77283a7baa089ac0be175d376acb6eebdff6bec755ab.json"
         }
       ]
     },
@@ -7350,7 +7227,7 @@
     {
       "name": "Akustisk Elektrisk",
       "path": "wiki/akustisk/index.html",
-      "sha256": "d2a22037a02eef5aabd67c38311e77c1c8262d44025376c6c9af712b89449ac0"
+      "sha256": "81f58261a8cd4045d5bf0ec3de589ae1b04b79754f3bda3ff98a7270e6f4ebee"
     }
   ]
 }
