@@ -1,0 +1,10 @@
+{
+  "type": "text/vnd.tiddlywiki",
+  "tags": [
+    "ABC",
+    "Musik"
+  ],
+  "abc-source": "X:1\nT:Jazz Blues i E\nM:4/4\nL:1/8\nQ:1/4=97\nK:E\n\"E7\"G,A, ^A,B,- B,=C- (3:2:2CE2 | \"A7\"C=D ^DE- EB, =C^A, | \"E7\"B,C B,^A, =A, z2 G, | B,3 z z2 B,=C |\n\"A7\"CB, DE- EA, z2 | \"A#dim\"E=F ^F=G- G E2 ^A, | \"E7\"B,C B,^A, =A,3 G,- | G,3 G,- G,B, (3B,B,B,- |\n\"B7\"B, B,2 B,- B,4 | B,C B,^A,- A, z2 G, | \"E7\"B,2 B,C- C^A, =A,2- | A,G,- G,2 (3:2:2EE2 B,E |\nGE- E2- E4 | \"A7\"CE- E2 CE- E2 | \"E7\"=DE F=G ^GF E^D | =DE FA CB, E=C |\n\"A7\"C2 =D2 E2 F2 | (3=GEC- C2 (3:2:2FG2 EC | \"E7\"E3 E- E2 (3GAF | \"C#7\"=F4 z4 |\n\"F#m7\"AG B,C EF (3:2:2=GE2 | \"B7\"c2 (3C=CB, B, ^C2 F- | \"E7\"F E2 z \"F#m7\"z E ^A,E- | \"E7\"E E2 E- \"F#m7\"EE DA |\n\"E7\"^A2 B2 cB =G^G | \"A7\"EC- C2 CE =GA | \"E7\"BE (3:2:2=GG2- GF (3A^AG | E4- EE =GA |\n\"A7\"^AE =G=A (3:2:2GG2- (3GCE | E2- (3:2:2EC2 EE- (3ECE | \"E7\"e=d B^A =A=G E2- | \"C#7\"E=F- F2- F z z2 |\n\"F#m7\"F2 EC- CA, B,^A, | \"B7\"A,B, CE =GE BA | (3\"E7\"=GAE- E=D \"F#m7\"C E2 G | \"B7\"GE Ad \"E7\"e4 |]\n",
+  "text": "<$huwiki-abc/>",
+  "abc-swing": "60"
+}
